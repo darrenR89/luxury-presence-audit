@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luxury Presence, from the outside in · Design system audit</title>
+<meta name="description" content="A light design system audit of Luxury Presence across agent websites, home search, the iOS app and the agent dashboard, with an approach and infrastructure for aligning them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav aria-label="Sections">
+      <b>LP · Outside in</b>
+      <a href="#stacks">Stacks</a><a href="#tokens">Tokens</a><a href="#drift">Drift</a><a href="#approach">Approach</a><a href="#infra">Infrastructure</a><a href="#recipes">Brand recipes</a>
+    </nav>
+    <div class="hero-in">
+      <div>
+        <p class="eyebrow">Staff Product Designer, Design Systems</p>
+        <h1>Luxury Presence, from the <em>outside in</em></h1>
+        <p class="lede">A light audit of every surface a client or candidate can reach: agent websites, home search, the iOS app and the agent dashboard. Then an approach for one system across them: share tokens, naming and behaviour; build components natively per platform.</p>
+      </div>
+      <div class="stack-shot" aria-hidden="true">
+        <img class="s1" src="img/web-search-desktop.jpg" alt="">
+        <img class="s3" src="img/agent-dashboard.jpg" alt="">
+        <img class="s2" src="img/ios-for-you.jpg" alt="">
+      </div>
+    </div>
+    <div class="stats">
+      <div><b>4</b><span>products on 4 separate UI stacks</span></div>
+      <div><b>~1,000</b><span>tokens shipped with every home-search page</span></div>
+      <div><b>9</b><span>areas where the same thing drifts</span></div>
+      <div><b>3.8:1</b><span>secondary text contrast, under the 4.5:1 AA needs</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="toc" role="navigation" aria-label="Page sections">
+  <div class="wrap">
+    <a class="lp-chip" href="#stacks">1 · Four stacks</a>
+    <a class="lp-chip" href="#tokens">2 · Tokens</a>
+    <a class="lp-chip" href="#drift">3 · Drift</a>
+    <a class="lp-chip" href="#a11y">4 · Accessibility</a>
+    <a class="lp-chip" href="#approach">5 · Approach</a>
+    <a class="lp-chip" href="#infra">6 · Infrastructure</a>
+    <a class="lp-chip" href="#recipes">7 · Brand recipes</a>
+    <a class="lp-chip" href="#plan">8 · 90 days</a>
+    <a class="lp-chip" href="#angles">9 · Angles</a>
+  </div>
+</div>
+
+<main>
+
+<!-- 1 -->
+<section class="sec" id="stacks">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">01 · The landscape</p><h2>Four products, four stacks, one look that almost matches</h2></div>
+      <p>They share React, TypeScript, a GraphQL API and a black-and-white visual language. Each renders its UI separately: it is not one codebase for web and native, and that's fine. What isn't fine yet is that the shared decisions aren't shared.</p>
+    </div>
+    <div class="grid g4">
+      <article class="prod">
+        <div class="shot"><img src="img/site-jade-hero.jpg" alt="Jade Mills Estates homepage built on Luxury Presence"></div>
+        <div class="body"><h3>Agent websites</h3><p class="small mute">40,000+ branded sites for buyers and sellers. Each looks bespoke; underneath, one shared section skeleton.</p>
+          <div class="stackline"><span class="tag">jQuery</span><span class="tag">Handlebars</span><span class="tag">~64 CSS vars</span></div></div>
+      </article>
+      <article class="prod">
+        <div class="shot"><img src="img/web-search-desktop.jpg" alt="Home search on Jade Mills' site, desktop"></div>
+        <div class="body"><h3>Home search &amp; client account</h3><p class="small mute">The modern layer behind every site's <code>/home-search</code>. Where the token system lives.</p>
+          <div class="stackline"><span class="tag">Next.js</span><span class="tag">Tailwind</span><span class="tag">Base UI</span><span class="tag">~1,000 tokens</span></div></div>
+      </article>
+      <article class="prod">
+        <div class="shot phone"><img src="img/ios-for-you.jpg" alt="Luxury Presence iOS app, For you feed"></div>
+        <div class="body"><h3>iOS app</h3><p class="small mute">For clients and agents. Full-bleed home feed with like, dislike and share; syncs with the web account.</p>
+          <div class="stackline"><span class="tag">React Native</span><span class="tag">Expo</span><span class="tag">Apollo</span></div></div>
+      </article>
+      <article class="prod">
+        <div class="shot"><img src="img/agent-dashboard.jpg" alt="Agent dashboard from the training walkthrough"></div>
+        <div class="body"><h3>Agent dashboard</h3><p class="small mute">CRM, MLS, ads, auto emails, websites. Agentic UI is already shipping here.</p>
+          <div class="stackline"><span class="tag">React</span><span class="tag">single-spa</span><span class="tag">styled-components</span></div></div>
+      </article>
+    </div>
+    <p class="small mute" style="margin-top:22px">Stack from engineering job posts and inspecting shipped pages. The design system packages (<code>@luxury-presence/design-system-tokens</code>, <code>-icons</code>, <code>-ui</code>) were public on npm and now return 404. No public Storybook or source repo.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="sec alt" id="tokens">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">02 · The token system</p><h2>A mature foundation, carrying some export clutter</h2></div>
+      <p>The home-search app ships about 1,000 custom properties with every page. They read like a Figma Variables export with Material 3 naming: proper tiers, state layers and component tokens. This page is styled with those values.</p>
+    </div>
+    <div class="tiers">
+      <div class="tier"><div class="lbl">Base scales</div><code>--color-brand-accent-50</code><code>--color-functional-red-70</code><code>--color-neutral-opacity-black-40</code><code>--color-copilot-40</code></div>
+      <div class="tier"><div class="lbl">Semantic roles</div><code>--system-surface-surface</code><code>--system-on-surface-on-surface-variant</code><code>--system-functional-alert-alert-container</code><code>--state-hover-04</code></div>
+      <div class="tier"><div class="lbl">Component</div><code>--component-button-fill</code><code>--component-input-surface-error-active</code><code>--component-map-pin-on-surface</code><code>--component-copilot-sheet-surface</code></div>
+    </div>
+    <div aria-label="Colour ramps from the shipped tokens">
+      <div class="ramp"><span>Brand accent</span><i style="background:var(--color-brand-accent-0)"></i><i style="background:var(--color-brand-accent-10)"></i><i style="background:var(--color-brand-accent-20)"></i><i style="background:var(--color-brand-accent-30)"></i><i style="background:var(--color-brand-accent-40)"></i><i style="background:var(--color-brand-accent-50)"></i><i style="background:var(--color-brand-accent-60)"></i><i style="background:var(--color-brand-accent-70)"></i><i style="background:var(--color-brand-accent-80)"></i><i style="background:var(--color-brand-accent-90)"></i><i style="background:var(--color-brand-accent-100)"></i></div>
+      <div class="ramp"><span>Neutral</span><i style="background:var(--color-neutral-0);box-shadow:inset 0 0 0 1px #0001"></i><i style="background:var(--color-neutral-10)"></i><i style="background:var(--color-neutral-20)"></i><i style="background:var(--color-neutral-30)"></i><i style="background:var(--color-neutral-40)"></i><i style="background:var(--color-neutral-50)"></i><i style="background:var(--color-neutral-60)"></i><i style="background:var(--color-neutral-70)"></i><i style="background:var(--color-neutral-80)"></i><i style="background:var(--color-neutral-90)"></i><i style="background:var(--color-neutral-100)"></i></div>
+      <div class="ramp"><span>AI (copilot)</span><i style="background:var(--color-copilot-0)"></i><i style="background:var(--color-copilot-10)"></i><i style="background:var(--color-copilot-20)"></i><i style="background:var(--color-copilot-30)"></i><i style="background:var(--color-copilot-40)"></i><i style="background:var(--color-copilot-50)"></i><i style="background:var(--color-copilot-60)"></i><i style="background:var(--color-copilot-70)"></i><i style="background:var(--color-copilot-80)"></i><i style="background:var(--color-copilot-90)"></i><i style="background:#0a001e"></i></div>
+      <div class="ramp"><span>Functional</span><i style="background:var(--color-functional-green-0)"></i><i style="background:var(--color-functional-green-30)"></i><i style="background:var(--color-functional-green-70)"></i><i style="background:var(--color-functional-yellow-0)"></i><i style="background:var(--color-functional-yellow-30)"></i><i style="background:var(--color-functional-yellow-50)"></i><i style="background:var(--color-functional-red-0)"></i><i style="background:var(--color-functional-red-50)"></i><i style="background:var(--color-functional-red-70)"></i><i style="background:var(--color-functional-blue-30)"></i><i style="background:var(--color-functional-blue-60)"></i></div>
+    </div>
+
+    <div class="contrast">
+      <div class="cx"><div class="sample" style="color:#838383">$2,799,999</div><div class="meta"><code>on-surface-variant</code><span class="lp-badge lp-badge--alert">3.8:1</span></div></div>
+      <div class="cx"><div class="sample" style="color:#8f8f8f">My Search</div><div class="meta"><code>navigation-on-surface-variant</code><span class="lp-badge lp-badge--alert">3.2:1</span></div></div>
+      <div class="cx"><div class="sample" style="color:#e5b86c">Featured</div><div class="meta"><code>brand-accent-accent</code><span class="lp-badge lp-badge--alert">1.8:1</span></div></div>
+      <div class="cx"><div class="sample" style="color:#6d4e36">Featured</div><div class="meta"><code>on-accent-variant</code><span class="lp-badge lp-badge--success">7.5:1</span></div></div>
+    </div>
+    <p class="small mute" style="margin-top:12px">Text colours on white, WCAG 2.x ratios computed from the shipped values. The fix for the gold already exists in their own ramp: <code>on-accent-variant</code>.</p>
+
+    <div class="grid g2" style="margin-top:40px">
+      <div class="lp-card"><h4>What to clean</h4>
+        <div class="clutter"><code>--12</code><code>--72</code><code>--r24</code><code>--number-negative--8</code><code>--border</code><code>--muted</code><code>--sidebar-primary</code><code>text-[34px]</code><code>text-[17px]</code><code>'ABC'</code></div>
+        <p class="small mute" style="margin-top:12px">Bare numbers from the export, leftover shadcn aliases beside the real roles, hard-coded sizes in components, and a placeholder font name.</p></div>
+      <div class="lp-card"><h4>What's missing: per-agent theming</h4>
+        <p class="small">Carlin Wright's and Jade Mills' home-search apps run the same build with identical tokens. Only the secondary font changes. Jade's site is Italiana and gold; the app behind it is generic black-and-white Inter. Section 7 shows a way to carry the brand through.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="sec" id="drift">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">03 · Where it drifts</p><h2>The same feature, built four ways</h2></div>
+      <p>Walked logged in as a client on web and iOS, and frame by frame through the agent walkthrough. Each comparison ends with the alignment move.</p>
+    </div>
+
+    <div class="cmp">
+      <figure><div class="frame"><img src="img/web-liked-card.jpg" alt="Web liked card"></div><figcaption><span class="lp-badge lp-badge--neutral">Web</span> Borderless, share on the photo, "2,860 sqft"</figcaption></figure>
+      <figure><div class="frame"><img src="img/ios-likes-card.jpg" alt="iOS likes card"></div><figcaption><span class="lp-badge lp-badge--neutral">iOS</span> Bordered with shadow, carousel dots, share in the text, "2860 sqft"</figcaption></figure>
+      <div class="take"><h3>One home, two cards</h3><p class="small">The listing card is the most-seen component in the product. Web has three card styles of its own; iOS adds a fourth. Facts read "3 bd · 3 ba", "3bd · 3ba" and "3 bed 3 bath" depending on where you look.</p>
+        <div class="align"><b>Align</b>One card anatomy (media, status, price, facts, address, actions) and one shared formatter. Each platform renders it natively.</div></div>
+    </div>
+
+    <div class="cmp">
+      <figure><div class="frame"><img src="img/web-hub-placeholders.jpg" alt="Web My Home Search hub with placeholders"></div><figcaption><span class="lp-badge lp-badge--neutral">Web</span> "My Home Search", 4 tiles, placeholders after saving</figcaption></figure>
+      <figure><div class="frame"><img src="img/ios-saved.jpg" alt="iOS Saved hub with thumbnails"></div><figcaption><span class="lp-badge lp-badge--neutral">iOS</span> "Saved", 3 tiles, real thumbnails</figcaption></figure>
+      <div class="take"><h3>One account, two names</h3>
+        <div class="words"><span class="lp-chip">Save Property</span><span class="lp-chip">Property liked</span><span class="lp-chip">Likes</span><span class="lp-chip">Liked</span><span class="lp-chip">Saved listings</span></div>
+        <div class="words"><span class="lp-chip">My Search</span><span class="lp-chip">My Home Search</span><span class="lp-chip">Saved</span><span class="lp-chip">Home value</span><span class="lp-chip">My Homes</span></div>
+        <p class="small">Same data, synced across platforms; the words for it change by screen. The mobile dislike button suggests "like" is a taste signal for the AI, not a bookmark.</p>
+        <div class="align"><b>Align</b>A shared glossary package. Decide what "like" means, then name the action and its collection to match on web, iOS and the agent side.</div></div>
+    </div>
+
+    <div class="cmp">
+      <figure><div class="frame"><img src="img/web-detail-toast.jpg" alt="Web listing detail with toast over the primary button"></div><figcaption><span class="lp-badge lp-badge--neutral">Web</span> Request a tour + Contact agent; the toast covers the main button</figcaption></figure>
+      <figure><div class="frame"><img src="img/ios-detail.jpg" alt="iOS listing detail with Share as the main action"></div><figcaption><span class="lp-badge lp-badge--neutral">iOS</span> Share is primary; like and dislike beside it</figcaption></figure>
+      <div class="take"><h3>Different main action</h3><p class="small">This may be right: an app user already has an agent, a web visitor may not. But it's undocumented, and the web toast lands on top of the action it follows.</p>
+        <div class="align"><b>Align</b>Not by forcing a match. Write the behaviour rule: the main action per context, and where feedback appears (never over a primary action).</div></div>
+    </div>
+
+    <div class="cmp">
+      <figure><div class="frame"><img src="img/ios-search-map.jpg" alt="iOS search opening on all of North America"></div><figcaption><span class="lp-badge lp-badge--neutral">iOS</span> Apple Maps, opens on North America</figcaption></figure>
+      <figure><div class="frame"><img src="img/agent-mls.jpg" alt="Agent MLS search zoomed out"></div><figcaption><span class="lp-badge lp-badge--neutral">Agent</span> Google Maps, zoomed out, "Zoom in to view properties"</figcaption></figure>
+      <div class="take"><h3>Maps: provider differs, behaviour should not</h3><p class="small">Google on web and Apple on iOS is platform convention, and fine. Opening on a continent instead of the agent's market is the same bug twice. The web client view opens on LA.</p>
+        <div class="align"><b>Align</b>Share the behaviour (open on the agent's market; pin states from one token set) and let each platform pick its map.</div></div>
+    </div>
+
+    <h3 style="margin:56px 0 16px">The full drift list</h3>
+    <table class="drift">
+      <thead><tr><th>Area</th><th>What we saw</th><th>Align by</th></tr></thead>
+      <tbody>
+        <tr><td>Words</td><td>Save, like, liked, likes, saved listings; My Search, My Home Search, Saved; Home value vs My Homes; Collaboration vs Collaborations</td><td>Shared glossary, used by both kits and the agent app</td></tr>
+        <tr><td>Formatting</td><td>"2,860" vs "2860"; four ways to write beds and baths; "--" vs "– –"; MLS casing ("VENICE") passed through</td><td>One formatter package: price, facts, dates, empty values, addresses</td></tr>
+        <tr><td>Status</td><td>Green "Active" pill, dot + "Live", grey "Lead" chip, photo-overlay "Active"</td><td>One status vocabulary on semantic tokens; one badge spec</td></tr>
+        <tr><td>Cards</td><td>Three on web, a fourth on iOS; share button moves</td><td>One listing card anatomy</td></tr>
+        <tr><td>Main action</td><td>Request a tour on web, Share on iOS</td><td>Documented rule per context</td></tr>
+        <tr><td>Maps</td><td>Continent-wide defaults on iOS and agent MLS</td><td>Open on the agent's market</td></tr>
+        <tr><td>Empty states</td><td>Web "Saved searches" offers "Start a search"; web "Liked" and the iOS Collaboration and Updates states offer nothing</td><td>Every empty state offers an action when one exists</td></tr>
+        <tr><td>Agent chrome</td><td>Three toolbar styles, three status styles</td><td>One data-table toolbar pattern</td></tr>
+        <tr><td>AI colour</td><td>Purple <code>copilot</code> tokens; a gold AI button in the agent app</td><td>One AI role, one agentic pattern spec</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin:56px 0 16px">The agent side already ships agentic UI</h3>
+    <div class="agent-strip">
+      <figure><img src="img/agent-dashboard.jpg" alt="Agent dashboard: applied 23 SEO optimizations on your behalf; ready for your review"><figcaption>"Applied 23 SEO optimizations… on your behalf", then a "Ready for your review" queue.</figcaption></figure>
+      <figure><img src="img/agent-auto-emails.jpg" alt="Agent auto emails list with Active status pills"><figcaption>Automations as rows with status and enrolment. Note "Saved listings" here, "Likes" for clients.</figcaption></figure>
+      <figure><img src="img/agent-websites.jpg" alt="Agent websites grid with Live and Preview Ready status"><figcaption>A different toolbar and status style from Contacts and Agents, three screens apart.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="sec alt" id="a11y">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">04 · Accessibility</p><h2>Good form semantics, weak page structure</h2></div>
+      <p>Forms are built properly: a labelled switch, a real radio group for alert frequency, named icon buttons, a decorative chart hidden from screen readers. The gaps are structural and token-level, so they're fixable at the system layer.</p>
+    </div>
+    <div class="a11y">
+      <div class="lp-card"><span class="big">3</span><h4>Text tokens under AA</h4><p class="small mute">3.8:1, 3.2:1 and 1.8:1 against the 4.5:1 needed for body text.</p><span class="wcag">WCAG 1.4.3</span></div>
+      <div class="lp-card"><span class="big">18</span><h4>Unnamed map pins</h4><p class="small mute">Focusable 16px buttons with no accessible name, under the 24px minimum target.</p><span class="wcag">WCAG 4.1.2 · 2.5.8</span></div>
+      <div class="lp-card"><span class="big">~20</span><h4>Empty headings on a listing</h4><p class="small mute">The price is the page's <code>h1</code>, sections are <code>h4</code>, and every result price is an <code>h2</code>.</p><span class="wcag">WCAG 1.3.1 · 2.4.6</span></div>
+      <div class="lp-card"><span class="big">2×</span><h4>Rendered twice</h4><p class="small mute">The List/Map toggle exists twice in the page with opposite states: desktop and mobile both shipped.</p><span class="wcag">WCAG 1.3.1</span></div>
+      <div class="lp-card"><span class="big">1</span><h4>Toast over the main action</h4><p class="small mute">"Property liked" covers "Request a tour", and the floating accessibility button covers the home-value form.</p><span class="wcag">WCAG 2.4.11</span></div>
+      <div class="lp-card lp-card--tonal"><h4>At the system layer</h4><p class="small">Contrast-checked token pairs in CI, a11y acceptance criteria in each component spec, and a heading rule in the page templates. Fixes once, everywhere.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="sec dark" id="approach">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">05 · The approach</p><h2>Share the decisions. Build the components natively.</h2></div>
+      <p>One codebase for web and native would trade performance and platform feel for sameness. Instead: three things defined once and shared everywhere, and components each platform builds to the same spec.</p>
+    </div>
+    <div class="layers">
+      <div class="layer"><span class="k">Shared · tokens</span><h3>One source of values</h3><p>Base, semantic and component tiers, plus a guarded brand layer. Built to CSS, Tailwind, React Native and the legacy site themes.</p></div>
+      <div class="layer"><span class="k">Shared · naming</span><h3>One vocabulary</h3><p>A glossary package for UI words, and one set of component names and props across kits.</p></div>
+      <div class="layer"><span class="k">Shared · behaviour</span><h3>One set of rules</h3><p>Formatters, states, where feedback appears, main action per context, map defaults, empty-state actions, agentic patterns.</p></div>
+      <div class="layer"><span class="k">Native · components</span><h3>Built per platform</h3><ul><li>Web: Base UI + Tailwind</li><li>iOS/Android: React Native</li><li>Agent sites: theme CSS</li></ul></div>
+    </div>
+
+    <div class="spec">
+      <div>
+        <h3 style="color:#fff">One spec, two native renders</h3>
+        <p style="color:rgba(255,255,255,.7);font-size:15px">A new listing card, designed for this page on their tokens. Same anatomy, names and formatter output; layout and touch targets follow each platform.</p>
+        <ol class="anat">
+          <li><span>Media, with status badge on a blurred surface</span></li>
+          <li><span>Actions: like and share, 36px+ targets, named</span></li>
+          <li><span>Price: one type token</span></li>
+          <li><span>Facts from <code>formatFacts()</code>: "3 bd · 3 ba · 2,860 sqft"</span></li>
+          <li><span>Address from <code>formatAddress()</code>: title case</span></li>
+          <li><span>Main action by context (native only)</span></li>
+        </ol>
+      </div>
+      <div class="platform"><div class="plabel"><span>Web kit</span><span>Base UI + Tailwind</span></div>
+        <article class="lp-listing">
+          <div class="media"><div class="house"></div><span class="lp-badge lp-badge--onmedia"><i></i>Active</span>
+            <div class="acts"><button class="icon-btn" aria-label="Like 708 Hampton Dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg></button><button class="icon-btn" aria-label="Share 708 Hampton Dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div></div>
+          <div><div class="price">$2,799,999</div><div class="facts">3 bd · 3 ba · 2,860 sqft</div><div class="addr">708 Hampton Dr, Venice, CA 90291</div></div>
+        </article>
+      </div>
+      <div class="platform"><div class="plabel"><span>Native kit</span><span>React Native</span></div>
+        <div class="phone"><div class="scr">
+          <article class="lp-listing native">
+            <div class="media"><div class="house"></div><span class="lp-badge lp-badge--onmedia"><i></i>Active</span>
+              <div class="acts"><button class="icon-btn" aria-label="Like 708 Hampton Dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg></button></div></div>
+            <div><div class="price">$2,799,999</div><div class="facts">3 bd · 3 ba · 2,860 sqft</div><div class="addr">708 Hampton Dr, Venice, CA 90291</div></div>
+            <div class="cta-row"><a class="lp-btn lp-btn--tonal" href="#approach">Share</a><a class="lp-btn lp-btn--fill" href="#approach">Ask your agent</a></div>
+          </article>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top:48px">
+      <div class="lp-card"><h4>Status, one vocabulary</h4><div class="words"><span class="lp-badge lp-badge--success"><i></i>Active</span><span class="lp-badge lp-badge--warning"><i></i>Pending</span><span class="lp-badge lp-badge--neutral"><i></i>Sold</span><span class="lp-badge lp-badge--info"><i></i>Coming soon</span><span class="lp-badge lp-badge--ai"><i></i>Suggested</span></div><p class="small mute" style="margin-top:12px">Mapped to semantic tokens. Works for listings, websites, campaigns and leads.</p></div>
+      <div class="lp-card"><h4>Empty state with a next step</h4><div class="lp-empty"><div class="ill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg></div><b style="font-size:15px">No collaborations yet</b><p class="small mute" style="margin:4px 0 12px">Invite your agent to share homes, notes and searches.</p><a class="lp-btn lp-btn--fill" href="#approach">Invite your agent</a></div></div>
+      <div class="lp-ai"><span class="lp-badge lp-badge--ai"><i></i>Done on your behalf</span><h4 style="margin:12px 0 4px">Ready for your review</h4>
+        <div class="row"><span class="small">3 social posts drafted</span><a class="lp-btn lp-btn--tonal" style="height:32px" href="#approach">Review</a></div>
+        <div class="row"><span class="small">2 contacts re-categorised</span><a class="lp-btn lp-btn--tonal" style="height:32px" href="#approach">Review</a></div>
+        <div class="row"><span class="small mute">23 SEO fixes applied</span><span class="lp-badge lp-badge--success">Done</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="sec" id="infra">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">06 · Infrastructure</p><h2>Decide once, build for each platform, check every change</h2></div>
+      <p>Their token package already builds JSON into CSS and JS. This grows it into the pipeline every surface draws from, including the legacy agent sites, without a rewrite.</p>
+    </div>
+    <div class="infra">
+      <svg viewBox="0 0 1100 760" role="img" aria-labelledby="infra-t infra-d">
+        <title id="infra-t">Proposed design system infrastructure</title>
+        <desc id="infra-d">Figma variables, agent brand recipes and team decisions feed shared packages: tokens, glossary, formatters and component contracts. A build step publishes a web kit, a native kit, theme CSS for legacy sites and an AI manifest. These power home search and the agent dashboard, the iOS and Android app, 40,000 agent sites, and designers and AI agents. CI guardrails check every change.</desc>
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9c9c9c"/></marker></defs>
+        <g font-family="Inter,sans-serif">
+          <!-- row labels -->
+          <g font-size="12" font-weight="600" letter-spacing="1.6" fill="#838383">
+            <text x="0" y="78">SOURCE</text><text x="0" y="208">SHARED ONCE</text><text x="0" y="350">BUILD</text><text x="0" y="460">PER PLATFORM</text><text x="0" y="590">PRODUCTS</text><text x="0" y="712">GUARDRAILS</text>
+          </g>
+          <!-- source -->
+          <g><rect x="170" y="44" width="270" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16"/><text x="305" y="72" text-anchor="middle" font-size="16" font-weight="600">Figma variables</text><text x="305" y="93" text-anchor="middle" font-size="13" fill="#676767">Design source of truth</text></g>
+          <g><rect x="470" y="44" width="270" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16"/><text x="605" y="72" text-anchor="middle" font-size="16" font-weight="600">Agent brand recipes</text><text x="605" y="93" text-anchor="middle" font-size="13" fill="#676767">Colour, type, shape, motion</text></g>
+          <g><rect x="770" y="44" width="290" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16"/><text x="915" y="72" text-anchor="middle" font-size="16" font-weight="600">Team decisions</text><text x="915" y="93" text-anchor="middle" font-size="13" fill="#676767">Words, rules, component APIs</text></g>
+          <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M305 110V142" marker-end="url(#ah)"/><path d="M605 110V142" marker-end="url(#ah)"/><path d="M915 110V142" marker-end="url(#ah)"/></g>
+          <!-- shared once container -->
+          <rect x="170" y="148" width="890" height="128" rx="20" fill="#fef9ec" stroke="#e5b86c"/>
+          <text x="190" y="174" font-size="13" font-weight="600" fill="#6d4e36">Shared packages · versioned · one owner</text>
+          <g>
+            <rect x="190" y="188" width="200" height="72" rx="12" fill="#fff" stroke="#e5b86c"/><text x="290" y="216" text-anchor="middle" font-size="15" font-weight="600">Tokens</text><text x="290" y="238" text-anchor="middle" font-size="12.5" fill="#676767">DTCG JSON · 3 tiers + themes</text>
+            <rect x="406" y="188" width="200" height="72" rx="12" fill="#fff" stroke="#e5b86c"/><text x="506" y="216" text-anchor="middle" font-size="15" font-weight="600">Glossary</text><text x="506" y="238" text-anchor="middle" font-size="12.5" fill="#676767">UI words, all platforms</text>
+            <rect x="622" y="188" width="200" height="72" rx="12" fill="#fff" stroke="#e5b86c"/><text x="722" y="216" text-anchor="middle" font-size="15" font-weight="600">Formatters</text><text x="722" y="238" text-anchor="middle" font-size="12.5" fill="#676767">Price, facts, dates, empty</text>
+            <rect x="838" y="188" width="206" height="72" rx="12" fill="#fff" stroke="#e5b86c"/><text x="941" y="216" text-anchor="middle" font-size="15" font-weight="600">Component contracts</text><text x="941" y="238" text-anchor="middle" font-size="12.5" fill="#676767">Names, props, behaviour, a11y</text>
+          </g>
+          <path d="M615 278V318" stroke="#9c9c9c" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
+          <!-- build -->
+          <rect x="170" y="322" width="890" height="52" rx="14" fill="#fef9ec" stroke="#e5b86c"/>
+          <text x="615" y="353" text-anchor="middle" font-size="15" font-weight="600">Build and publish <tspan font-weight="400" fill="#676767">· Style Dictionary transforms · npm packages · changelog</tspan></text>
+          <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M280 376V418" marker-end="url(#ah)"/><path d="M500 376V418" marker-end="url(#ah)"/><path d="M720 376V418" marker-end="url(#ah)"/><path d="M945 376V418" marker-end="url(#ah)"/></g>
+          <!-- per platform -->
+          <g><rect x="170" y="422" width="220" height="76" rx="14" fill="#000"/><text x="280" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Web kit</text><text x="280" y="476" text-anchor="middle" font-size="13" fill="#b2b2b2">Base UI · Tailwind theme</text></g>
+          <g><rect x="390" y="422" width="0" height="0"/></g>
+          <g><rect x="400" y="422" width="200" height="76" rx="14" fill="#000"/><text x="500" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Native kit</text><text x="500" y="476" text-anchor="middle" font-size="13" fill="#b2b2b2">React Native · Expo</text></g>
+          <g><rect x="620" y="422" width="200" height="76" rx="14" fill="#000"/><text x="720" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Theme CSS</text><text x="720" y="476" text-anchor="middle" font-size="13" fill="#b2b2b2">Maps to legacy vars</text></g>
+          <g><rect x="840" y="422" width="220" height="76" rx="14" fill="#faf7ff" stroke="#9c4dff"/><text x="950" y="452" text-anchor="middle" font-size="16" font-weight="600">AI manifest</text><text x="950" y="476" text-anchor="middle" font-size="13" fill="#5b00aa">Docs · MCP server</text></g>
+          <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M280 500V546" marker-end="url(#ah)"/><path d="M500 500V546" marker-end="url(#ah)"/><path d="M720 500V546" marker-end="url(#ah)"/><path d="M950 500V546" marker-end="url(#ah)"/></g>
+          <!-- products -->
+          <g font-size="14" font-weight="600">
+            <rect x="170" y="550" width="220" height="72" rx="14" fill="#f5f5f5"/><text x="280" y="580" text-anchor="middle">Home search</text><text x="280" y="602" text-anchor="middle">+ agent dashboard</text>
+            <rect x="400" y="550" width="200" height="72" rx="14" fill="#f5f5f5"/><text x="500" y="580" text-anchor="middle">iOS + Android</text><text x="500" y="602" text-anchor="middle" font-weight="400" fill="#676767">client and agent app</text>
+            <rect x="620" y="550" width="200" height="72" rx="14" fill="#f5f5f5"/><text x="720" y="580" text-anchor="middle">40,000+ agent sites</text><text x="720" y="602" text-anchor="middle" font-weight="400" fill="#676767">no rewrite needed</text>
+            <rect x="840" y="550" width="220" height="72" rx="14" fill="#f5f5f5"/><text x="950" y="580" text-anchor="middle">Designers + AI agents</text><text x="950" y="602" text-anchor="middle" font-weight="400" fill="#676767">build UI that fits</text>
+          </g>
+          <!-- guardrails -->
+          <rect x="170" y="676" width="890" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16" stroke-dasharray="5 5"/>
+          <text x="615" y="704" text-anchor="middle" font-size="15" font-weight="600">On every pull request, every repo</text>
+          <text x="615" y="726" text-anchor="middle" font-size="13" fill="#676767">No raw hex or arbitrary sizes · token pairs pass contrast · axe · visual diff · adoption measured</text>
+          <path d="M615 624V672" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/>
+        </g>
+      </svg>
+      <div class="legend"><span><i style="background:#fef9ec;box-shadow:inset 0 0 0 1px #e5b86c"></i>Defined once, shared</span><span><i style="background:#000"></i>Built per platform</span><span><i style="background:#faf7ff;box-shadow:inset 0 0 0 1px #9c4dff"></i>Built for AI tools</span><span><i style="background:#f5f5f5"></i>What ships to users</span></div>
+    </div>
+    <div class="explain">
+      <div class="lp-card"><h4>Tokens grow up, not over</h4><p class="small mute">Start from the existing <code>design-system-tokens</code> package. Clean the export clutter, keep the three tiers, add a brand layer and dark mode as themes.</p></div>
+      <div class="lp-card"><h4>The legacy sites come along</h4><p class="small mute">Theme CSS maps tokens onto the sites' existing <code>--global-*</code> and <code>--fontColor_*</code> variables, so 40,000 sites draw from one source before any template is rebuilt.</p></div>
+      <div class="lp-card"><h4>AI as a first-class consumer</h4><p class="small mute">The posting asks for systems AI tools build from accurately. A manifest of tokens, components and usage rules, served over MCP and linked to Figma Code Connect.</p></div>
+      <div class="lp-card"><h4>Adoption you can measure</h4><p class="small mute">Scan repos for kit components vs one-offs and raw values. Publish the baseline in month one, then track the trend, as the posting asks.</p></div>
+      <div class="lp-card"><h4>Contracts before code</h4><p class="small mute">A component contract (name, props, states, a11y, behaviour) is approved once; web and native implement it. Divergence becomes a decision, not an accident.</p></div>
+      <div class="lp-card"><h4>Guardrails as kindness</h4><p class="small mute">Lint and contrast checks catch drift in review, so teams don't need a designer on every pull request to stay on system.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="sec alt" id="recipes">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">07 · Bonus · brand recipes</p><h2>A stronger baseline makes sites more custom, not less</h2></div>
+      <p>Like Shopify themes: a brand is a small recipe of inputs, the system generates the rest, and contrast is guaranteed. Pick a recipe; the site and the home-search app behind it both change. Everything below is the same components.</p>
+    </div>
+    <div class="recipe">
+      <div class="recipe-controls">
+        <div class="recipe-pick" role="group" aria-label="Brand recipe">
+          <button aria-pressed="true" data-r="estate"><span class="dots"><i style="background:#0d0d0d"></i><i style="background:#e5b86c"></i><i style="background:#f6f1e7"></i></span>Estate · serif, gold, soft</button>
+          <button aria-pressed="false" data-r="modern"><span class="dots"><i style="background:#111"></i><i style="background:#ff5a1f"></i><i style="background:#fff"></i></span>Modern · grotesk, sharp</button>
+          <button aria-pressed="false" data-r="coastal"><span class="dots"><i style="background:#0f3b4c"></i><i style="background:#7fc8d6"></i><i style="background:#f3f7f6"></i></span>Coastal · airy, rounded</button>
+        </div>
+        <div class="recipe-inputs" aria-live="polite">
+          <dl id="inputs"></dl>
+          <div class="guard" id="guard"></div>
+        </div>
+      </div>
+      <div class="preview">
+        <div class="site" id="site">
+          <div class="sitenav"><span>Properties</span><b id="sname">Jane Doe Estates</b><span>Menu</span></div>
+          <div class="sitehero"><div class="house" style="height:70%;opacity:.5"></div><small>Beverly Hills · Bel Air · Malibu</small><h3 id="shead">Homes of distinction</h3><span class="b-btn">Search all homes</span></div>
+          <div class="sitebody">
+            <div class="stat"><b>$1.2B</b><span>Career sales</span></div>
+            <div class="stat"><b>Top 1%</b><span>Nationwide</span></div>
+            <div class="stat"><b>25</b><span>Years</span></div>
+          </div>
+        </div>
+        <div class="app">
+          <div class="apphead"><b id="aname">Jane Doe Estates</b><span class="lp-chip on" style="height:28px">Home search</span></div>
+          <article class="lp-listing">
+            <div class="media"><div class="house"></div><span class="lp-badge lp-badge--onmedia"><i></i>Active</span></div>
+            <div><div class="price">$4,250,000</div><div class="facts">4 bd · 5 ba · 4,100 sqft</div><div class="addr">1020 Summit Dr, Beverly Hills, CA</div></div>
+          </article>
+          <span class="accentline">Featured by your agent</span>
+          <a class="lp-btn brandbtn" href="#recipes">Request a tour</a>
+        </div>
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:40px">
+      <div class="lp-card"><h4>1 · Recipe, not CSS</h4><p class="small mute">Colours, type pair, shape, image treatment, motion, density. The system generates the full palette and accessible text colours.</p></div>
+      <div class="lp-card"><h4>2 · Expressive tokens</h4><p class="small mute">More dimensions than colour and font, so two agents on one baseline can look nothing alike.</p></div>
+      <div class="lp-card"><h4>3 · Sections with variants</h4><p class="small mute">The 250+ designs become sections (hero, listings, stats, press) with variants and settings. Compose, don't fork.</p></div>
+      <div class="lp-card"><h4>4 · Brand carries through</h4><p class="small mute">The same recipe themes home search and the branded app. Fully custom builds keep an escape hatch, inside the checks.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="sec" id="plan">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">08 · First 90 days</p><h2>The posting's plan, made concrete</h2></div>
+      <p>Each phase maps to the posting's own milestones, with this audit as the head start on the first.</p>
+    </div>
+    <div class="plan">
+      <div class="ph"><div class="bar"></div><span class="days">Days 1–30</span><h3>Audit and agree</h3><ul><li>Extend this audit inside: Figma, repos, the agent app</li><li>Publish the adoption baseline</li><li>Glossary v1: like vs save, the hub's name</li><li>Agree targets with product and engineering</li></ul><span class="gate">◆ Targets agreed</span></div>
+      <div class="ph"><div class="bar"></div><span class="days">Days 31–60</span><h3>Prototype and validate</h3><ul><li>Token cleanup and the brand-layer prototype</li><li>Listing card and status badge contracts</li><li>Formatter package shipped to web and native</li><li>AI manifest and MCP pilot with one team</li></ul><span class="gate">◆ Direction validated</span></div>
+      <div class="ph"><div class="bar"></div><span class="days">Days 61–90</span><h3>Ship the foundation</h3><ul><li>New visual direction socialised with buy-in</li><li>Mobile foundation live on one shipped surface</li><li>Contrast and lint guardrails in CI</li><li>Second adoption reading against the baseline</li></ul><span class="gate">◆ Mobile foundation shipped</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="sec dark" id="angles">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="num">09 · Interview angles</p><h2>Questions that show the work</h2></div>
+      <p>Generous framing: the foundation is strong and actively maintained. The drift is what fast growth across four stacks looks like.</p>
+    </div>
+    <div class="angles">
+      <div class="angle"><div class="q">On mobile</div><p>"Is <code>design-system-ui</code> meant to be one component library across React and React Native, or shared contracts with native kits?"</p></div>
+      <div class="angle"><div class="q">On AI</div><p>"The tokens define a purple copilot palette, and the agent app's AI button is gold. Is there one AI role, and who owns the agentic patterns?"</p></div>
+      <div class="angle"><div class="q">On naming</div><p>"Is a like a bookmark or a taste signal for recommendations? The dislike button on iOS suggests a signal."</p></div>
+      <div class="angle"><div class="q">On brand</div><p>"Should an agent's brand carry from their site into home search and the app? Today only the secondary font does."</p></div>
+    </div>
+    <div class="close">I'd want this role because the hard part isn't the tokens; they're good. It's getting four stacks and dozens of teams to make the same decision once, and making that the easy path for designers and for the AI tools building next to them.</div>
+  </div>
+</section>
+
+</main>
+
+<footer class="appendix" id="appendix">
+  <div class="wrap">
+    <p class="num">Appendix · method and sources</p>
+    <div class="grid g3">
+      <div><h4>What I looked at</h4><p class="small mute">Agent sites (Jade Mills, Carlin Wright, Aaron Kirman, SERHANT) in a browser; home search logged in as a client on Jade Mills' site; the iOS app through iPhone Mirroring as the same client; the public 6-minute agent walkthrough, frame by frame. All public or client access, 2 December 2026.</p></div>
+      <div><h4>What I didn't</h4><p class="small mute">No internal Figma, repos or agent account. The design-system packages are now private on npm, so the component library itself is unseen. Contrast ratios are my calculations from shipped values.</p></div>
+      <div><h4>Built with</h4><p class="small mute">This page uses Luxury Presence's published token values (<code>tokens.css</code>) with new components designed for it. Screenshots are of public pages and a client account, for commentary.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:28px">
+      <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/7c474bc5-b6a3-4ed7-8a90-eda4228df54d">The posting · Staff Product Designer, Design Systems</a>
+      <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/c0adcc22-3482-4da5-aea3-ffc87121f3fe">Stack · Sr. Mobile Engineer post (React Native, Expo, single-spa)</a>
+      <a class="lp-card small" href="https://training.luxurypresence.com/blog/member-access-your-presence-platform-walkthrough">Agent side · Presence Platform member walkthrough</a>
+      <a class="lp-card small" href="https://jademillsestates.com/home-search/listings">Home search · Jade Mills Estates</a>
+      <a class="lp-card small" href="https://apps.apple.com/us/app/luxury-presence/id6464844781">iOS · Luxury Presence on the App Store</a>
+      <a class="lp-card small" href="https://socket.dev/npm/package/@luxury-presence/design-system-tokens">Tokens · cached package README on Socket</a>
+    </div>
+    <p class="foot">An independent audit by Darren Russell for an application. Not affiliated with or endorsed by Luxury Presence.</p>
+  </div>
+</footer>
+
+<script src="recipes.js"></script>
+</body>
+</html>

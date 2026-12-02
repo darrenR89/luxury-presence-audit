@@ -1,0 +1,67 @@
+/*
+  Tokens: values found in Luxury Presence's shipped home-search app (jademillsestates.com/home-search, 2 Dec 2026),
+  copied as published. Names keep their three tiers: base scales, semantic (system-*) and component.
+  The components on this page are new; only these values are theirs.
+*/
+:root{
+  /* Base: brand */
+  --color-brand-primary-primary:#000;
+  --color-brand-secondary-secondary:#f5f5f5;
+  --color-brand-accent-0:#fef9ec;--color-brand-accent-10:#fbf2da;--color-brand-accent-20:#f7e3b1;--color-brand-accent-30:#f0ce7f;
+  --color-brand-accent-40:#eabe75;--color-brand-accent-50:#c69a5d;--color-brand-accent-60:#bc864e;--color-brand-accent-70:#a06d40;
+  --color-brand-accent-80:#855c3d;--color-brand-accent-90:#6d4e36;--color-brand-accent-100:#432d1e;--color-brand-accent-accent:#e5b86c;
+  /* Base: neutrals */
+  --color-neutral-0:#fff;--color-neutral-5:#f9f9f9;--color-neutral-10:#f5f5f5;--color-neutral-15:#efefef;--color-neutral-20:#dedede;
+  --color-neutral-30:#c4c4c4;--color-neutral-40:#9c9c9c;--color-neutral-45:#8f8f8f;--color-neutral-50:#838383;--color-neutral-55:#676767;
+  --color-neutral-60:#595959;--color-neutral-70:#3b3b3b;--color-neutral-80:#272727;--color-neutral-90:#1e1e1e;--color-neutral-95:#181818;--color-neutral-100:#000;
+  /* Base: AI (copilot) */
+  --color-copilot-0:#faf7ff;--color-copilot-10:#e2cfff;--color-copilot-20:#cba6ff;--color-copilot-30:#b37eff;--color-copilot-40:#9c4dff;
+  --color-copilot-50:#8f40ee;--color-copilot-60:#7610d0;--color-copilot-70:#5b00aa;--color-copilot-80:#3f007e;--color-copilot-90:#24004e;
+  /* Base: functional */
+  --color-functional-red-0:#fef6f2;--color-functional-red-30:#f9b8aa;--color-functional-red-50:#e96749;--color-functional-red-70:#c9371d;--color-functional-red-red:#db4736;
+  --color-functional-green-0:#effbf4;--color-functional-green-30:#7dd9ac;--color-functional-green-50:#20b676;--color-functional-green-70:#008653;--color-functional-green-green:#24ba7a;
+  --color-functional-yellow-0:#fff6eb;--color-functional-yellow-30:#fecb7f;--color-functional-yellow-50:#da902f;--color-functional-yellow-90:#674823;
+  --color-functional-blue-0:#f0f5ff;--color-functional-blue-30:#92b3fc;--color-functional-blue-50:#4569f9;--color-functional-blue-60:#3840d1;--color-functional-blue-blue:#4064f4;
+
+  /* Semantic */
+  --system-surface-surface:#fff;
+  --system-surface-container-surface-container-low:#f9f9f9;
+  --system-surface-container-surface-container-high:#f5f5f5;
+  --system-surface-container-surface-container-highest:#efefef;
+  --system-surface-surface-inverse:#000;
+  --system-on-surface-on-surface:#000;
+  --system-on-surface-on-surface-variant:#838383;
+  --system-on-surface-on-surface-inverse:#fff;
+  --system-on-surface-on-surface-inverse-variant:#8f8f8f;
+  --system-border-opacity-subtle-opacity:#00000014;
+  --system-border-opacity-strong-opacity:#00000029;
+  --system-border-solid-subtle:#efefef;
+  --system-accent-accent:#e5b86c;
+  --system-accent-accent-container:#f7e3b1;
+  --system-on-accent-on-accent-variant:#6d4e36;
+  --system-functional-success-on-surface-success:#008653;
+  --system-functional-success-success-container:#effbf4;
+  --system-functional-alert-on-surface-alert:#c9371d;
+  --system-functional-alert-alert-container:#fef6f2;
+  --system-functional-info-on-surface-info:#3840d1;
+  --system-functional-info-info-container:#f0f5ff;
+  --system-functional-warning-warning-container:#fff6eb;
+  --system-functional-warning-on-warning-container-accent:#674823;
+
+  /* Component (theirs) */
+  --component-button-fill:#000;--component-button-on-fill:#fff;
+  --component-button-tonal:#f5f5f5;--component-button-on-tonal:#000;
+  --component-button-outline-border:#00000014;
+  --component-tab-pill-surface:#f5f5f5;--component-tab-pill-surface-selected:#000;--component-tab-pill-on-surface-selected:#fff;
+  --component-navigation-on-surface-variant:#8f8f8f;
+  --component-copilot-shadow-surface-container:#9c4dff33;
+
+  /* State layers */
+  --state-hover-04:#0000000a;--state-hover-08:#00000014;--state-pressed-12:#0000001f;
+
+  /* Type, radius, elevation */
+  --font-body:Inter,system-ui,sans-serif;
+  --radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;--radius:1rem;--radius-3xl:1.5rem;
+  --shadow-lifted:0px 1px 1px 0px #0000001a,0px .5px .5px 0px #00000029;
+  --shadow-lg:0 0px 2px 0px #0000001a,0 1px 2px 0px #0000001f,0 8px 12px -6px #00000029;
+}
