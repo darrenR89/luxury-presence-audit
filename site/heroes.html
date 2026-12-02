@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero concepts · Luxury Presence audit · Darren Russell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="heroes.css">
+</head>
+<body>
+
+<!-- Prototype page: four hero concepts for the audit page, one shown at a time. -->
+
+<!-- Concept: X-ray lens -->
+<header class="hero hx" id="c-xray" data-name="X-ray lens" hidden>
+  <div class="wrap">
+    <div class="hx-copy-slot"></div>
+    <div class="xr" id="xr">
+      <div class="xr-frame" tabindex="0" aria-label="Agent home search page. Move the lens over it, or use the arrow keys, to see what sits underneath.">
+        <img class="xr-base" src="img/web-search-desktop.jpg" alt="Home search on an agent's site">
+        <div class="xr-under" aria-hidden="true">
+          <div class="xr-zoom">
+            <img src="img/web-search-desktop.jpg" alt="">
+            <div class="xr-grid"></div>
+            <div class="xr-marks"></div>
+          </div>
+        </div>
+        <div class="xr-ring" aria-hidden="true"></div>
+        <span class="xr-hint">Move the lens to look underneath</span>
+      </div>
+      <div class="xr-read" aria-live="polite">
+        <div class="xr-count"><b>0</b> of <span>8</span> found</div>
+        <div class="xr-card"><p class="xr-k">Hover the page</p><p class="xr-v">Every finding here came from using the product as a client.</p></div>
+      </div>
+    </div>
+    <div class="hx-stats-slot"></div>
+  </div>
+</header>
+
+<!-- Concept: Walk-in house -->
+<header class="hero hx hs" id="c-house" data-name="Walk-in house" hidden>
+  <div class="hs-track"><div class="hs-stage">
+    <div class="wrap hs-top"><div class="hx-bar-slot"></div></div>
+    <div class="hs-view" aria-hidden="true">
+      <div class="hs-world">
+        <div class="hs-house"></div>
+      </div>
+    </div>
+    <div class="wrap hs-copy"><div class="hx-copy-slot" data-nobar></div></div>
+    <div class="hs-inside">
+      <p class="eyebrow">Inside</p>
+      <p>One set of tokens, one set of words, one set of rules. Four products built on top, each a little differently.</p>
+    </div>
+    <div class="hs-scroll" aria-hidden="true">Scroll to walk in</div>
+  </div></div>
+  <div class="wrap hs-stats"><div class="hx-stats-slot"></div></div>
+</header>
+
+<!-- Concept: Turntable -->
+<header class="hero hx" id="c-turn" data-name="Turntable" hidden>
+  <div class="wrap">
+    <div class="hx-copy-slot" data-center></div>
+    <div class="tt" id="tt">
+      <div class="tt-view"><div class="tt-ring"></div></div>
+      <div class="tt-floor" aria-hidden="true"></div>
+      <div class="tt-ctl">
+        <button type="button" class="tt-prev" aria-label="Previous product">←</button>
+        <div class="tt-label" aria-live="polite"><b></b><span></span></div>
+        <button type="button" class="tt-next" aria-label="Next product">→</button>
+      </div>
+    </div>
+    <div class="hx-stats-slot"></div>
+  </div>
+</header>
+
+<!-- Concept: Layer stack -->
+<header class="hero hx" id="c-stack" data-name="Layer stack" hidden>
+  <div class="wrap">
+    <div class="hx-copy-slot" data-side="stack"></div>
+    <div class="hx-stats-slot"></div>
+  </div>
+</header>
+
+<section class="hx-after">
+  <div class="wrap">
+    <p class="eyebrow">Prototype</p>
+    <h2>Four hero concepts for the audit page</h2>
+    <p>Each one turns "from the outside in" into something you can move. Switch between them with the bar at the bottom, or add <code>?c=xray</code>, <code>house</code>, <code>turn</code> or <code>stack</code> to the address. <a href="index.html">Back to the audit</a>.</p>
+  </div>
+</section>
+
+<nav class="hx-switch" aria-label="Hero concepts"></nav>
+
+<script src="heroes.js"></script>
+</body>
+</html>
