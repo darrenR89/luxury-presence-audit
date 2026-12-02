@@ -164,7 +164,8 @@
     return nav + body + foot;
   }
   function renderSearch() {
-    return `<div class="pv-nav app"><b class="pv-logo">Jane Doe</b><span>Home search</span><span class="pv-chip on">My Search</span></div>
+    const sub = state.style === 'estate' ? 'Estates' : 'Group';
+    return `<div class="pv-nav app"><nav><span>Buy</span><span>Sell</span><span>Neighbourhoods</span></nav><b class="pv-logo">Jane Doe<i>${sub}</i></b><nav class="r"><span>Saved</span><span class="pv-chip on">My Search</span></nav></div>
       <div class="pv-search"><span class="pv-input wide">City, neighbourhood or ZIP</span><span class="pv-chip">For sale</span><span class="pv-chip">Any price</span><span class="pv-chip">All beds</span>${btn('Save search', 'primary')}</div>
       <div class="pv-results"><div><p class="pv-count">1,075 homes · <span class="pv-feat">Featured by Jane</span></p><div class="pv-grid2">${listings.map((l, i) => card(l, i)).join('')}</div></div><div class="pv-map-wrap"><div class="pv-map" id="pv-leaflet" aria-label="Map of listings"></div></div></div>`;
   }
@@ -257,11 +258,10 @@
     const el = canvas.querySelector('#pv-leaflet');
     if (!el) return;
     if (!window.L) { loadLeaflet().then(() => { if (canvas.querySelector('#pv-leaflet') === el) initMap(); }).catch(() => {}); return; }
-    const tiles = state.style === 'estate' ? 'rastertiles/voyager' : 'light_all';
     map = L.map(el, { scrollWheelZoom: false, zoomControl: true });
-    L.tileLayer(`https://{s}.basemaps.cartocdn.com/${tiles}/{z}/{x}/{y}{r}.png`, { subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(map);
     listings.forEach((l, i) => L.marker([l[7], l[8]], { keyboard: true, title: `${l[4]}, ${l[0]}`, icon: L.divIcon({ className: 'pv-pin-icon', iconSize: [0, 0], html: `<span class="pv-pin" data-li="${i}">${l[9]}</span>` }) }).on('click', () => selectListing(i, false)).addTo(map));
-    map.fitBounds(listings.map(l => [l[7], l[8]]), { padding: [40, 40] });
+    map.fitBounds(listings.map(l => [l[7], l[8]]), { padding: [56, 56] });
     setTimeout(() => map && map.invalidateSize(), 80);
   }
   canvas.addEventListener('click', e => { const c = e.target.closest('.pv-grid2 .pv-card'); if (c) selectListing(+c.dataset.li, true); });

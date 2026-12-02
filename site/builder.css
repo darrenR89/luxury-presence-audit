@@ -312,3 +312,8 @@
 #bld-sections .nm::after{content:attr(data-lay);font:500 11.5px var(--font-body);color:var(--color-neutral-60)}
 .pv-facts{flex-wrap:wrap;gap:4px 10px}
 .pv-facts span{white-space:nowrap}
+.pv-nav.app{justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.pv-nav.app .pv-chip{text-transform:none;letter-spacing:0;height:30px}
+.pv-nav.app .pv-chip.on{margin-left:0}
+.pv-map .leaflet-tile-pane{filter:grayscale(1) contrast(.92) brightness(1.06)}
+.pv[data-style="estate"] .pv-map .leaflet-tile-pane{filter:grayscale(.85) sepia(.28) contrast(.9) brightness(1.04)}
