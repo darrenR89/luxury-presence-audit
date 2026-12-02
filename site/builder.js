@@ -223,7 +223,7 @@
 
   function renderControls() {
     seg($('#bld-style'), Object.entries(STYLES).map(([k, s]) => [k, s.label]), state.style, v => { state.style = v; state.accent = null; update(true); }, 'Brand style');
-    seg($('#bld-surface'), [['site', 'Website'], ['search', 'Home search']], state.surface, v => { state.surface = v; update(true); }, 'Surface');
+    seg($('#bld-surface'), [['site', 'Website'], ['search', 'Home search']], state.surface, v => { state.surface = v; state.open = null; update(true); }, 'Page you are editing');
     seg($('#bld-device'), [['desktop', 'Desktop'], ['mobile', 'Mobile']], state.device, v => { state.device = v; update(false); }, 'Device');
     const cur = state.accent || STYLES[state.style].accent;
     const acc = $('#bld-accent');
@@ -234,7 +234,7 @@
   function renderList() {
     const site = state.surface === 'site';
     root.classList.toggle('is-search', !site);
-    $('#bld-list-h').innerHTML = site ? 'Sections <em>drag to reorder</em>' : 'Search page <em>fixed order</em>';
+    $('#bld-list-h').innerHTML = site ? 'Website · sections <em>drag to reorder</em>' : 'Home search · parts <em>fixed order</em>';
     $('#bld-note').textContent = site
       ? "Open a section's settings to change its layout, background, spacing and more."
       : 'Home search is an app page, so the order stays put. Open each part to change its layout, the map style and the pins.';
