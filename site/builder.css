@@ -241,3 +241,5 @@
 }
 @media(max-width:1000px){.pv{height:720px}}
 .pv-sec.t-hero{padding:0}
+.pv-hero.full::after{background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.35) 45%,rgba(0,0,0,.6))}
+.pv-hero.full small{opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.5)}

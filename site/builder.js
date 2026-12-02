@@ -9,7 +9,7 @@
       display: "'Italiana', serif", displayWeight: 400, displayTrack: '.02em', body: "'Inter', sans-serif",
       radiusMedia: '2px', radiusControl: '2px', btnCase: 'uppercase', btnTrack: '.14em', section: '72px',
       photos: ['#2b2a26,#6b5a43,#c7a879', '#3a3329,#8a7558,#e0c9a0', '#1f2326,#55585a,#b9a88a', '#4a3b2c,#9b7f5d,#efd9b4'],
-      img: { hero: '1756435292384-1bf32eff7baf', list: ['1613977257592-4871e5fcd7c4', '1600210491892-03d54c0aaf87', '1580587771525-78b9dba3b914', '1613545325278-f24b0cae1224'], areas: ['1512917774080-9991f1c4c750', '1757361652977-218a1173e8d6', '1762811054950-b74e0a055c80', '1628744448839-a475cc0e90c3'] },
+      img: { hero: '1756435292384-1bf32eff7baf', list: ['1599696848652-f0ff23bc911f', '1600210491892-03d54c0aaf87', '1580587771525-78b9dba3b914', '1613545325278-f24b0cae1224'], areas: ['1512917774080-9991f1c4c750', '1757361652977-218a1173e8d6', '1762811054950-b74e0a055c80', '1628744448839-a475cc0e90c3'] },
       tag: 'Beverly Hills · Bel Air · Malibu', head: 'Homes of distinction', sub: 'Twenty-five years selling the Westside\'s finest homes.'
     },
     modern: {
@@ -17,7 +17,7 @@
       display: "'Space Grotesk', sans-serif", displayWeight: 600, displayTrack: '-.035em', body: "'Inter', sans-serif",
       radiusMedia: '22px', radiusControl: '999px', btnCase: 'none', btnTrack: '0', section: '56px',
       photos: ['#1c1c1c,#4a4a4a,#bdbdbd', '#25303a,#5d7486,#c9d6df', '#2d2d2d,#6e6e6e,#dcdcdc', '#203038,#47697a,#a8c3cf'],
-      img: { hero: '1505843513577-22bb7d21e455', list: ['1762811054947-605b20298615', '1758565811176-ccd94357a844', '1706808849780-7a04fbac83ef', '1564078516393-cf04bd966897'], areas: ['1766603636700-e9d80473f40f', '1771366260867-7e07094579d7', '1679364297777-1db77b6199be', '1723110994499-df46435aa4b3'] },
+      img: { hero: '1613977257592-4871e5fcd7c4', list: ['1762811054947-605b20298615', '1758565811176-ccd94357a844', '1706808849780-7a04fbac83ef', '1564078516393-cf04bd966897'], areas: ['1766603636700-e9d80473f40f', '1771366260867-7e07094579d7', '1679364297777-1db77b6199be', '1723110994499-df46435aa4b3'] },
       tag: 'Los Angeles · Modern homes', head: 'Live in the line', sub: 'Architect-designed homes, sold by people who love them.'
     }
   };
