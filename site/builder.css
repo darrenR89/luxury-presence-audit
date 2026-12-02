@@ -376,3 +376,13 @@
 }
 .pv-searchbar .pv-btn{flex:none;text-align:center}
 .pv-card{align-content:start}
+
+/* ---------- v5: shared header, map stays under it ---------- */
+.pv-nav{z-index:20}
+.pv-map-wrap{isolation:isolate;z-index:0}
+.pv-nav.hd-left .pv-logo{order:-1;flex:none;align-items:flex-start;margin-right:16px}
+.pv-nav.bg-dark:not(.over){background:var(--brand-primary);color:var(--brand-on-primary);border-bottom-color:transparent}
+.pv-nav.bg-dark:not(.over) .pv-btn.primary,.pv-nav.bg-dark .pv-chip.on{background:var(--brand-on-primary);color:var(--brand-primary)}
+#bld-sections li.fixed{cursor:default;background:var(--system-surface-container-surface-container-low, #fafafa)}
+#bld-sections li.fixed .grip{visibility:hidden}
+#bld-sections .pin{align-self:center;font:500 11px var(--font-body);color:var(--color-neutral-60);padding:0 4px;white-space:nowrap}

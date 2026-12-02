@@ -42,7 +42,11 @@
   const BG = { surface: 'Surface', tint: 'Tint', dark: 'Dark', photo: 'Photo' };
   function optionsFor(s) {
     const o = [['variant', 'Layout', Object.keys(TYPES[s.type].variants), TYPES[s.type].variants]];
-    if (s.type === 'header') { o.push(['bg', 'Background', ['surface', 'dark'], BG]); return o; }
+    if (s.type === 'header') {
+      o.push(['bg', 'Background', ['surface', 'dark'], BG]);
+      if (state.surface === 'site' && heroFirst()) o.push(['over', 'Over photo', ['transparent', 'solid'], { transparent: 'Transparent', solid: 'Solid' }]);
+      return o;
+    }
     if (s.type === 'filters') { o.push(['bg', 'Background', ['surface', 'tint'], BG]); return o; }
     if (s.type === 'results') {
       if (s.variant === 'grid') o.push(['cols', 'Columns', ['1', '2'], { 1: '1', 2: '2' }]);
@@ -78,15 +82,17 @@
       { id: 's6', type: 'press', variant: 'logos', on: false, bg: 'surface', pad: 'compact', align: 'center' },
       { id: 's7', type: 'contact', variant: 'band', on: true, bg: 'surface', pad: 'regular', align: 'left' }
     ],
+    // One header, shared by the website and home search
+    header: { id: 'hd', type: 'header', variant: 'center', on: true, bg: 'surface', over: 'transparent' },
     search: [
-      { id: 'q1', type: 'header', variant: 'center', on: true, bg: 'surface' },
       { id: 'q2', type: 'filters', variant: 'full', on: true, bg: 'surface' },
       { id: 'q3', type: 'results', variant: 'grid', on: true, cols: '2', card: 'open' },
       { id: 'q4', type: 'map', variant: 'right', on: true, width: 'even', mstyle: 'natural', pins: 'price' }
     ]
   };
-  const rows = () => state.surface === 'site' ? state.sections : state.search;
-  const canHide = s => state.surface === 'site' || s.type === 'filters' || s.type === 'map';
+  const rows = () => state.surface === 'site' ? [state.header, ...state.sections] : [state.header, ...state.search];
+  const canHide = s => s.type !== 'header' && (state.surface === 'site' || s.type === 'filters' || s.type === 'map');
+  const heroFirst = () => { const f = state.sections.find(x => x.on); return f && f.type === 'hero' && f.variant === 'full'; };
 
   // ---------- colour maths ----------
   const hex = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
@@ -178,9 +184,9 @@
     }
   };
   function renderSite() {
-    const first = state.sections.find(x => x.on);
-    const overlay = first && first.type === 'hero' && first.variant === 'full';
-    const nav = `<div class="pv-nav${overlay ? ' over' : ''}"><nav><span>Properties</span><span>Neighbourhoods</span><span>About</span></nav><b class="pv-logo">Jane Doe<i>${state.style === 'estate' ? 'Estates' : 'Group'}</i></b><nav class="r"><span>310 555 0142</span>${btn('Contact', overlay ? 'light' : 'primary')}</nav></div>`;
+    const hd = state.header;
+    const overlay = heroFirst() && hd.over === 'transparent';
+    const nav = `<div class="pv-nav hd-${hd.variant} bg-${hd.bg}${overlay ? ' over' : ''}" data-sid="${hd.id}"><nav><span>Properties</span><span>Neighbourhoods</span><span>About</span></nav><b class="pv-logo">Jane Doe<i>${state.style === 'estate' ? 'Estates' : 'Group'}</i></b><nav class="r"><span>310 555 0142</span>${btn('Contact', overlay ? 'light' : 'primary')}</nav></div>`;
     const body = state.sections.filter(s => s.on).map((s, i) => {
       const heroPhoto = s.type === 'hero' && s.variant === 'full';
       const bg = heroPhoto ? 'photo-hero' : s.bg;
@@ -193,7 +199,7 @@
   }
   function renderSearch() {
     const sub = state.style === 'estate' ? 'Estates' : 'Group';
-    const [hd, fl, rs, mp] = state.search;
+    const hd = state.header, [fl, rs, mp] = state.search;
     const header = `<div class="pv-nav pv-appnav hd-${hd.variant} bg-${hd.bg}" data-sid="${hd.id}"><nav><span>Buy</span><span>Sell</span><span>Neighbourhoods</span></nav><b class="pv-logo">Jane Doe<i>${sub}</i></b><nav class="r"><span>Saved</span><span class="pv-chip on">My Search</span></nav></div>`;
     const filters = !fl.on ? '' : fl.variant === 'full'
       ? `<div class="pv-search bg-${fl.bg}" data-sid="${fl.id}"><span class="pv-input wide">City, neighbourhood or ZIP</span><span class="pv-chip">For sale</span><span class="pv-chip">Any price</span><span class="pv-chip">All beds</span>${btn('Save search', 'primary')}</div>`
@@ -234,20 +240,20 @@
       : 'Home search is an app page, so the order stays put. Open each part to change its layout, the map style and the pins.';
     list.setAttribute('aria-label', site ? 'Page sections' : 'Search page parts');
     list.innerHTML = rows().map((s, i, arr) => {
-      const t = TYPES[s.type];
-      return `<li draggable="${site}" data-i="${i}" class="${s.on ? '' : 'off'}">
+      const t = TYPES[s.type], fixed = s.type === 'header';
+      return `<li draggable="${site && !fixed}" data-i="${i}" class="${s.on ? '' : 'off'}${fixed ? ' fixed' : ''}">
         <span class="grip" aria-hidden="true">⋮⋮</span>
         <span class="nm" data-lay="${t.variants[s.variant]}">${t.name}</span>
         <span class="ctl">
           <button type="button" class="gear" aria-expanded="${state.open === s.id}" aria-controls="opt-${s.id}" aria-label="Customise ${t.name}" ${s.on ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-          ${site ? `<button type="button" class="up" aria-label="Move ${t.name} up" ${i === 0 ? 'disabled' : ''}>↑</button>
+          ${site && !fixed ? `<button type="button" class="up" aria-label="Move ${t.name} up" ${i <= 1 ? 'disabled' : ''}>↑</button>
           <button type="button" class="dn" aria-label="Move ${t.name} down" ${i === arr.length - 1 ? 'disabled' : ''}>↓</button>` : ''}
-          <button type="button" class="eye" aria-pressed="${s.on}" aria-label="${s.on ? 'Hide' : 'Show'} ${t.name}" ${canHide(s) ? '' : 'disabled'}>${s.on ? '●' : '○'}</button>
+          ${fixed ? '<span class="pin">Always on top</span>' : `<button type="button" class="eye" aria-pressed="${s.on}" aria-label="${s.on ? 'Hide' : 'Show'} ${t.name}" ${canHide(s) ? '' : 'disabled'}>${s.on ? '●' : '○'}</button>`}
         </span>${state.open === s.id && s.on ? `<div class="opts" id="opt-${s.id}">${optionsFor(s).map(([k, label, vals, names]) => `<div class="opt" role="group" aria-label="${t.name} ${label}"><span>${label}</span><span class="bld-mini">${vals.map(v => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(s[k]) === v}">${names[v]}</button>`).join('')}</span></div>`).join('')}</div>` : ''}</li>`;
     }).join('');
   }
 
-  function move(from, to) {
+  function move(from, to) { from -= 1; to = Math.max(0, to - 1);
     if (to < 0 || to >= state.sections.length || from === to) return;
     const [m] = state.sections.splice(from, 1); state.sections.splice(to, 0, m);
     update(true, m.id);
@@ -265,7 +271,7 @@
   const focusRow = (i, cls) => { const el = list.querySelector(`li[data-i="${i}"] .${cls}`); if (el && !el.disabled) el.focus(); else list.querySelector(`li[data-i="${i}"] .eye`)?.focus(); };
 
   let dragFrom = null;
-  list.addEventListener('dragstart', e => { if (state.surface !== 'site') { e.preventDefault(); return; } if (e.target.closest && e.target.closest('.opts, select, button')) { e.preventDefault(); return; } const li = e.target.closest('li'); if (!li) return; dragFrom = +li.dataset.i; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', li.dataset.i); });
+  list.addEventListener('dragstart', e => { if (state.surface !== 'site') { e.preventDefault(); return; } if (e.target.closest && e.target.closest('.opts, select, button')) { e.preventDefault(); return; } const li = e.target.closest('li'); if (!li || li.classList.contains('fixed')) { e.preventDefault(); return; } dragFrom = +li.dataset.i; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', li.dataset.i); });
   list.addEventListener('dragend', e => { e.target.closest('li')?.classList.remove('dragging'); list.querySelectorAll('.over').forEach(x => x.classList.remove('over')); });
   list.addEventListener('dragover', e => { e.preventDefault(); const li = e.target.closest('li'); list.querySelectorAll('.over').forEach(x => x !== li && x.classList.remove('over')); li?.classList.add('over'); });
   list.addEventListener('drop', e => { e.preventDefault(); const li = e.target.closest('li'); if (li && dragFrom !== null) move(dragFrom, +li.dataset.i); dragFrom = null; });
