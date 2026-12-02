@@ -247,10 +247,16 @@
     if (pan && map) map.panTo([listings[i][7], listings[i][8]], { animate: true });
     if (!pan) canvas.querySelector(`.pv-grid2 .pv-card[data-li="${i}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
+  let leafletLoading = null;
+  const loadLeaflet = () => leafletLoading || (leafletLoading = new Promise((res, rej) => {
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
+    const js = document.createElement('script'); js.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; js.onload = res; js.onerror = rej; document.head.appendChild(js);
+  }));
   function initMap() {
     if (map) { map.remove(); map = null; }
     const el = canvas.querySelector('#pv-leaflet');
-    if (!el || !window.L) return;
+    if (!el) return;
+    if (!window.L) { loadLeaflet().then(() => { if (canvas.querySelector('#pv-leaflet') === el) initMap(); }).catch(() => {}); return; }
     const tiles = state.style === 'estate' ? 'rastertiles/voyager' : 'light_all';
     map = L.map(el, { scrollWheelZoom: false, zoomControl: true });
     L.tileLayer(`https://{s}.basemaps.cartocdn.com/${tiles}/{z}/{x}/{y}{r}.png`, { subdomains: 'abcd', maxZoom: 19, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }).addTo(map);
