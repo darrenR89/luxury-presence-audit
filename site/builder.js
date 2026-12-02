@@ -30,13 +30,31 @@
     about: { name: 'About', variants: { left: 'Photo left', right: 'Photo right' } },
     areas: { name: 'Areas', variants: { tiles: 'Tiles', list: 'List' } },
     press: { name: 'Press', variants: { logos: 'Logos', quote: 'Quote' } },
-    contact: { name: 'Contact', variants: { band: 'Band', form: 'Form' } }
+    contact: { name: 'Contact', variants: { band: 'Band', form: 'Form' } },
+    // Home search is an app page: fixed order, but each part has its own settings.
+    header: { name: 'Header', variants: { center: 'Logo centre', left: 'Logo left' } },
+    filters: { name: 'Filters', variants: { full: 'Full bar', compact: 'Compact' } },
+    results: { name: 'Results', variants: { grid: 'Grid', list: 'List' } },
+    map: { name: 'Map', variants: { right: 'Map right', left: 'Map left' } }
   };
 
   // What each section can change. Every option maps to a token or a token multiple, so nothing leaves the system.
   const BG = { surface: 'Surface', tint: 'Tint', dark: 'Dark', photo: 'Photo' };
   function optionsFor(s) {
     const o = [['variant', 'Layout', Object.keys(TYPES[s.type].variants), TYPES[s.type].variants]];
+    if (s.type === 'header') { o.push(['bg', 'Background', ['surface', 'dark'], BG]); return o; }
+    if (s.type === 'filters') { o.push(['bg', 'Background', ['surface', 'tint'], BG]); return o; }
+    if (s.type === 'results') {
+      if (s.variant === 'grid') o.push(['cols', 'Columns', ['1', '2'], { 1: '1', 2: '2' }]);
+      o.push(['card', 'Cards', ['open', 'framed'], { open: 'Open', framed: 'Framed' }]);
+      return o;
+    }
+    if (s.type === 'map') {
+      o.push(['width', 'Width', ['narrow', 'even', 'wide'], { narrow: 'Narrow', even: 'Even', wide: 'Wide' }]);
+      o.push(['mstyle', 'Map style', ['light', 'natural', 'dark'], { light: 'Light', natural: 'Natural', dark: 'Dark' }]);
+      o.push(['pins', 'Pins', ['price', 'dot'], { price: 'Price', dot: 'Dot' }]);
+      return o;
+    }
     const heroPhoto = s.type === 'hero' && s.variant === 'full';
     if (!heroPhoto) o.push(['bg', 'Background', ['stats', 'press', 'contact'].includes(s.type) ? ['surface', 'tint', 'dark', 'photo'] : ['surface', 'tint', 'dark'], BG]);
     if (heroPhoto) o.push(['overlay', 'Overlay', ['light', 'medium', 'strong'], { light: 'Light', medium: 'Medium', strong: 'Strong' }]);
@@ -44,7 +62,7 @@
     o.push(['align', 'Align', ['left', 'center'], { left: 'Left', center: 'Center' }]);
     if (s.type === 'listings' && s.variant === 'grid') o.push(['cols', 'Columns', ['2', '3', '4'], { 2: '2', 3: '3', 4: '4' }]);
     if (s.type === 'listings') o.push(['card', 'Cards', ['open', 'framed'], { open: 'Open', framed: 'Framed' }]);
-    if (s.type === 'areas' && s.variant === 'tiles') o.push(['cols', 'Columns', ['2', '3', '4'], { 2: '2', 3: '3', 4: '4' }]);
+    if (s.type === 'areas' && s.variant === 'tiles') o.push(['cols', 'Columns', ['2', '4'], { 2: '2', 4: '4' }]); // four areas, so 3 would leave one orphan
     return o;
   }
 
@@ -59,8 +77,16 @@
       { id: 's5', type: 'areas', variant: 'tiles', on: true, bg: 'dark', pad: 'regular', align: 'left', cols: '4' },
       { id: 's6', type: 'press', variant: 'logos', on: false, bg: 'surface', pad: 'compact', align: 'center' },
       { id: 's7', type: 'contact', variant: 'band', on: true, bg: 'surface', pad: 'regular', align: 'left' }
+    ],
+    search: [
+      { id: 'q1', type: 'header', variant: 'center', on: true, bg: 'surface' },
+      { id: 'q2', type: 'filters', variant: 'full', on: true, bg: 'surface' },
+      { id: 'q3', type: 'results', variant: 'grid', on: true, cols: '2', card: 'open' },
+      { id: 'q4', type: 'map', variant: 'right', on: true, width: 'even', mstyle: 'natural', pins: 'price' }
     ]
   };
+  const rows = () => state.surface === 'site' ? state.sections : state.search;
+  const canHide = s => state.surface === 'site' || s.type === 'filters' || s.type === 'map';
 
   // ---------- colour maths ----------
   const hex = h => { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); };
@@ -114,6 +140,8 @@
   ];
   const card = (l, i, big = false) => `<article class="pv-card${big ? ' big' : ''}" data-li="${i}"><div class="pv-media">${photo(i, '', big ? 1000 : 640)}<span class="pv-status s-${l[6].toLowerCase()}">${l[6]}</span><span class="pv-like" aria-hidden="true">${icon.heart}</span></div><div class="pv-price">${l[0]}</div><div class="pv-facts"><span>${icon.bed}${l[1]} bd</span><span>${icon.bath}${l[2]} ba</span><span>${icon.area}${l[3]} sqft</span></div><div class="pv-addr"><b>${l[4]}</b> ${l[5]}</div></article>`;
   const head = (eyebrow, title, link) => `<div class="pv-head"><div><small>${eyebrow}</small><h4>${title}</h4></div>${link ? '<span class="pv-link">View all →</span>' : ''}</div>`;
+  // Same link, placed under the content. Shown instead of the header link when centred or narrow.
+  const more = () => '<div class="pv-more"><span class="pv-link">View all →</span></div>';
 
   const S = () => STYLES[state.style];
   const search = () => `<div class="pv-searchbar"><span>${'Search by city, neighbourhood or ZIP'}</span>${btn('Search', 'primary')}</div>`;
@@ -128,17 +156,17 @@
       band: () => `<div class="pv-stats band"><div><b>$1.2B</b><span>Career sales</span></div><div><b>Top 1%</b><span>Agents nationwide</span></div><div><b>25 yrs</b><span>On the Westside</span></div><div><b>340+</b><span>Homes sold</span></div></div>`
     },
     listings: {
-      grid: () => `${head('Exclusive listings', 'Featured homes', true)}<div class="pv-grid3">${listings.slice(0, 3).map((l, i) => card(l, i)).join('')}</div>`,
-      feature: () => `${head('Exclusive listings', 'Featured homes', true)}<div class="pv-feature">${card(listings[2], 2, true)}<div class="pv-stack">${card(listings[0], 0)}${card(listings[1], 1)}</div></div>`,
-      carousel: () => `${head('Exclusive listings', 'Featured homes', true)}<div class="pv-carousel">${listings.map((l, i) => card(l, i)).join('')}</div><div class="pv-dots"><i class="on"></i><i></i><i></i></div>`
+      grid: c => `${head('Exclusive listings', 'Featured homes', true)}<div class="pv-grid3">${listings.slice(0, Math.min(+c || 3, 4)).map((l, i) => card(l, i)).join('')}</div>${more()}`,
+      feature: () => `${head('Exclusive listings', 'Featured homes', true)}<div class="pv-feature">${card(listings[2], 2, true)}<div class="pv-stack">${card(listings[0], 0)}${card(listings[1], 1)}</div></div>${more()}`,
+      carousel: () => `${head('Exclusive listings', 'Featured homes', true)}<div class="pv-carousel">${listings.map((l, i) => card(l, i)).join('')}</div><div class="pv-dots"><i class="on"></i><i></i><i></i></div>${more()}`
     },
     about: {
       left: () => `<div class="pv-about">${photoOf(PORTRAIT, 'portrait', 700)}<div><small>Meet Jane</small><h4>Discreet, direct and very good at her job</h4><p>Jane has represented buyers and sellers across the Westside since 2000, from first homes to some of the city's largest sales.</p><div class="pv-sig">Jane Doe</div>${btn('Get to know Jane', 'ghost')}</div></div>`,
       right: () => `<div class="pv-about rev"><div><small>Meet Jane</small><h4>Discreet, direct and very good at her job</h4><p>Jane has represented buyers and sellers across the Westside since 2000, from first homes to some of the city's largest sales.</p><div class="pv-sig">Jane Doe</div>${btn('Get to know Jane', 'ghost')}</div>${photoOf(PORTRAIT, 'portrait', 700)}</div>`
     },
     areas: {
-      tiles: () => `${head('Where we work', 'Neighbourhoods', true)}<div class="pv-tiles">${['Beverly Hills', 'Bel Air', 'Malibu', 'Holmby Hills'].map((n, i) => `<div class="pv-tile">${photoOf(S().img.areas[i], '', 600, i)}<span>${n}<em>${[42, 31, 27, 12][i]} homes</em></span></div>`).join('')}</div>`,
-      list: () => `${head('Where we work', 'Neighbourhoods', true)}<ul class="pv-list">${['Beverly Hills', 'Bel Air', 'Malibu', 'Holmby Hills'].map((n, i) => `<li>${photoOf(S().img.areas[i], 'thumb', 200, i)}<span>${n}</span><em>${[42, 31, 27, 12][i]} homes for sale</em></li>`).join('')}</ul>`
+      tiles: () => `${head('Where we work', 'Neighbourhoods', true)}<div class="pv-tiles">${['Beverly Hills', 'Bel Air', 'Malibu', 'Holmby Hills'].map((n, i) => `<div class="pv-tile">${photoOf(S().img.areas[i], '', 600, i)}<span>${n}<em>${[42, 31, 27, 12][i]} homes</em></span></div>`).join('')}</div>${more()}`,
+      list: () => `${head('Where we work', 'Neighbourhoods', true)}<ul class="pv-list">${['Beverly Hills', 'Bel Air', 'Malibu', 'Holmby Hills'].map((n, i) => `<li>${photoOf(S().img.areas[i], 'thumb', 200, i)}<span>${n}</span><em>${[42, 31, 27, 12][i]} homes for sale</em></li>`).join('')}</ul>${more()}`
     },
     press: {
       logos: () => `<div class="pv-press"><small>As featured in</small><div class="pv-logos"><b style="font-family:Georgia,serif;font-style:italic">The Ledger</b><b style="letter-spacing:.3em">MERIDIAN</b><b style="font-family:'Cormorant Garamond',serif;font-size:1.3em">Westside</b><b style="font-weight:800;letter-spacing:-.04em">ESTATE&amp;CO</b></div></div>`,
@@ -158,16 +186,23 @@
       const bg = heroPhoto ? 'photo-hero' : s.bg;
       const cls = `pv-sec t-${s.type} v-${s.variant} bg-${bg} pad-${s.pad} al-${s.align} ov-${s.overlay || 'medium'} card-${s.card || 'open'}`;
       const photoBg = bg === 'photo' ? photoOf(S().img.areas[i % 4], 'bg secbg', 1600) : '';
-      return `<section class="${cls}" style="--cols:${s.cols || 3}" data-sid="${s.id}">${photoBg}<div class="pv-in">${RENDER[s.type][s.variant]()}</div></section>`;
+      return `<section class="${cls}" style="--cols:${s.cols || 3}" data-sid="${s.id}">${photoBg}<div class="pv-in">${RENDER[s.type][s.variant](s.cols)}</div></section>`;
     }).join('');
     const foot = `<div class="pv-foot"><div class="pv-foot-top"><div><b class="pv-logo">Jane Doe<i>${state.style === 'estate' ? 'Estates' : 'Group'}</i></b><p>9450 Wilshire Blvd, Beverly Hills, CA 90212<br>310 555 0142 · jane@janedoe.com</p></div><ul><li>Properties</li><li>Home search</li><li>Neighbourhoods</li></ul><ul><li>About</li><li>Home valuation</li><li>Contact</li></ul></div><div class="pv-foot-bot"><span>DRE #01234567 · Equal Housing Opportunity · Listing data deemed reliable but not guaranteed.</span><span>Powered by Luxury Presence</span></div></div>`;
     return nav + body + foot;
   }
   function renderSearch() {
     const sub = state.style === 'estate' ? 'Estates' : 'Group';
-    return `<div class="pv-nav pv-appnav"><nav><span>Buy</span><span>Sell</span><span>Neighbourhoods</span></nav><b class="pv-logo">Jane Doe<i>${sub}</i></b><nav class="r"><span>Saved</span><span class="pv-chip on">My Search</span></nav></div>
-      <div class="pv-search"><span class="pv-input wide">City, neighbourhood or ZIP</span><span class="pv-chip">For sale</span><span class="pv-chip">Any price</span><span class="pv-chip">All beds</span>${btn('Save search', 'primary')}</div>
-      <div class="pv-results"><div><p class="pv-count">1,075 homes · <span class="pv-feat">Featured by Jane</span></p><div class="pv-grid2">${listings.map((l, i) => card(l, i)).join('')}</div></div><div class="pv-map-wrap"><div class="pv-map" id="pv-leaflet" aria-label="Map of listings"></div></div></div>`;
+    const [hd, fl, rs, mp] = state.search;
+    const header = `<div class="pv-nav pv-appnav hd-${hd.variant} bg-${hd.bg}" data-sid="${hd.id}"><nav><span>Buy</span><span>Sell</span><span>Neighbourhoods</span></nav><b class="pv-logo">Jane Doe<i>${sub}</i></b><nav class="r"><span>Saved</span><span class="pv-chip on">My Search</span></nav></div>`;
+    const filters = !fl.on ? '' : fl.variant === 'full'
+      ? `<div class="pv-search bg-${fl.bg}" data-sid="${fl.id}"><span class="pv-input wide">City, neighbourhood or ZIP</span><span class="pv-chip">For sale</span><span class="pv-chip">Any price</span><span class="pv-chip">All beds</span>${btn('Save search', 'primary')}</div>`
+      : `<div class="pv-search compact bg-${fl.bg}" data-sid="${fl.id}"><span class="pv-input wide">City, neighbourhood or ZIP</span><span class="pv-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filters</span>${btn('Save', 'primary')}</div>`;
+    // Fewer, larger cards next to the map; more columns when the map is hidden.
+    const rc = mp.on ? +rs.cols : +rs.cols + 1;
+    const res = `<div class="pv-res" data-sid="${rs.id}"><p class="pv-count">1,075 homes · <span class="pv-feat">Featured by Jane</span></p><div class="pv-grid2 res-${rs.variant} card-${rs.card}" style="--rc:${rs.variant === 'list' ? (mp.on ? 1 : 2) : rc}">${listings.map((l, i) => card(l, i)).join('')}</div></div>`;
+    const mapEl = mp.on ? `<div class="pv-map-wrap" data-sid="${mp.id}"><div class="pv-map" id="pv-leaflet" aria-label="Map of listings"></div></div>` : '';
+    return `${header}${filters}<div class="pv-results map-${mp.on ? mp.variant : 'off'} mw-${mp.width} ms-${mp.mstyle} pins-${mp.pins}">${res}${mapEl}</div>`;
   }
 
   // ---------- controls ----------
@@ -193,17 +228,22 @@
   function renderList() {
     const site = state.surface === 'site';
     root.classList.toggle('is-search', !site);
-    list.innerHTML = state.sections.map((s, i) => {
+    $('#bld-list-h').innerHTML = site ? 'Sections <em>drag to reorder</em>' : 'Search page <em>fixed order</em>';
+    $('#bld-note').textContent = site
+      ? "Open a section's settings to change its layout, background, spacing and more."
+      : 'Home search is an app page, so the order stays put. Open each part to change its layout, the map style and the pins.';
+    list.setAttribute('aria-label', site ? 'Page sections' : 'Search page parts');
+    list.innerHTML = rows().map((s, i, arr) => {
       const t = TYPES[s.type];
       return `<li draggable="${site}" data-i="${i}" class="${s.on ? '' : 'off'}">
         <span class="grip" aria-hidden="true">⋮⋮</span>
         <span class="nm" data-lay="${t.variants[s.variant]}">${t.name}</span>
         <span class="ctl">
-          <button type="button" class="gear" aria-expanded="${state.open === s.id}" aria-controls="opt-${s.id}" aria-label="Customise ${t.name}" ${s.on && site ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-          <button type="button" class="up" aria-label="Move ${t.name} up" ${i === 0 || !site ? 'disabled' : ''}>↑</button>
-          <button type="button" class="dn" aria-label="Move ${t.name} down" ${i === state.sections.length - 1 || !site ? 'disabled' : ''}>↓</button>
-          <button type="button" class="eye" aria-pressed="${s.on}" aria-label="${s.on ? 'Hide' : 'Show'} ${t.name}" ${site ? '' : 'disabled'}>${s.on ? '●' : '○'}</button>
-        </span>${state.open === s.id && s.on && site ? `<div class="opts" id="opt-${s.id}">${optionsFor(s).map(([k, label, vals, names]) => `<div class="opt" role="group" aria-label="${t.name} ${label}"><span>${label}</span><span class="bld-mini">${vals.map(v => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(s[k]) === v}">${names[v]}</button>`).join('')}</span></div>`).join('')}</div>` : ''}</li>`;
+          <button type="button" class="gear" aria-expanded="${state.open === s.id}" aria-controls="opt-${s.id}" aria-label="Customise ${t.name}" ${s.on ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+          ${site ? `<button type="button" class="up" aria-label="Move ${t.name} up" ${i === 0 ? 'disabled' : ''}>↑</button>
+          <button type="button" class="dn" aria-label="Move ${t.name} down" ${i === arr.length - 1 ? 'disabled' : ''}>↓</button>` : ''}
+          <button type="button" class="eye" aria-pressed="${s.on}" aria-label="${s.on ? 'Hide' : 'Show'} ${t.name}" ${canHide(s) ? '' : 'disabled'}>${s.on ? '●' : '○'}</button>
+        </span>${state.open === s.id && s.on ? `<div class="opts" id="opt-${s.id}">${optionsFor(s).map(([k, label, vals, names]) => `<div class="opt" role="group" aria-label="${t.name} ${label}"><span>${label}</span><span class="bld-mini">${vals.map(v => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(s[k]) === v}">${names[v]}</button>`).join('')}</span></div>`).join('')}</div>` : ''}</li>`;
     }).join('');
   }
 
@@ -213,14 +253,9 @@
     update(true, m.id);
   }
 
-  list.addEventListener('change', e => {
-    const li = e.target.closest('li'); if (!li) return;
-    const s = state.sections[+li.dataset.i]; s.variant = e.target.value; update(true, s.id);
-    canvas.querySelector(`[data-sid="${s.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  });
   list.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    const i = +b.closest('li').dataset.i, s = state.sections[i];
+    const i = +b.closest('li').dataset.i, s = rows()[i];
     if (b.dataset.k) { s[b.dataset.k] = b.dataset.v; update(true, s.id); canvas.querySelector(`[data-sid="${s.id}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); list.querySelector(`li[data-i="${i}"] button[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)?.focus(); return; }
     if (b.classList.contains('gear')) { state.open = state.open === s.id ? null : s.id; renderList(); list.querySelector(`li[data-i="${i}"] .gear`)?.focus(); const el = canvas.querySelector(`[data-sid="${s.id}"]`); if (el && state.open) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     if (b.classList.contains('up')) { move(i, i - 1); focusRow(i - 1, 'up'); }
@@ -230,17 +265,17 @@
   const focusRow = (i, cls) => { const el = list.querySelector(`li[data-i="${i}"] .${cls}`); if (el && !el.disabled) el.focus(); else list.querySelector(`li[data-i="${i}"] .eye`)?.focus(); };
 
   let dragFrom = null;
-  list.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.opts, select, button')) { e.preventDefault(); return; } const li = e.target.closest('li'); if (!li) return; dragFrom = +li.dataset.i; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', li.dataset.i); });
+  list.addEventListener('dragstart', e => { if (state.surface !== 'site') { e.preventDefault(); return; } if (e.target.closest && e.target.closest('.opts, select, button')) { e.preventDefault(); return; } const li = e.target.closest('li'); if (!li) return; dragFrom = +li.dataset.i; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', li.dataset.i); });
   list.addEventListener('dragend', e => { e.target.closest('li')?.classList.remove('dragging'); list.querySelectorAll('.over').forEach(x => x.classList.remove('over')); });
   list.addEventListener('dragover', e => { e.preventDefault(); const li = e.target.closest('li'); list.querySelectorAll('.over').forEach(x => x !== li && x.classList.remove('over')); li?.classList.add('over'); });
   list.addEventListener('drop', e => { e.preventDefault(); const li = e.target.closest('li'); if (li && dragFrom !== null) move(dragFrom, +li.dataset.i); dragFrom = null; });
 
-  list.addEventListener('mouseover', e => { const li = e.target.closest('li'); highlight(li ? state.sections[+li.dataset.i].id : null); });
+  list.addEventListener('mouseover', e => { const li = e.target.closest('li'); highlight(li ? rows()[+li.dataset.i].id : null); });
   list.addEventListener('mouseleave', () => highlight(null));
-  list.addEventListener('focusin', e => { const li = e.target.closest('li'); highlight(li ? state.sections[+li.dataset.i].id : null); });
-  function highlight(id) { canvas.querySelectorAll('.pv-sec').forEach(s => s.classList.toggle('hl', s.dataset.sid === id)); }
+  list.addEventListener('focusin', e => { const li = e.target.closest('li'); highlight(li ? rows()[+li.dataset.i].id : null); });
+  function highlight(id) { canvas.querySelectorAll('[data-sid]').forEach(s => s.classList.toggle('hl', s.dataset.sid === id)); }
 
-  // ---------- map (Leaflet + CARTO tiles, no key needed) ----------
+  // ---------- map (Leaflet + OpenStreetMap tiles, no key needed) ----------
   let map = null;
   function selectListing(i, pan) {
     canvas.querySelectorAll('.pv-pin').forEach(p => p.classList.toggle('on', +p.dataset.li === i));
@@ -289,5 +324,7 @@
     renderControls(); renderList();
   }
 
+  root.__bld = { state, update }; // used by the layout test script
   update(false);
 })();
+
