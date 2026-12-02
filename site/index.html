@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
 <link rel="stylesheet" href="builder.css">
 </head>
 <body>
@@ -286,9 +287,9 @@
       <div class="bld-grid">
         <div class="bld-side">
           <div>
-            <p class="bld-h">Sections <em>drag, swap or hide</em></p>
+            <p class="bld-h">Sections <em>drag to reorder</em></p>
             <ul id="bld-sections" aria-label="Page sections"></ul>
-            <p class="bld-note">Home search uses the same tokens, so it follows the style without its own sections.</p>
+            <p class="bld-note">Open a section's settings to change its layout, background, spacing and more. Home search uses the same tokens and has a live map.</p>
           </div>
           <div aria-live="polite">
             <p class="bld-h">Brand tokens <em>generated</em></p>
@@ -391,7 +392,7 @@
     <details class="acc">
       <summary>How I did this, and sources</summary>
       <p class="small">On 2 December 2026 I looked at agent websites (Jade Mills, Carlin Wright, Aaron Kirman and SERHANT) in a browser, used home search as a signed-in client on Jade Mills' site, used the iOS app through iPhone Mirroring as the same client, and stepped through the public agent walkthrough frame by frame. I didn't have access to their Figma, repos or an agent account, and the design system packages are now private, so I haven't seen the component library itself. Contrast ratios are my own calculations.</p>
-      <p class="small">The page uses Luxury Presence's token values (<code>tokens.css</code>). The components on it are my own, designed in their style. Screenshots are of public pages and my client account. Photos in the builder are from Unsplash, and the agent and her listings are made up.</p>
+      <p class="small">The page uses Luxury Presence's token values (<code>tokens.css</code>). The components on it are my own, designed in their style. Screenshots are of public pages and my client account. Photos in the builder are from Unsplash, maps use OpenStreetMap and CARTO tiles, and the agent and her listings are made up.</p>
       <div class="grid g3" style="margin-top:16px">
         <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/7c474bc5-b6a3-4ed7-8a90-eda4228df54d">The role: Staff Product Designer, Design Systems</a>
         <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/c0adcc22-3482-4da5-aea3-ffc87121f3fe">The stack: Sr. Mobile Engineer post</a>
@@ -406,6 +407,7 @@
   </div>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
 <script src="builder.js"></script>
 </body>
 </html>
