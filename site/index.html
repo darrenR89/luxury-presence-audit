@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="builder.css">
 </head>
 <body>
 
@@ -59,8 +60,7 @@
     <div class="sec-head">
       <div><p class="num">01 · What I found</p><h2>The same features, built a little differently each time</h2></div>
       <div>
-        <p class="role">"In the first 30, you audit our components, tokens and patterns and identify opportunities in the system."</p>
-        <p class="intro">I used home search as a client on Jade Mills' site, the iOS app on my phone, and the agent dashboard through a public training video. Web and native share a look and an account, but most components are built separately on each.</p>
+        <p class="intro">I went through the components, tokens and patterns I could reach from outside: home search as a client on Jade Mills' site, the iOS app on my phone, and the agent dashboard through a public training video. Web and native share a look and an account, but most components are built separately on each.</p>
       </div>
     </div>
 
@@ -144,8 +144,7 @@
     <div class="sec-head">
       <div><p class="num">02 · How I'd approach it</p><h2>Make each decision once, and let each platform build to it</h2></div>
       <div>
-        <p class="role">"Build mobile. Define the mobile system, and know when to share a pattern with web and when to follow the platform."</p>
-        <p class="intro">One codebase for web and native would cost speed and the native feel. I'd share the decisions instead, and let each platform build its own components to the same spec.</p>
+        <p class="intro">One codebase for web and native would cost speed and the native feel. I'd share the decisions instead, and let each platform build its own components to the same spec. The skill is knowing when a pattern should match the web and when it should follow the platform.</p>
       </div>
     </div>
 
@@ -208,8 +207,7 @@
     <div class="sec-head">
       <div><p class="num">2.2 · The infrastructure</p><h2>One source, a kit for each platform, checks on every change</h2></div>
       <div>
-        <p class="role">"Design for people and agents. Structure tokens, components and documentation so AI tools build our UI accurately."</p>
-        <p class="intro">Their token package already turns JSON into CSS and JavaScript. I'd grow it into the one place every product draws from, including the older agent sites, without rebuilding them.</p>
+        <p class="intro">Their token package already turns JSON into CSS and JavaScript. I'd grow it into the one place every product draws from, including the older agent sites, and structure it so AI tools build the UI as accurately as people do.</p>
       </div>
     </div>
     <div class="infra">
@@ -275,41 +273,30 @@
     <div class="sec-head">
       <div><p class="num">2.3 · Brand recipes</p><h2>A stronger base lets agent sites go further</h2></div>
       <div>
-        <p class="role">"Drive the next visual direction. Evolve what we have without breaking what teams have built on."</p>
-        <p class="intro">This works like Shopify themes. An agent's brand is a short list of inputs, the system works out the rest, and every text colour passes contrast. Pick one below: the website and the home-search app behind it both change.</p>
+        <p class="intro">A new visual direction shouldn't break what teams have already built, and it shouldn't make agent sites look alike. Like Shopify themes, an agent's brand becomes a few inputs and the system works out the rest. Switch the style, change the accent, then rearrange or swap the sections.</p>
       </div>
     </div>
-    <div class="recipe">
-      <div class="recipe-controls">
-        <div class="recipe-pick" role="group" aria-label="Brand recipe">
-          <button aria-pressed="true" data-r="estate"><span class="dots"><i style="background:#0d0d0d"></i><i style="background:#e5b86c"></i><i style="background:#f6f1e7"></i></span>Estate · serif, gold, soft</button>
-          <button aria-pressed="false" data-r="modern"><span class="dots"><i style="background:#111"></i><i style="background:#ff5a1f"></i><i style="background:#fff"></i></span>Modern · grotesk, sharp</button>
-          <button aria-pressed="false" data-r="coastal"><span class="dots"><i style="background:#0f3b4c"></i><i style="background:#7fc8d6"></i><i style="background:#f3f7f6"></i></span>Coastal · airy, rounded</button>
-        </div>
-        <div class="recipe-inputs" aria-live="polite">
-          <dl id="inputs"></dl>
-          <div class="guard" id="guard"></div>
-        </div>
+    <div class="bld" id="builder">
+      <div class="bld-rail">
+        <span class="rg"><span class="cap">Style</span><span class="bld-seg" id="bld-style"></span></span>
+        <span class="rg"><span class="cap">Accent</span><span class="bld-acc" id="bld-accent" role="group" aria-label="Accent colour"></span></span>
+        <span class="rg"><span class="cap">Page</span><span class="bld-seg" id="bld-surface"></span></span>
+        <span class="rg"><span class="cap">View</span><span class="bld-seg" id="bld-device"></span></span>
       </div>
-      <div class="preview">
-        <div class="site" id="site">
-          <div class="sitenav"><span>Properties</span><b id="sname">Jane Doe Estates</b><span>Menu</span></div>
-          <div class="sitehero"><div class="house" style="height:70%;opacity:.5"></div><small>Beverly Hills · Bel Air · Malibu</small><h3 id="shead">Homes of distinction</h3><span class="b-btn">Search all homes</span></div>
-          <div class="sitebody">
-            <div class="stat"><b>$1.2B</b><span>Career sales</span></div>
-            <div class="stat"><b>Top 1%</b><span>Nationwide</span></div>
-            <div class="stat"><b>25</b><span>Years</span></div>
+      <div class="bld-grid">
+        <div class="bld-side">
+          <div>
+            <p class="bld-h">Sections <em>drag, swap or hide</em></p>
+            <ul id="bld-sections" aria-label="Page sections"></ul>
+            <p class="bld-note">Home search uses the same tokens, so it follows the style without its own sections.</p>
+          </div>
+          <div aria-live="polite">
+            <p class="bld-h">Brand tokens <em>generated</em></p>
+            <ul id="bld-tokens"></ul>
+            <div id="bld-guard"></div>
           </div>
         </div>
-        <div class="app">
-          <div class="apphead"><b id="aname">Jane Doe Estates</b><span class="lp-chip on" style="height:28px">Home search</span></div>
-          <article class="lp-listing">
-            <div class="media"><div class="house"></div><span class="lp-badge lp-badge--onmedia"><i></i>Active</span></div>
-            <div><div class="price">$4,250,000</div><div class="facts">4 bd · 5 ba · 4,100 sqft</div><div class="addr">1020 Summit Dr, Beverly Hills, CA</div></div>
-          </article>
-          <span class="accentline">Featured by your agent</span>
-          <a class="lp-btn brandbtn" href="#recipes">Request a tour</a>
-        </div>
+        <div class="bld-stage"><div class="pv" id="bld-canvas" aria-label="Live preview of the agent site"></div></div>
       </div>
     </div>
     <details class="acc">
@@ -330,8 +317,7 @@
     <div class="sec-head">
       <div><p class="num">03 · My first 90 days</p><h2>Where I'd start</h2></div>
       <div>
-        <p class="role">"By day 90, the new visual direction is designed, socialized and has buy-in" and "a mobile foundation is in use on at least one shipped surface."</p>
-        <p class="intro">This page covers part of the first month from the outside. The rest needs time with the teams who built it.</p>
+        <p class="intro">By day 90 I'd want a new visual direction the teams have signed up to, and a mobile foundation running on at least one shipped screen. This page covers part of the first month from the outside. The rest needs time with the teams who built it.</p>
       </div>
     </div>
     <div class="plan">
@@ -405,7 +391,7 @@
     <details class="acc">
       <summary>How I did this, and sources</summary>
       <p class="small">On 2 December 2026 I looked at agent websites (Jade Mills, Carlin Wright, Aaron Kirman and SERHANT) in a browser, used home search as a signed-in client on Jade Mills' site, used the iOS app through iPhone Mirroring as the same client, and stepped through the public agent walkthrough frame by frame. I didn't have access to their Figma, repos or an agent account, and the design system packages are now private, so I haven't seen the component library itself. Contrast ratios are my own calculations.</p>
-      <p class="small">The page uses Luxury Presence's token values (<code>tokens.css</code>). The components on it are my own, designed in their style. Screenshots are of public pages and my client account.</p>
+      <p class="small">The page uses Luxury Presence's token values (<code>tokens.css</code>). The components on it are my own, designed in their style. Screenshots are of public pages and my client account. Photos in the builder are from Unsplash, and the agent and her listings are made up.</p>
       <div class="grid g3" style="margin-top:16px">
         <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/7c474bc5-b6a3-4ed7-8a90-eda4228df54d">The role: Staff Product Designer, Design Systems</a>
         <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/c0adcc22-3482-4da5-aea3-ffc87121f3fe">The stack: Sr. Mobile Engineer post</a>
@@ -420,6 +406,6 @@
   </div>
 </footer>
 
-<script src="recipes.js"></script>
+<script src="builder.js"></script>
 </body>
 </html>
