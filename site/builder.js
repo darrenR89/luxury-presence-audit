@@ -165,7 +165,7 @@
   }
   function renderSearch() {
     const sub = state.style === 'estate' ? 'Estates' : 'Group';
-    return `<div class="pv-nav app"><nav><span>Buy</span><span>Sell</span><span>Neighbourhoods</span></nav><b class="pv-logo">Jane Doe<i>${sub}</i></b><nav class="r"><span>Saved</span><span class="pv-chip on">My Search</span></nav></div>
+    return `<div class="pv-nav pv-appnav"><nav><span>Buy</span><span>Sell</span><span>Neighbourhoods</span></nav><b class="pv-logo">Jane Doe<i>${sub}</i></b><nav class="r"><span>Saved</span><span class="pv-chip on">My Search</span></nav></div>
       <div class="pv-search"><span class="pv-input wide">City, neighbourhood or ZIP</span><span class="pv-chip">For sale</span><span class="pv-chip">Any price</span><span class="pv-chip">All beds</span>${btn('Save search', 'primary')}</div>
       <div class="pv-results"><div><p class="pv-count">1,075 homes · <span class="pv-feat">Featured by Jane</span></p><div class="pv-grid2">${listings.map((l, i) => card(l, i)).join('')}</div></div><div class="pv-map-wrap"><div class="pv-map" id="pv-leaflet" aria-label="Map of listings"></div></div></div>`;
   }
