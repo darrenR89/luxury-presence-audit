@@ -27,8 +27,9 @@
     if (!CONCEPTS.some(c => c[0] === k)) k = 'xray';
     CONCEPTS.forEach(([c, id]) => { $('#' + id).hidden = c !== k; });
     $$('button', sw).forEach(b => b.setAttribute('aria-pressed', b.dataset.c === k));
-    history.replaceState(null, '', '#' + k);
     if (!started[k]) { started[k] = true; INIT[k](); }
+    // Some previews (htmlpreview) rewrite the base URL, where replaceState throws. The address is a nicety, so skip it there.
+    try { history.replaceState(null, '', '#' + k); } catch (e) { /* ignore */ }
     window.scrollTo(0, 0);
     dispatchEvent(new Event('scroll'));
   }
