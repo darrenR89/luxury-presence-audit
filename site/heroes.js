@@ -1,4 +1,4 @@
-// Hero concept prototypes. One concept shows at a time; the switcher keeps ?c= in the address.
+// Hero concept prototypes. One concept shows at a time; the switcher keeps #concept in the address.
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s, el = document) => el.querySelector(s);
@@ -27,7 +27,7 @@
     if (!CONCEPTS.some(c => c[0] === k)) k = 'xray';
     CONCEPTS.forEach(([c, id]) => { $('#' + id).hidden = c !== k; });
     $$('button', sw).forEach(b => b.setAttribute('aria-pressed', b.dataset.c === k));
-    const u = new URL(location.href); u.searchParams.set('c', k); history.replaceState(null, '', u);
+    history.replaceState(null, '', '#' + k);
     if (!started[k]) { started[k] = true; INIT[k](); }
     window.scrollTo(0, 0);
     dispatchEvent(new Event('scroll'));
@@ -217,5 +217,5 @@
   };
 
   const INIT = { xray: () => INIT_xray(), house: INIT_house, turn: INIT_turn, stack: INIT_stack };
-  show(new URLSearchParams(location.search).get('c'));
+  show(location.hash.slice(1) || new URLSearchParams(location.search).get('c'));
 })();
