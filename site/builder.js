@@ -24,11 +24,11 @@
   const ACCENTS = [['Gold', '#e5b86c'], ['Ember', '#ff5a1f'], ['Coast', '#7fc8d6'], ['Rose', '#e8a0a8'], ['Sage', '#9bb68a']];
 
   const TYPES = {
-    hero: { name: 'Hero', variants: { full: 'Full-bleed photo', split: 'Split', type: 'Big type' } },
+    hero: { name: 'Hero', variants: { full: 'Full photo', split: 'Split', type: 'Big type' } },
     stats: { name: 'Stats', variants: { row: 'Row', band: 'Dark band' } },
-    listings: { name: 'Listings', variants: { grid: 'Grid', feature: 'Feature + two', carousel: 'Carousel' } },
-    about: { name: 'About', variants: { left: 'Portrait left', right: 'Portrait right' } },
-    areas: { name: 'Neighbourhoods', variants: { tiles: 'Tiles', list: 'List' } },
+    listings: { name: 'Listings', variants: { grid: 'Grid', feature: 'Feature', carousel: 'Carousel' } },
+    about: { name: 'About', variants: { left: 'Photo left', right: 'Photo right' } },
+    areas: { name: 'Areas', variants: { tiles: 'Tiles', list: 'List' } },
     press: { name: 'Press', variants: { logos: 'Logos', quote: 'Quote' } },
     contact: { name: 'Contact', variants: { band: 'Band', form: 'Form' } }
   };

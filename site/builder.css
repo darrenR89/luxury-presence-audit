@@ -240,3 +240,4 @@
   .pv-searchbar span{font-size:12px}
 }
 @media(max-width:1000px){.pv{height:720px}}
+.pv-sec.t-hero{padding:0}
