@@ -39,7 +39,7 @@
 .hx-after p{max-width:62ch}
 
 @media(max-width:800px){
-  .h3-copy .lede:not(.lede-2){display:none}
+  .h3-copy .lede{font-size:16px}
   .h3-shade{background:radial-gradient(ellipse 95% 48% at 50% 50%,rgba(6,10,18,.72) 0%,rgba(6,10,18,.32) 60%,rgba(6,10,18,0) 100%)}
 }
 .h3.still .h3-track{height:auto}.h3.still .h3-stage{position:relative}.h3.still .h3-scroll{display:none}
