@@ -267,3 +267,6 @@ details.acc--dark>summary:focus-visible{outline-color:#fff}
 .a11y-strip span{font-size:15px;font-weight:500}
 details.acc .a11y{margin-top:4px}
 @media(max-width:640px){.a11y-strip{grid-template-columns:1fr 1fr}}
+/* Closing paragraph spans the full content width */
+.close{max-width:none}
+.close p{max-width:none;text-wrap:pretty}
