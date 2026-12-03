@@ -111,6 +111,7 @@
   // front glazing: tall panes with dark frames, some lit from inside
   for (let i = 0; i < 8; i++) {
     const x = -7 + i * 2 + 0;
+    if (i === 5) continue; // the front door goes here
     box(1.9, 3.1, .06, i % 3 === 1 ? M.glow : M.glass, x, 2.1, 4.95, house, false);
     box(.08, 3.3, .14, M.frame, x - 1, 2.15, 4.98, house, false);
   }
@@ -144,6 +145,12 @@
   box(6.8, 1, .04, balG, 11.4, 4.7, 3.5, house, false); box(.04, 1, 8.6, balG, 14.75, 4.7, -.9, house, false);
   box(6.8, .05, .08, M.frame, 11.4, 5.22, 3.5, house, false); box(.08, .05, 8.6, M.frame, 14.75, 5.22, -.9, house, false);
   const potM = new T.MeshStandardMaterial({ color: 0x3b3b3b, roughness: .7 });
+  // front door: a tall oak pivot door with a long brass pull, lit from above
+  const doorM = new T.MeshStandardMaterial({ map: woodT, color: 0x8a6a4a, roughness: .55 });
+  const door = box(1.7, 3.05, .12, doorM, 3, 2.08, 4.94, house, false); door.userData.part = 'door';
+  box(.05, 1.6, .05, new T.MeshStandardMaterial({ color: 0xc9a24a, roughness: .3, metalness: 1 }), 3.55, 2.1, 5.0, house, false);
+  box(.12, 3.3, .2, M.frame, 2.1, 2.15, 4.95, house, false); box(.12, 3.3, .2, M.frame, 3.9, 2.15, 4.95, house, false);
+  const doorLight = new T.SpotLight(0xffe2b0, 1.2, 8, .6, .6); doorLight.position.set(3, 3.7, 5.6); doorLight.target.position.set(3, 0, 5.2); house.add(doorLight, doorLight.target);
   // entry steps
   for (let i = 0; i < 3; i++) box(3.2, .18, .7, M.stone, 3, .09 + i * .18 * 0 + .09 * i, 7.2 - i * .7, house);
 
@@ -261,7 +268,7 @@
   house.traverse(o => {
     if (!o.isMesh) return;
     const part = o.userData.part;
-    const mat = new T.LineBasicMaterial({ color: part === 'base' ? 0xe5b86c : 0xcfe6ff, transparent: true, opacity: 0, depthWrite: false });
+    const mat = new T.LineBasicMaterial({ color: part === 'base' || part === 'door' ? 0xe5b86c : 0xcfe6ff, transparent: true, opacity: 0, depthWrite: false });
     const l = new T.LineSegments(new T.EdgesGeometry(o.geometry, 25), mat); o.add(l); lines.push(l);
   });
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = .01; scene.add(grid);
@@ -269,32 +276,30 @@
   const reg = (root, kind) => root.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (!fade.some(f => f.m === m)) fade.push({ m, kind, op: m.opacity, tr: m.transparent, dw: m.depthWrite }); }); });
   reg(yard, 'yard'); reg(house, 'house');
 
-  // ---------- notes pinned to the house ----------
-  const notesEl = document.querySelector('.h3-notes'), notes = [...notesEl.querySelectorAll('li')];
-  const anchor = { roof: new T.Vector3(), frame: new T.Vector3(), base: new T.Vector3() };
-  const anchorLocal = { roof: [-5.5, 7.45, 4.2], frame: [-8.7, 3.96, 6.2], base: [-9.5, .3, 6.2] };
-
+  // ---------- stat cards, shown around the drawing at the end ----------
+  const cards = document.querySelector('.h3-cards');
   // ---------- camera path ----------
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const lerp = (a, b, t) => a + (b - a) * t;
-  const KEYS = [ // p, azimuth°, elevation°, distance, target y, screen shift (house to the right of the copy)
-    [0, 30, 15, 76, 1.5, .85],
-    [.45, -8, 22, 58, 3, .35],
-    [1, -58, 32, 54, 3.4, 1.15]
+  // The camera starts on the whole model and walks up to the front door. While it's there the
+  // model turns into a blueprint, then it steps back square-on: a centred, one-point drawing.
+  const KEYS = [ // p, azimuth°, elevation°, distance, target [x,y,z], screen shift (house right of the headline)
+    [0, 30, 15, 76, [1.5, 1.5, 2], .85],
+    [.55, 5, 2, 12, [3, 2, 5], 0],
+    [1, 0, 1.5, 54, [2.5, 3.3, 5], 0]
   ];
-  const tgt = new T.Vector3(1.5, 3, 2);
+  const tgt = new T.Vector3();
   function cameraAt(p) {
     let i = 0; while (i < KEYS.length - 2 && p > KEYS[i + 1][0]) i++;
     const a = KEYS[i], b = KEYS[i + 1], t = smooth(0, 1, (p - a[0]) / (b[0] - a[0]));
-    const az = lerp(a[1], b[1], t) * Math.PI / 180, el = lerp(a[2], b[2], t) * Math.PI / 180, d = lerp(a[3], b[3], t);
-    const wide = innerWidth > 800, shift = lerp(a[5], b[5], t) * (wide ? 1 : 0);
-    const portrait = innerHeight > innerWidth;
-    const dist = d * (portrait ? 1.55 : 1);
-    tgt.set(1.5, lerp(a[4], b[4], t) + (portrait ? lerp(5, -6, smooth(.05, .7, p)) : 0), 2);
+    const az = lerp(a[1], b[1], t) * Math.PI / 180, el = lerp(a[2], b[2], t) * Math.PI / 180;
+    const portrait = innerHeight > innerWidth, wide = innerWidth > 800;
+    const dist = lerp(a[3], b[3], t) * (portrait ? (p < .55 ? 1.55 : lerp(1.55, 1.45, smooth(.55, 1, p))) : 1);
+    tgt.set(lerp(a[4][0], b[4][0], t), lerp(a[4][1], b[4][1], t), lerp(a[4][2], b[4][2], t));
+    if (portrait) tgt.y += p < .55 ? lerp(5, 0, smooth(0, .55, p)) : lerp(0, -9, smooth(.6, 1, p)); // phones: the drawing ends in the top half, cards below
     camera.position.set(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist);
     camera.lookAt(tgt);
-    // Shift the picture so the house sits right of the headline at the start.
-    const w = innerWidth, h = innerHeight;
+    const w = innerWidth, h = innerHeight, shift = lerp(a[5], b[5], t) * (wide ? 1 : 0);
     camera.setViewOffset(w, h, -w * .17 * shift, 0, w, h);
   }
 
@@ -303,7 +308,7 @@
   function render(force) {
     if (!force && Math.abs(p - last) < .0005) return;
     last = p;
-    const b = smooth(.3, .62, p), y = smooth(.14, .4, p), n = p > .74;
+    const b = smooth(.4, .7, p), y = smooth(.2, .48, p), n = p > .84;
     stage.style.setProperty('--p', p.toFixed(3)); stage.style.setProperty('--b', b.toFixed(3));
     fade.forEach(f => {
       const o = f.kind === 'yard' ? 1 - y : lerp(1, .07, b);
@@ -319,33 +324,7 @@
     hemi.intensity = lerp(.75, 1.2, b);
     cameraAt(p);
     renderer.render(scene, camera);
-    // Pin the notes: a column left of the house, each with a leader line to its point.
-    house.updateMatrixWorld();
-    const W = canvas.clientWidth, H = canvas.clientHeight, narrow = W < 800, NW = narrow ? 170 : 250;
-    const pts = notes.map(li => {
-      const k = li.dataset.a, v = anchor[k].set(...anchorLocal[k]);
-      if (k === 'roof') up.localToWorld(v); // measured from the upper floor
-      v.project(camera);
-      return { li, x: (v.x * .5 + .5) * W, y: (-v.y * .5 + .5) * H };
-    });
-    // Notes sit clear of the house: find its left edge on screen.
-    let left = 1e9; const c = new T.Vector3();
-    for (const x of [-9.5, 14.6]) for (const y of [0, 7.5]) for (const z of [-6.2, 6.2]) { c.set(x, y, z).project(camera); left = Math.min(left, (c.x * .5 + .5) * W); }
-    notesEl.classList.toggle('stacked', narrow);
-    if (narrow) { // phones: notes stack under the house, no leader lines
-      notes.forEach((li, i) => { li.style.width = (W - 40) + 'px'; li.style.transform = `translate(20px,${Math.round(H * .56 + i * 84)}px)`; li.classList.toggle('on', n); });
-      return;
-    }
-    let prev = -1e9;
-    pts.sort((a, b) => a.y - b.y).forEach(o => {
-      const ny = Math.max(o.y, prev + (narrow ? 104 : 96)); prev = ny;
-      const right = Math.max(NW + 16, Math.min(o.x - 60, left - 28));
-      o.li.style.width = NW + 'px';
-      o.li.style.transform = `translate(${Math.round(right - NW)}px,${Math.round(ny - 9)}px)`;
-      o.li.style.setProperty('--len', Math.round(o.x - right) + 'px');
-      o.li.style.setProperty('--dy', Math.round(o.y - ny) + 'px');
-      o.li.classList.toggle('on', n);
-    });
+    cards.classList.toggle('on', n);
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;

@@ -24,29 +24,30 @@
 .h3-scroll::after{content:"";display:block;width:1px;height:28px;margin:8px auto 0;background:currentColor;animation:h3drop 1.6s infinite}
 @keyframes h3drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
-/* Blueprint notes, pinned to points on the house by script */
-.h3-notes{list-style:none;margin:0;padding:0;position:absolute;inset:0;z-index:2;pointer-events:none}
-.h3-notes li{position:absolute;left:0;top:0;width:250px;opacity:0;transition:opacity .5s;font-family:"JetBrains Mono",monospace;color:#d8ebff}
-.h3-notes li.on{opacity:1}
-.h3-notes li{text-align:right}
-/* leader line from the note to its point; --dy lets the point sit above or below the note */
-.h3-notes li::before{content:"";position:absolute;left:calc(100% + 12px);top:9px;width:calc(var(--len,64px) - 12px);height:1px;background:#9fd0ff;transform-origin:left center;transform:rotate(atan2(var(--dy,0px),calc(var(--len,64px) - 12px)));}
-.h3-notes li::after{content:"";position:absolute;left:calc(100% + var(--len,64px) - 5px);top:calc(5px + var(--dy,0px));width:9px;height:9px;border-radius:50%;border:1.5px solid #9fd0ff;background:#0e3a74}
-.h3-notes b{display:block;font:600 12px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#fff;margin-bottom:6px}
-.h3-notes span{display:block;font:400 13px/1.5 "JetBrains Mono",monospace;color:#bcd9f7}
-.h3-stats{position:relative;z-index:2}
+/* Stat cards: a 2 x 2 set framing the drawing, two each side */
+.h3-cards{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;grid-template-columns:minmax(200px,250px) 1fr minmax(200px,250px);grid-template-rows:1fr 1fr;gap:22px 0;padding:120px max(32px,calc((100vw - 1240px) / 2)) 72px;align-items:center}
+.h3-card{display:grid;gap:8px;padding:22px 22px 20px;border-radius:14px;background:rgba(9,36,74,.72);border:1px solid rgba(160,205,255,.32);backdrop-filter:blur(6px);box-shadow:0 18px 40px rgba(0,0,0,.25);opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.h3-card:nth-child(odd){grid-column:1}.h3-card:nth-child(even){grid-column:3}
+.h3-card:nth-child(1),.h3-card:nth-child(2){grid-row:1;align-self:end}
+.h3-card:nth-child(3),.h3-card:nth-child(4){grid-row:2;align-self:start}
+.h3-card b{font-size:clamp(34px,3.4vw,46px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff}
+.h3-card:nth-child(1) b{color:var(--system-accent-accent, #e5b86c)}
+.h3-card span{font:400 13px/1.5 "JetBrains Mono",monospace;color:#cfe3fa}
+.h3-cards.on .h3-card{opacity:1;transform:none}
+.h3-cards.on .h3-card:nth-child(2){transition-delay:.08s}.h3-cards.on .h3-card:nth-child(3){transition-delay:.16s}.h3-cards.on .h3-card:nth-child(4){transition-delay:.24s}
+@media(max-width:800px){
+  .h3-cards{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:end;gap:12px;padding:0 16px 28px}
+  .h3-card,.h3-card:nth-child(n){grid-column:auto;grid-row:auto;align-self:stretch;padding:14px}
+  .h3-card b{font-size:28px}
+  .h3-card span{font-size:11.5px}
+}
 .hx-after{padding:72px 0 120px}
 .hx-after h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;margin:0 0 12px}
 .hx-after p{max-width:62ch}
 
-.h3-notes.stacked li{text-align:left}
-.h3-notes.stacked li::before,.h3-notes.stacked li::after{display:none}
-.h3-notes.stacked b{margin-bottom:3px}
 @media(max-width:800px){
   .h3-copy .lede:not(.lede-2){display:none}
   .h3-shade{background:linear-gradient(180deg,rgba(6,10,18,.8) 0%,rgba(6,10,18,.35) 45%,rgba(6,10,18,0) 70%)}
-  .h3-notes li{width:170px}
-  .h3-notes span{font-size:11.5px}
 }
 .h3.still .h3-track{height:auto}.h3.still .h3-stage{position:relative}.h3.still .h3-scroll{display:none}
 @media(prefers-reduced-motion:reduce){.h3-scroll::after{animation:none}}
