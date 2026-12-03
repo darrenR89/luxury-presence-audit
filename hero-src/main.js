@@ -36,17 +36,14 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // Shown full-bleed at first. The 3D camera is matched to the lens that took it, so the model
   // lines up with the house in the photo at any screen size.
   const PHOTO = { url: 'https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?auto=format&w=2000&q=80', w: 1600, h: 2186, f: 1570, cx: 800, cy: 1010, focusY: .46 };
-  const photoEl = document.querySelector('.h3-photo'), tilesEl = document.querySelector('.h3-tiles'), frontEl = document.querySelector('.h3-front'), ambEl = document.querySelector('.h3-amb');
+  const photoEl = document.querySelector('.h3-photo'), tilesEl = document.querySelector('.h3-tiles'), frontEl = document.querySelector('.h3-front');
   const photoReady = new Promise(res => { const im = new Image(); im.onload = im.onerror = () => res(); im.src = PHOTO.url; setTimeout(res, 7000); });
   let crop = { s: 1, Wi: 1, Hi: 1, ox: 0, oy: 0 };
   function layoutPhoto(W, H) {
     // on wide screens the photo is zoomed out a little; its edges are mirrored to fill the sides
-    const zoom = W > H ? .7 : 1, s = Math.max(W / PHOTO.w * zoom, H / PHOTO.h), Wi = PHOTO.w * s, Hi = PHOTO.h * s;
+    const zoom = 1, s = Math.max(W / PHOTO.w * zoom, H / PHOTO.h), Wi = PHOTO.w * s, Hi = PHOTO.h * s;
     crop = { s, Wi, Hi, ox: (Wi - W) * .5, oy: Math.min(Hi - H, Math.max(0, PHOTO.cy * s - H * .5 + ((W > H ? .33 : PHOTO.focusY) - .46) * Hi)) };
     const bgSize = `${Wi}px ${Hi}px`;
-    const gap = Math.max(0, -crop.ox);
-    if (ambEl) { ambEl.style.backgroundImage = `url("${PHOTO.url}")`; ambEl.style.display = gap > 0 ? '' : 'none'; }
-    stage.style.setProperty('--gx0', gap > 0 ? gap + 'px' : '-200px'); stage.style.setProperty('--gx1', gap > 0 ? (W - gap) + 'px' : (W + 200) + 'px');
     [photoEl, frontEl].forEach(el => { el.style.backgroundImage = `url("${PHOTO.url}")`; el.style.backgroundSize = bgSize; el.style.backgroundPosition = `${-crop.ox}px ${-crop.oy}px`; });
     // the surroundings, cut into tiles that fall away later
     const cols = W < 700 ? 6 : 12, rows = W < 700 ? 10 : 8, tw = W / cols, th = H / rows;

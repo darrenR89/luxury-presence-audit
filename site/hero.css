@@ -95,9 +95,6 @@ html.is-loading,html.is-loading body{overflow:hidden}
 /* ---------- gold scroll progress along the bottom of the hero ---------- */
 .h3-progress{position:absolute;left:0;bottom:0;z-index:6;height:4px;width:calc(var(--p) * 100%);background:linear-gradient(90deg,#c99a4a,#e5b86c 60%,#f6dca8);box-shadow:0 0 14px rgba(229,184,108,.7);pointer-events:none}
 .h3-progress::after{content:"";position:absolute;right:-1px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#f6dca8;box-shadow:0 0 12px 2px rgba(246,220,168,.9)}
-/* when the photo is zoomed out on wide screens, a soft dark wash of it fills the sides */
-.h3-amb{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(40px) brightness(.5) saturate(1.1);opacity:clamp(0,calc(1 - (var(--p) - .15) * 20),1);pointer-events:none}
-.h3-photo{-webkit-mask-image:linear-gradient(90deg,transparent var(--gx0,0px),#000 calc(var(--gx0,0px) + 90px),#000 calc(var(--gx1,100vw) - 90px),transparent var(--gx1,100vw));mask-image:linear-gradient(90deg,transparent var(--gx0,0px),#000 calc(var(--gx0,0px) + 90px),#000 calc(var(--gx1,100vw) - 90px),transparent var(--gx1,100vw))}
 /* ---------- drafting marks on the plan ---------- */
 .h3-draft{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--draft,0);font:500 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;color:#cfe6ff}
 .h3-draft>i{position:absolute;width:22px;height:22px}
