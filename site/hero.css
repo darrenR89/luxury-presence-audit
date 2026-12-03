@@ -92,20 +92,9 @@ html.is-loading,html.is-loading body{overflow:hidden}
 .ld-pct{color:#e5b86c;display:inline-block;min-width:4ch;text-align:right}
 @media(prefers-reduced-motion:reduce){.ld-house path{animation:none;stroke-dashoffset:0}}
 
-/* ---------- scroll rails on both edges: vertical stage name, progress line, cascading arrows ---------- */
-.h3-rail{position:absolute;top:50%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(-50%);pointer-events:none;color:#fff}
-.h3-rail.l{left:clamp(12px,2.4vw,34px)}.h3-rail.r{right:clamp(12px,2.4vw,34px)}
-.h3-rl-label{writing-mode:vertical-rl;font:500 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.7);transition:opacity .2s ease,transform .2s ease}
-.h3-rail.l .h3-rl-label{transform:rotate(180deg)}
-.h3-rail.l .h3-rl-label.swap{opacity:0;transform:rotate(180deg) translateY(-8px)}
-.h3-rl-line{position:relative;width:2px;height:clamp(70px,14vh,130px);border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden;box-shadow:0 0 10px rgba(0,0,0,.4)}
-.h3-rl-line i{position:absolute;left:0;top:0;width:100%;height:calc(var(--p) * 100%);background:linear-gradient(180deg,#f2d49b,#e5b86c)}
-.h3-chevs{display:grid;gap:0;margin-top:-2px}
-.h3-chevs i{width:14px;height:14px;margin:-3px auto;border-right:2.5px solid #e5b86c;border-bottom:2.5px solid #e5b86c;transform:rotate(45deg);opacity:.15;filter:drop-shadow(0 0 6px rgba(229,184,108,.6));animation:h3chev 1.5s ease-in-out infinite}
-.h3-chevs i:nth-child(2){animation-delay:.18s}.h3-chevs i:nth-child(3){animation-delay:.36s}
-@keyframes h3chev{0%,100%{opacity:.15}35%{opacity:1}70%{opacity:.15}}
-@media(max-width:640px){.h3-rl-label{font-size:10px;letter-spacing:.14em}.h3-chevs i{width:11px;height:11px}.h3-rl-line{height:60px}}
-@media(prefers-reduced-motion:reduce){.h3-chevs i{animation:none;opacity:.8}}
+/* ---------- gold scroll progress along the bottom of the hero ---------- */
+.h3-progress{position:absolute;left:0;bottom:0;z-index:6;height:4px;width:calc(var(--p) * 100%);background:linear-gradient(90deg,#c99a4a,#e5b86c 60%,#f6dca8);box-shadow:0 0 14px rgba(229,184,108,.7);pointer-events:none}
+.h3-progress::after{content:"";position:absolute;right:-1px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#f6dca8;box-shadow:0 0 12px 2px rgba(246,220,168,.9)}
 /* the photo, mirrored past its edges when it is zoomed out on wide screens */
 .h3-ext{position:absolute;top:0;bottom:0;background-repeat:no-repeat;transform:scaleX(-1);opacity:clamp(0,calc(1 - (var(--p) - .15) * 20),1)}
 .h3-ext.l{left:0}.h3-ext.r{right:0}

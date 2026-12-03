@@ -41,7 +41,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   let crop = { s: 1, Wi: 1, Hi: 1, ox: 0, oy: 0 };
   function layoutPhoto(W, H) {
     // on wide screens the photo is zoomed out a little; its edges are mirrored to fill the sides
-    const zoom = W > H ? .82 : 1, s = Math.max(W / PHOTO.w * zoom, H / PHOTO.h), Wi = PHOTO.w * s, Hi = PHOTO.h * s;
+    const zoom = W > H ? .7 : 1, s = Math.max(W / PHOTO.w * zoom, H / PHOTO.h), Wi = PHOTO.w * s, Hi = PHOTO.h * s;
     crop = { s, Wi, Hi, ox: (Wi - W) * .5, oy: Math.min(Hi - H, Math.max(0, PHOTO.cy * s - H * .5 + ((W > H ? .33 : PHOTO.focusY) - .46) * Hi)) };
     const bgSize = `${Wi}px ${Hi}px`;
     const gap = Math.max(0, -crop.ox);
@@ -248,6 +248,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     if (soft) m.userData.lineGeo = new T.BoxGeometry(w, h, d);
     m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
   };
+  const fins = [];  // the two tall fins: the headline passes behind these
   const ext = m => { m.userData.ext = true; return m; };  // drops out of the blueprint for the plan
   const quiet = m => { m.userData.noLines = true; return m; }; // detail too fine for the blueprint
   // Aluminium shutter: a frame, a dark back and angled slats that catch the light.
@@ -288,7 +289,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     ext(box(.3, 3.2, 8.5, M.stucco, sx * 8.65, 5.17, -5.85));
     ext(box(4.3, .26, 9.3, M.slab, sx * 6.65, 6.64, -5.55));
     // tall white fins either side of the centre
-    box(1, 7.69, 1.2, M.stucco, sx * 4.01, 3.845, -.2);
+    fins.push(box(1, 7.69, 1.2, M.stucco, sx * 4.01, 3.845, -.2));
     box(.3, 7.3, 9, M.stucco, sx * 3.65, 3.65, -5.6);
   }
   // Centre: glass on both floors, a dark canopy with a wood soffit between them
@@ -689,13 +690,14 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const W = stage.clientWidth, H = stage.clientHeight, k = 2, w = W * k, h = H * k;
     cameraAt(0);
     const vis = scene.children.map(o => o.visible); scene.children.forEach(o => { o.visible = o === house; });
+    const hid = []; house.traverse(o => { if (o.isMesh && !fins.includes(o) && o.visible) { o.visible = false; hid.push(o); } });
     const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     maskRT.setSize(w, h); scene.overrideMaterial = maskMat;
     const cc = new T.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha();
     renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
     const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(maskRT, 0, 0, w, h, px);
     renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = au;
-    scene.children.forEach((o, i) => { o.visible = vis[i]; });
+    scene.children.forEach((o, i) => { o.visible = vis[i]; }); hid.forEach(o => { o.visible = true; });
     const big = document.createElement('canvas'); big.width = w; big.height = h; const bg2 = big.getContext('2d'), id = bg2.createImageData(w, h);
     for (let y = 0; y < h; y++) id.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
     bg2.putImageData(id, 0, 0);
