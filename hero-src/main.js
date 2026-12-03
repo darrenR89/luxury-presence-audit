@@ -42,9 +42,9 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   function layoutPhoto(W, H) {
     // on wide screens the photo is zoomed out a little; its edges are mirrored to fill the sides
     const zoom = 1, s = Math.max(W / PHOTO.w * zoom, H / PHOTO.h), Wi = PHOTO.w * s, Hi = PHOTO.h * s;
-    crop = { s, Wi, Hi, ox: (Wi - W) * .5, oy: Math.min(Hi - H, Math.max(0, PHOTO.cy * s - H * .5 + ((W > H ? .33 : PHOTO.focusY) - .46) * Hi)) };
+    crop = { s, Wi, Hi, ox: (Wi - W) * .5, oy: Math.min(Hi - H, Math.max(0, PHOTO.cy * s - H * .5 + (PHOTO.focusY - .46) * Hi)) };
     const bgSize = `${Wi}px ${Hi}px`;
-    [photoEl, frontEl].forEach(el => { el.style.backgroundImage = `url("${PHOTO.url}")`; el.style.backgroundSize = bgSize; el.style.backgroundPosition = `${-crop.ox}px ${-crop.oy}px`; });
+    [photoEl, frontEl].filter(Boolean).forEach(el => { el.style.backgroundImage = `url("${PHOTO.url}")`; el.style.backgroundSize = bgSize; el.style.backgroundPosition = `${-crop.ox}px ${-crop.oy}px`; });
     // the surroundings, cut into tiles that fall away later
     const cols = W < 700 ? 6 : 12, rows = W < 700 ? 10 : 8, tw = W / cols, th = H / rows;
     if (tilesEl.childElementCount !== cols * rows) tilesEl.innerHTML = Array.from({ length: cols * rows }, () => '<i></i>').join('');
