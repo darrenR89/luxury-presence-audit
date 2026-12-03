@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hero concepts · Luxury Presence audit · Darren Russell</title>
+<title>Hero concept: house to blueprint · Luxury Presence audit · Darren Russell</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="tokens.css">
@@ -12,88 +12,46 @@
 </head>
 <body>
 
-<!-- Prototype page: four hero concepts for the audit page, one shown at a time. -->
-
-<!-- Concept: X-ray lens -->
-<header class="hero hx" id="c-xray" data-name="X-ray lens" hidden>
-  <div class="wrap">
-    <div class="hx-copy-slot"></div>
-    <div class="xr" id="xr">
-      <div class="xr-frame" tabindex="0" aria-label="Agent home search page. Move the lens over it, or use the arrow keys, to see what sits underneath.">
-        <img class="xr-base" src="img/web-search-desktop.jpg" alt="Home search on an agent's site">
-        <div class="xr-under" aria-hidden="true">
-          <div class="xr-zoom">
-            <img src="img/web-search-desktop.jpg" alt="">
-            <div class="xr-grid"></div>
-            <div class="xr-marks"></div>
-          </div>
-        </div>
-        <div class="xr-ring" aria-hidden="true"></div>
-        <span class="xr-hint">Move the lens to look underneath</span>
+<!-- Hero prototype: a rendered house in its yard. Scrolling turns the house, the yard fades,
+     and the house becomes a blueprint of the design system. -->
+<header class="hero h3" id="h3">
+  <div class="h3-track">
+    <div class="h3-stage">
+      <div class="h3-sky" aria-hidden="true"></div>
+      <div class="h3-blue" aria-hidden="true"></div>
+      <canvas class="h3-canvas" aria-hidden="true"></canvas>
+      <div class="h3-shade" aria-hidden="true"></div>
+      <div class="wrap h3-top">
+        <nav class="topbar" aria-label="About me"><b>Darren Russell · Product Designer &amp; Design Engineer</b><a href="https://www.linkedin.com/in/darren-russell-design">LinkedIn</a><a href="https://github.com/darrenR89">GitHub</a><a href="mailto:darren@darren-russell.com">darren@darren-russell.com</a></nav>
       </div>
-      <div class="xr-read" aria-live="polite">
-        <div class="xr-count"><b>0</b> of <span>8</span> found</div>
-        <div class="xr-card"><p class="xr-k">Hover the page</p><p class="xr-v">Every finding here came from using the product as a client.</p></div>
+      <div class="wrap h3-copy">
+        <p class="eyebrow">Design system audit · Staff Product Designer, Design Systems</p>
+        <h1>Luxury Presence, from the <em>outside in</em></h1>
+        <p class="lede">Before asking to help shape the system, I wanted to see it the way an agent's client does. So I signed up on an agent's site, used the app on my phone, and looked at what ships to the browser.</p>
+        <p class="lede lede-2">The foundation is good. It just doesn't reach every product yet.</p>
       </div>
+      <ol class="h3-notes" aria-label="The system as a blueprint">
+        <li data-a="roof"><b>Four products</b><span>Agent sites, home search, the iOS app and the agent dashboard, each on its own stack.</span></li>
+        <li data-a="frame"><b>Components and words</b><span>Built again on each product, so cards, labels and status drift apart.</span></li>
+        <li data-a="base"><b>Tokens</b><span>About 1,000 of them, well organised. Only home search uses them today.</span></li>
+      </ol>
+      <div class="h3-scroll" aria-hidden="true">Scroll</div>
     </div>
-    <div class="hx-stats-slot"></div>
   </div>
-</header>
-
-<!-- Concept: Walk-in house -->
-<header class="hero hx hs" id="c-house" data-name="Walk-in house" hidden>
-  <div class="hs-track"><div class="hs-stage">
-    <div class="wrap hs-top"><div class="hx-bar-slot"></div></div>
-    <div class="hs-view" aria-hidden="true">
-      <div class="hs-world">
-        <div class="hs-house"></div>
-      </div>
-    </div>
-    <div class="wrap hs-copy"><div class="hx-copy-slot" data-nobar></div></div>
-    <div class="hs-inside">
-      <p class="eyebrow">Inside</p>
-      <p>One set of tokens, one set of words, one set of rules. Four products built on top, each a little differently.</p>
-    </div>
-    <div class="hs-scroll" aria-hidden="true">Scroll to walk in</div>
-  </div></div>
-  <div class="wrap hs-stats"><div class="hx-stats-slot"></div></div>
-</header>
-
-<!-- Concept: Turntable -->
-<header class="hero hx" id="c-turn" data-name="Turntable" hidden>
-  <div class="wrap">
-    <div class="hx-copy-slot" data-center></div>
-    <div class="tt" id="tt">
-      <div class="tt-view"><div class="tt-ring"></div></div>
-      <div class="tt-floor" aria-hidden="true"></div>
-      <div class="tt-ctl">
-        <button type="button" class="tt-prev" aria-label="Previous product">←</button>
-        <div class="tt-label" aria-live="polite"><b></b><span></span></div>
-        <button type="button" class="tt-next" aria-label="Next product">→</button>
-      </div>
-    </div>
-    <div class="hx-stats-slot"></div>
-  </div>
-</header>
-
-<!-- Concept: Layer stack -->
-<header class="hero hx" id="c-stack" data-name="Layer stack" hidden>
-  <div class="wrap">
-    <div class="hx-copy-slot" data-side="stack"></div>
-    <div class="hx-stats-slot"></div>
+  <div class="wrap h3-stats">
+    <div class="stats"><div><b>4</b><span>products, each built on its own stack</span></div><div><b>~1,000</b><span>design tokens sent with every home-search page</span></div><div><b>5</b><span>different words for saving a home</span></div><div><b>3</b><span>text colours that fail WCAG AA contrast</span></div></div>
   </div>
 </header>
 
 <section class="hx-after">
   <div class="wrap">
     <p class="eyebrow">Prototype</p>
-    <h2>Four hero concepts for the audit page</h2>
-    <p>Each one turns "from the outside in" into something you can move. Switch between them with the bar at the bottom, or link straight to one with <code>#xray</code>, <code>#house</code>, <code>#turn</code> or <code>#stack</code>. <a href="index.html">Back to the audit</a>.</p>
+    <h2>House to blueprint</h2>
+    <p>A hero concept for the audit page. The house is modelled and lit in the browser with three.js, with no video or photos. Scroll to turn it: the yard fades and the house becomes a blueprint of the system. <a href="index.html">Back to the audit</a>.</p>
   </div>
 </section>
 
-<nav class="hx-switch" aria-label="Hero concepts"></nav>
-
-<script src="heroes.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="house3d.js"></script>
 </body>
 </html>
