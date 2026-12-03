@@ -521,6 +521,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
 
   // The photo is replaced part by part: the house and yard are cut into ~3m cells, each with its
   // own copy of its materials (so it can dissolve in on its own) and its own traced outline.
+  const SWIPE = new T.Vector3(1, -.55, .35).normalize();
   const CELL = 3.2, parts = new Map(), traces = new T.Group(); scene.add(traces);
   [house, yard].forEach(root => { root.updateMatrixWorld(true); root.traverse(o => {
     if (!o.isMesh) return;
@@ -541,7 +542,13 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     if (!P.pts.length) return;
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P.pts, 3));
     g.setAttribute('lineDistance', new T.Float32BufferAttribute(Array.from({ length: P.pts.length / 3 }, (_, i) => i % 2), 1)); // every edge draws 0 to 1
-    P.trace = new T.LineSegments(g, new T.LineDashedMaterial({ color: 0xe2f1ff, dashSize: 0, gapSize: 10, transparent: true, depthWrite: false, toneMapped: false }));
+    // A quick diagonal swipe reveals the part's wireframe, brightest at the swipe's leading edge.
+    let lo = 1e9, hi = -1e9; for (let i = 0; i < P.pts.length; i += 3) { const d = P.pts[i] * SWIPE.x + P.pts[i + 1] * SWIPE.y + P.pts[i + 2] * SWIPE.z; lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    P.trace = new T.LineSegments(g, new T.ShaderMaterial({
+      uniforms: { uDir: { value: SWIPE }, uRange: { value: new T.Vector2(lo - .05, hi + .05) }, uF: { value: 0 }, uO: { value: 1 } },
+      vertexShader: 'uniform vec3 uDir; uniform vec2 uRange; varying float vT; void main(){ vT = (dot(position, uDir) - uRange.x) / (uRange.y - uRange.x); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: 'uniform float uF, uO; varying float vT; void main(){ float d = uF - vT; if (d < 0.) discard; float h = 1. - smoothstep(0., .14, d); gl_FragColor = vec4(mix(vec3(.55,.74,.95), vec3(1.), h), uO * (.38 + .62 * h)); }',
+      transparent: true, depthWrite: false, toneMapped: false }));
     P.trace.renderOrder = 5; traces.add(P.trace); delete P.pts;
   });
   // Every face material is cut by the scan.
@@ -624,8 +631,8 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const q = (p - .02) / .12;
     parts.forEach(P => {
       const k = Math.min(1, Math.max(0, (q - P.t0) / .38));
-      P.u.value = smooth(.3, .85, k);
-      if (P.trace) { P.trace.material.dashSize = smooth(0, .45, k); P.trace.material.opacity = 1 - smooth(.7, 1, k); P.trace.visible = k > 0 && k < 1; }
+      P.u.value = smooth(.38, .9, k);
+      if (P.trace) { const u = P.trace.material.uniforms; u.uF.value = smooth(0, .42, k) * 1.2; u.uO.value = 1 - smooth(.72, 1, k); P.trace.visible = k > 0 && k < 1; }
     });
     // stage 2: a grid draws over the photo's surroundings, then they break apart along it
     const gq = (p - .1) / .05, s3 = (p - .15) / .08;
