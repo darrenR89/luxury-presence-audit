@@ -7,10 +7,10 @@
 <meta name="description" content="A design system audit of Luxury Presence across its websites, home search, iOS app and agent dashboard, and how I'd bring them together.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796316313">
-<link rel="stylesheet" href="styles.css?v=1796316313">
-<link rel="stylesheet" href="builder.css?v=1796316313">
-<link rel="stylesheet" href="hero.css?v=1796316313">
+<link rel="stylesheet" href="tokens.css?v=1796316374">
+<link rel="stylesheet" href="styles.css?v=1796316374">
+<link rel="stylesheet" href="builder.css?v=1796316374">
+<link rel="stylesheet" href="hero.css?v=1796316374">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -25,7 +25,6 @@
     var R = 55 + Math.random() * 30, real = 0, shown = 0, t0 = performance.now(), finishing = false, gone = false, last = t0, mult = 1, nextChange = 0;
     root.classList.add('is-loading');
     function tick(now) {
-      if (gone) return;
       var dt = Math.min(64, now - last) / 1000; last = now;
       // the pace drifts at random, with the odd short stall, so it reads like real loading
       if (now > nextChange) { mult = Math.random() < .15 ? .06 : .35 + Math.random() * 1.4; nextChange = now + 140 + Math.random() * 460; }
@@ -33,15 +32,16 @@
       var speed = finishing ? 140 : (shown < R ? R / 1.8 * mult : 45 * mult);   // % per second
       shown = Math.min(target, shown + speed * dt);
       pct.textContent = Math.floor(shown) + '%';
-      if (finishing && shown >= 100) { gone = true; setTimeout(function () { el.classList.add('done'); root.classList.remove('is-loading'); }, 200); return; }
-      requestAnimationFrame(tick);
+      if (finishing && shown >= 100) { gone = true; clearInterval(iv); setTimeout(hide, 200); }
     }
-    requestAnimationFrame(tick);
+    function hide() { el.classList.add('done'); root.classList.remove('is-loading'); }
+    var iv = setInterval(function () { tick(performance.now()); }, 33);
     window.__loader = {
       set: function (v) { real = Math.max(real, v); },
       done: function () { finishing = true; }
     };
     setTimeout(function () { window.__loader.done(); }, 9000);
+    setTimeout(function () { if (!gone) { gone = true; clearInterval(iv); hide(); } }, 11000);
   })();
 </script>
 
@@ -447,8 +447,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796316313"></script>
-<script src="house3d.js?v=1796316313"></script>
-<script src="builder.js?v=1796316313"></script>
+<script src="island.js?v=1796316374"></script>
+<script src="house3d.js?v=1796316374"></script>
+<script src="builder.js?v=1796316374"></script>
 </body>
 </html>
