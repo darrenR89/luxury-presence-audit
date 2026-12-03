@@ -36,13 +36,16 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // Shown full-bleed at first. The 3D camera is matched to the lens that took it, so the model
   // lines up with the house in the photo at any screen size.
   const PHOTO = { url: 'https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?auto=format&w=2000&q=80', w: 1600, h: 2186, f: 1570, cx: 800, cy: 1010, focusY: .46 };
-  const photoEl = document.querySelector('.h3-photo'), tilesEl = document.querySelector('.h3-tiles'), frontEl = document.querySelector('.h3-front');
+  const photoEl = document.querySelector('.h3-photo'), tilesEl = document.querySelector('.h3-tiles'), frontEl = document.querySelector('.h3-front'), extEls = [...document.querySelectorAll('.h3-ext')];
   const photoReady = new Promise(res => { const im = new Image(); im.onload = im.onerror = () => res(); im.src = PHOTO.url; setTimeout(res, 7000); });
   let crop = { s: 1, Wi: 1, Hi: 1, ox: 0, oy: 0 };
   function layoutPhoto(W, H) {
-    const s = Math.max(W / PHOTO.w, H / PHOTO.h), Wi = PHOTO.w * s, Hi = PHOTO.h * s;
+    // on wide screens the photo is zoomed out a little; its edges are mirrored to fill the sides
+    const zoom = W > H ? .82 : 1, s = Math.max(W / PHOTO.w * zoom, H / PHOTO.h), Wi = PHOTO.w * s, Hi = PHOTO.h * s;
     crop = { s, Wi, Hi, ox: (Wi - W) * .5, oy: Math.min(Hi - H, Math.max(0, PHOTO.cy * s - H * .5 + ((W > H ? .33 : PHOTO.focusY) - .46) * Hi)) };
     const bgSize = `${Wi}px ${Hi}px`;
+    const gap = Math.max(0, -crop.ox);
+    extEls.forEach((el, i) => { el.style.width = Math.ceil(gap) + 1 + 'px'; el.style.backgroundImage = `url("${PHOTO.url}")`; el.style.backgroundSize = bgSize; el.style.backgroundPosition = `${i ? -(Wi - gap) : 0}px ${-crop.oy}px`; el.style.display = gap > 0 ? '' : 'none'; });
     [photoEl, frontEl].forEach(el => { el.style.backgroundImage = `url("${PHOTO.url}")`; el.style.backgroundSize = bgSize; el.style.backgroundPosition = `${-crop.ox}px ${-crop.oy}px`; });
     // the surroundings, cut into tiles that fall away later
     const cols = W < 700 ? 6 : 12, rows = W < 700 ? 10 : 8, tw = W / cols, th = H / rows;
@@ -513,8 +516,8 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     return { l, w: new T.Vector3(0, Y, zW), d: new T.Vector3(xD, Y, (Z0 + Z1) / 2) };
   })();
   const dimW = document.getElementById('h3-dw'), dimD = document.getElementById('h3-dd'), coordEl = document.getElementById('h3-coord');
-  const scLabel = document.getElementById('h3-sc-label'), scDots = [...document.querySelectorAll('.h3-sc-steps i')];
-  const STAGES = [[.02, 'Scroll to step inside the house'], [.2, 'Rebuilding the photo in 3D'], [.45, 'Clearing the site'], [.75, 'Drawing the blueprint'], [.97, 'The floor plan'], [9, 'Scroll on for the findings']];
+  const scLabel = document.getElementById('h3-sc-label'), scStep = document.getElementById('h3-sc-step');
+  const STAGES = [[.02, 'Scroll to step inside'], [.2, 'Rebuilding the photo in 3D'], [.45, 'Clearing the site'], [.75, 'Drawing the blueprint'], [.97, 'The floor plan'], [9, 'Scroll on for the findings']];
   let stageI = -1;
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = -1; scene.add(grid);
 
@@ -660,7 +663,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const si = STAGES.findIndex(st => p < st[0]);
     if (si !== stageI && scLabel) {
       const first = stageI < 0; stageI = si;
-      scDots.forEach((d, j) => { d.classList.toggle('on', j < si); d.classList.toggle('cur', j === si - 1); });
+      if (scStep) scStep.textContent = si >= 5 ? 'Keep scrolling' : `Scroll · ${String(Math.min(si, 4)).padStart(2, '0')} / 04`;
       if (first) scLabel.textContent = STAGES[si][1];
       else { scLabel.classList.add('swap'); setTimeout(() => { scLabel.textContent = STAGES[stageI][1]; scLabel.classList.remove('swap'); }, 180); }
     }
@@ -700,7 +703,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const url = `url(${c.toDataURL()})`; frontEl.style.webkitMaskImage = url; frontEl.style.maskImage = url; frontEl.classList.add('on');
     // tuck the lower part of the headline behind the top of the house
     const v = new T.Vector3(0, 7.69, -.2).project(camera), roofY = (-v.y * .5 + .5) * H;
-    const top = roofY - (h1El.offsetTop + h1El.offsetHeight * .8);
+    const top = roofY - (h1El.offsetTop + h1El.offsetHeight * .9);
     titleEl.style.top = Math.max(64, top) + 'px';
     cameraAt(p);
   }
