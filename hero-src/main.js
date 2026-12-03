@@ -115,7 +115,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
         .replace('#include <project_vertex>', '#include <project_vertex>\nvScanW = (modelMatrix * vec4(transformed, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW; uniform float uScan; uniform float uRev;')
         .replace('void main() {', 'void main() {\n if (vScanW.y > uScan) discard;\n if (uRev <= 0.) { gl_FragColor = vec4(0.); return; }')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (uRev < 1.) { vec3 q = vScanW * .45; vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f);\n  #define HS(o) fract(sin(dot(i + o, vec3(12.9898, 78.233, 37.719))) * 43758.5453)\n  float rn = mix(mix(mix(HS(vec3(0,0,0)), HS(vec3(1,0,0)), f.x), mix(HS(vec3(0,1,0)), HS(vec3(1,1,0)), f.x), f.y), mix(mix(HS(vec3(0,0,1)), HS(vec3(1,0,1)), f.x), mix(HS(vec3(0,1,1)), HS(vec3(1,1,1)), f.x), f.y), f.z);\n  gl_FragColor *= smoothstep(rn * .55, rn * .55 + .45, uRev); }\n float sg = 1. - smoothstep(0., .12, uScan - vScanW.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.75,.9,1.), sg * .85);');
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n { float L = dot(gl_FragColor.rgb, vec3(.2126, .7152, .0722)); gl_FragColor.rgb *= mix(.72, 1.12, smoothstep(.06, .7, L));\n   float hx = step(.6, fract((gl_FragCoord.x + gl_FragCoord.y) / 4.5)); gl_FragColor.rgb *= 1. - hx * (1. - smoothstep(.02, .22, L)) * .2; }\n if (uRev < 1.) { vec3 q = vScanW * .45; vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f);\n  #define HS(o) fract(sin(dot(i + o, vec3(12.9898, 78.233, 37.719))) * 43758.5453)\n  float rn = mix(mix(mix(HS(vec3(0,0,0)), HS(vec3(1,0,0)), f.x), mix(HS(vec3(0,1,0)), HS(vec3(1,1,0)), f.x), f.y), mix(mix(HS(vec3(0,0,1)), HS(vec3(1,0,1)), f.x), mix(HS(vec3(0,1,1)), HS(vec3(1,1,1)), f.x), f.y), f.z);\n  gl_FragColor *= smoothstep(rn * .55, rn * .55 + .45, uRev); }\n float sg = 1. - smoothstep(0., .12, uScan - vScanW.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.75,.9,1.), sg * .85);');
     };
     m.customProgramCacheKey = () => 'scan-faces';
     return m;
@@ -644,9 +644,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
         // stipple: dark specks whose density follows the same gradient
         float st = step(1. - mix(.01, .3, amt * amt), h(floor(px) + 3.1));
         col *= 1. - st * mix(.45, .38, uPaper);
-        col *= 1. - hatch * shade * .28 * (1. - uPaper) * (.4 + amt);
-        // more contrast in the model's shading: lift the lights, deepen the shade
-        float L = dot(col, vec3(.2126, .7152, .0722)); col *= mix(1., mix(.72, 1.12, smoothstep(.06, .7, L)), 1. - uPaper);
+
         gl_FragColor = vec4(max(col, 0.), c.a);
       }` });
   composer.insertPass(renderPass, 0); composer.addPass(ao); composer.addPass(grain); composer.addPass(new OutputPass());
@@ -693,7 +691,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     renderer.shadowMap.enabled = b < .95;
     cameraAt(p);
     // the solid model gets ambient occlusion; the blueprint is drawn plain
-    renderPass.enabled = b >= .001; ao.enabled = b < .001; grain.uniforms.uPaper.value = smooth(.45, .7, p);
+    const solid = scanU.value > -1.2; renderPass.enabled = !solid; ao.enabled = solid; grain.uniforms.uPaper.value = smooth(.45, .7, p);
     composer.render();
     cards.classList.toggle('on', n);
     // scroll pill: name the stage, light the dots
