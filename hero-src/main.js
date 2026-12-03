@@ -7,6 +7,11 @@
 // Source for site/house3d.js. Build with: npm install && npm run build
 import * as T from 'three';
 import Lenis from 'lenis';
+import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { N8AOPass } from 'n8ao';
+import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
 
 (() => {
   const stage = document.querySelector('.h3-stage'), sec = document.getElementById('h3');
@@ -55,10 +60,10 @@ import Lenis from 'lenis';
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.outputColorSpace = T.SRGBColorSpace;
-  renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = .95;
+  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMappingExposure = .9;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.type = T.VSMShadowMap;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(32, 1, 0.3, 900);
   // Soft neutral light for reflections: a grey gradient with a small highlight where the sun is.
@@ -69,6 +74,14 @@ import Lenis from 'lenis';
     skyScene.add(new T.Mesh(new T.SphereGeometry(10, 32, 16), skyMat));
     const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(skyScene, .02).texture; pm.dispose();
   }
+  // A real outdoor sky (HDRI) replaces it for light and reflections once decoded.
+  var envReady = new Promise(res => {
+    new EXRLoader().load(skyHDR, t => {
+      const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose();
+      scene.environmentRotation.y = 2.2; res();
+    }, undefined, () => res());
+    setTimeout(res, 6000);
+  });
 
   // Blueprint paper, drawn in the scene behind everything; transparent until the scan.
   // (The dark studio behind the model is the page itself, so the photo can sit behind the canvas.)
@@ -97,8 +110,8 @@ import Lenis from 'lenis';
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvScanW = (modelMatrix * vec4(transformed, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW; uniform float uScan; uniform float uRev;')
-        .replace('void main() {', 'void main() {\n if (vScanW.y > uScan) discard;\n float rh = fract(sin(dot(floor(vScanW * 2.2), vec3(12.9898, 78.233, 37.719))) * 43758.5453), rv = uRev * 1.25 - rh * .25;\n if (rv <= rh) discard;')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.8,.92,1.), (1. - smoothstep(0., .18, rv - rh)) * step(uRev, .999) * .9);\n float sg = 1. - smoothstep(0., .12, uScan - vScanW.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.75,.9,1.), sg * .85);');
+        .replace('void main() {', 'void main() {\n if (vScanW.y > uScan) discard;\n if (uRev <= 0.) { gl_FragColor = vec4(0.); return; }')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n if (uRev < 1.) { vec3 q = vScanW * .45; vec3 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f);\n  #define HS(o) fract(sin(dot(i + o, vec3(12.9898, 78.233, 37.719))) * 43758.5453)\n  float rn = mix(mix(mix(HS(vec3(0,0,0)), HS(vec3(1,0,0)), f.x), mix(HS(vec3(0,1,0)), HS(vec3(1,1,0)), f.x), f.y), mix(mix(HS(vec3(0,0,1)), HS(vec3(1,0,1)), f.x), mix(HS(vec3(0,1,1)), HS(vec3(1,1,1)), f.x), f.y), f.z);\n  gl_FragColor *= smoothstep(rn * .55, rn * .55 + .45, uRev); }\n float sg = 1. - smoothstep(0., .12, uScan - vScanW.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.75,.9,1.), sg * .85);');
     };
     m.customProgramCacheKey = () => 'scan-faces';
     return m;
@@ -122,6 +135,19 @@ import Lenis from 'lenis';
     draw(c.getContext('2d'), w, h);
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry);
     t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso; return t;
+  };
+  // A normal map from a texture's own light and dark (darker = lower): joints, grain, pores.
+  const bump = (t, strength = 2, blur = 0) => {
+    const src = t.image, w = src.width, h = src.height, c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); if (blur) g.filter = `blur(${blur}px)`; g.drawImage(src, 0, 0); g.filter = 'none';
+    const d = g.getImageData(0, 0, w, h).data, out = g.createImageData(w, h), o = out.data;
+    const H = (x, y) => { const i = (((y + h) % h) * w + ((x + w) % w)) * 4; return (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255; };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const dx = (H(x + 1, y) - H(x - 1, y)) * strength, dy = (H(x, y + 1) - H(x, y - 1)) * strength, l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+      o[i] = (-dx / l * .5 + .5) * 255; o[i + 1] = (dy / l * .5 + .5) * 255; o[i + 2] = (1 / l * .5 + .5) * 255; o[i + 3] = 255;
+    }
+    g.putImageData(out, 0, 0);
+    const n = new T.CanvasTexture(c); n.wrapS = n.wrapT = T.RepeatWrapping; n.repeat.copy(t.repeat); n.anisotropy = maxAniso; return n;
   };
   const noise = (g, w, h, base, vary, n, size = 2) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -167,7 +193,7 @@ import Lenis from 'lenis';
     slab: new T.MeshStandardMaterial({ color: 0xf6f3ee, roughness: .8 }),
     wood: new T.MeshStandardMaterial({ map: woodT, roughness: .75 }),
     stone: new T.MeshStandardMaterial({ map: stoneT, roughness: .9 }),
-    glass: new T.MeshStandardMaterial({ color: 0x1d2a33, roughness: .04, metalness: .9, envMapIntensity: 1.4 }),
+    glass: new T.MeshPhysicalMaterial({ color: 0x6f8494, roughness: .02, metalness: .85, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.25 }),
     glow: new T.MeshStandardMaterial({ color: 0x111111, emissive: 0xffffff, emissiveMap: roomT, emissiveIntensity: .9, roughness: .05, metalness: .6 }),
     frame: new T.MeshStandardMaterial({ color: 0x1c1c1c, roughness: .5, metalness: .4 }),
     found: new T.MeshStandardMaterial({ color: 0xbdb5a8, roughness: .95 }),
@@ -179,7 +205,7 @@ import Lenis from 'lenis';
     trunk: new T.MeshStandardMaterial({ color: 0x7a6449, roughness: 1 }),
     deck: new T.MeshStandardMaterial({ map: deckT, roughness: .85 }),
     pave: new T.MeshStandardMaterial({ map: pavT, roughness: .9, color: 0xc9c0b2 }),
-    water: new T.MeshStandardMaterial({ map: waterT, color: 0x9be3f2, roughness: .02, metalness: .1, envMapIntensity: 1.3, transparent: true, opacity: .78 }),
+    water: new T.MeshPhysicalMaterial({ map: waterT, color: 0x9be3f2, roughness: .04, metalness: 0, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.2, transparent: true, opacity: .86 }),
     white: new T.MeshStandardMaterial({ color: 0xffffff, roughness: .6 }),
     cushion: new T.MeshStandardMaterial({ color: 0xece4d6, roughness: 1 })
   };
@@ -196,8 +222,17 @@ import Lenis from 'lenis';
   const sandT = tex(256, 256, (g, w, h) => { noise(g, w, h, '#d8cbb6', .06, 9000, 2); g.strokeStyle = 'rgba(120,105,85,.25)'; for (let i = 0; i <= w; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); } for (let i = 0; i <= h; i += 128) { g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 8, 4);
   const sand = new T.MeshStandardMaterial({ map: sandT, roughness: .9 });
   const soil = new T.MeshStandardMaterial({ color: 0x4a3c2c, roughness: 1 });
-  const balG = new T.MeshStandardMaterial({ color: 0xbfd8e6, roughness: .05, metalness: .2, transparent: true, opacity: .3 });
+  const balG = new T.MeshPhysicalMaterial({ color: 0xbfd8e6, roughness: .03, metalness: .1, clearcoat: 1, envMapIntensity: 1.4, transparent: true, opacity: .32 });
   const lampGlow = new T.MeshStandardMaterial({ color: 0x222222, emissive: 0xffd9a0, emissiveIntensity: 1.2 });
+  // surface relief: render pores, wood grain, stone joints, paving joints, ripples on the water
+  const relief = (m, t, k, blur) => { m.normalMap = bump(t, k, blur); m.normalScale.set(.6, .6); };
+  relief(M.stucco, stuccoT, 1.2, .5); relief(M.wood, woodT, 1.5); M.wood.normalScale.set(.25, .25); relief(M.stone, stoneT, 3); relief(rubble, rubbleT, 5, .6);
+  relief(sand, sandT, 3); relief(M.deck, deckT, 3); relief(M.pave, pavT, 3); relief(M.found, stuccoT, 1, .5);
+  M.slab.roughness = .85; M.slab.normalMap = M.stucco.normalMap;
+  M.wood.roughness = .6; M.wood.envMapIntensity = .8;
+  { const rip = tex(512, 512, (g, w, h) => { g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 900; i++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r), v = Math.random() > .5 ? 255 : 0; gr.addColorStop(0, `rgba(${v},${v},${v},.16)`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } }, 3, 1.5);
+    M.water.normalMap = bump(rip, 6, 1.5); M.water.normalScale.set(.35, .35); M.water.clearcoatNormalMap = M.water.normalMap; M.water.clearcoatNormalScale = new T.Vector2(.5, .5); }
 
   // ---------- builders ----------
   const house = new T.Group(), yard = new T.Group(), extras = new T.Group(); scene.add(house, yard, extras);
@@ -431,10 +466,6 @@ import Lenis from 'lenis';
     P.trace = new T.LineSegments(g, new T.LineDashedMaterial({ color: 0xe2f1ff, dashSize: 0, gapSize: 10, transparent: true, depthWrite: false, toneMapped: false }));
     P.trace.renderOrder = 5; traces.add(P.trace); delete P.pts;
   });
-  const depthOnly = new T.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
-  const prepassHide = [];
-  scene.children.forEach(o => { if (o !== house && o !== yard) prepassHide.push(o); });
-
   // Every face material is cut by the scan.
   const faceMats = new Set();
   [house, yard, extras].forEach(root => root.traverse(o => {
@@ -498,20 +529,25 @@ import Lenis from 'lenis';
   // Before the plinth rises the extras are hidden below and shrunk.
   const easeOut = t => 1 - Math.pow(1 - t, 3);
 
+  // ---------- post: ambient occlusion (soft contact shadows in corners and under things) ----------
+  const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
+  const ao = new N8AOPass(scene, camera, 1, 1);
+  Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 1, intensity: 3, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 12, halfRes: innerWidth < 700, gammaCorrection: false, transparencyAware: true });
+  composer.addPass(ao); composer.addPass(new OutputPass());
+
   // ---------- frame ----------
   let pTarget = 0, p = -1, last = -2;
-  const tiles = () => tilesEl.children; let revealing = false;
+  const tiles = () => tilesEl.children;
   function render(force) {
     if (!force && Math.abs(p - last) < .0003) return;
     last = p;
     const W = stage.clientWidth, H = stage.clientHeight;
     // stage 1: parts of the house are traced in outline, then rebuilt in 3D, in a random order
-    const q = (p - .02) / .12; revealing = q > 0 && q < 1.05;
+    const q = (p - .02) / .12;
     parts.forEach(P => {
       const k = Math.min(1, Math.max(0, (q - P.t0) / .38));
       P.u.value = smooth(.3, .85, k);
       if (P.trace) { P.trace.material.dashSize = smooth(0, .45, k); P.trace.material.opacity = 1 - smooth(.7, 1, k); P.trace.visible = k > 0 && k < 1; }
-      P.done = k >= 1;
     });
     // stage 2: a grid draws over the photo's surroundings, then they break apart along it
     const gq = (p - .1) / .05, s3 = (p - .15) / .08;
@@ -540,18 +576,8 @@ import Lenis from 'lenis';
     yardLineMat.opacity = dOp; yardLines.visible = discLines.visible;
     renderer.shadowMap.enabled = b < .95;
     cameraAt(p);
-    if (revealing) {
-      // depth first for every part not finished yet, so the photo still shows where they will go
-      renderer.autoClear = false; renderer.clear();
-      prepassHide.forEach(o => { o.userData.v = o.visible; o.visible = false; });
-      parts.forEach(P => P.meshes.forEach(m => { m.userData.v = m.visible; m.visible = m.visible && !P.done; }));
-      scene.overrideMaterial = depthOnly; const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
-      renderer.render(scene, camera);
-      scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = sh;
-      prepassHide.forEach(o => { o.visible = o.userData.v; });
-      parts.forEach(P => P.meshes.forEach(m => { m.visible = m.userData.v; }));
-      renderer.render(scene, camera); renderer.autoClear = true;
-    } else renderer.render(scene, camera);
+    // the solid model gets ambient occlusion; the blueprint is drawn plain
+    if (b < .001) composer.render(); else renderer.render(scene, camera);
     cards.classList.toggle('on', n);
     rooms.forEach(r => { r.v.set(r.x, .6, r.z).project(camera); r.el.style.transform = `translate(${Math.round((r.v.x * .5 + .5) * W)}px,${Math.round((-r.v.y * .5 + .5) * H)}px) translate(-50%,-50%)`; });
     roomsEl.classList.toggle('on', p > .86);
@@ -559,7 +585,7 @@ import Lenis from 'lenis';
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight, pr = renderer.getPixelRatio();
     layoutPhoto(w, h);
-    renderer.setSize(w, h, false); camera.aspect = w / h;
+    renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); camera.aspect = w / h;
     bgU.uRes.value.set(w * pr, h * pr);
     render(true);
   }
@@ -581,5 +607,5 @@ import Lenis from 'lenis';
       if (Math.abs(d) > .0003) { p += d * .14; render(); }
     })();
   };
-  photoReady.then(start);
+  Promise.all([photoReady, envReady]).then(start);
 })();
