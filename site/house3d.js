@@ -162,8 +162,12 @@
   box(2.8, .45, 1, fab, 5.6, .78, 1.6, inside); box(2.8, .5, .25, fab, 5.6, 1.2, 2.05, inside); box(.9, .45, 2.2, fab, 7.1, .78, .7, inside); // sofa
   box(3.4, .02, 2.6, new T.MeshStandardMaterial({ color: 0x9a8f80, roughness: 1 }), 5.6, .61, .5, inside, false);  // rug
   box(1.2, .35, .7, oak, 5.6, .78, .2, inside);                                                                     // coffee table
-  box(2.6, .06, 1.1, oak, -4.6, 1.3, .6, inside); for (const x of [-5.6, -3.6]) box(.08, .7, .9, M.frame, x, .93, .6, inside, false); // dining table
-  for (let i = 0; i < 3; i++) for (const z of [-.15, 1.35]) box(.45, .5, .45, fab, -5.5 + i * .9, .85, z, inside);
+  box(2.6, .06, 1.1, oak, -4.4, 1.3, -1.7, inside); for (const x of [-5.4, -3.4]) box(.08, .7, .9, M.frame, x, .93, -1.7, inside, false); // dining table
+  for (let i = 0; i < 3; i++) for (const z of [-2.45, -.95]) box(.45, .5, .45, fab, -5.3 + i * .9, .85, z, inside);
+  // partitions: a wall between dining and the kitchen (with a doorway), and one closing off a study at the front left
+  box(.15, 3.2, 2.6, M.stucco, -1, 2.15, -3.7, inside); box(.15, 3.2, 1.2, M.stucco, -1, 2.15, -.1, inside);
+  box(7, 3.2, .15, M.stucco, -4.5, 2.15, .5, inside); box(.15, 3.2, 2.6, M.stucco, -1, 2.15, 3.7, inside);
+  box(1.8, .75, .8, oak, -4.5, .95, 3.6, inside); box(.5, .5, .5, fab, -4.5, .85, 2.8, inside);       // study desk and chair
   // tall windows in the back wall either side of the kitchen, so the wall reads in the drawing
   for (const x of [-7.4, -6.2, -5, -3.8, 3.8, 5, 6.2, 7.4]) box(.06, 2.9, .06, M.frame, x, 2.1, -4.8, inside, false);
   for (const sx of [-1, 1]) { box(3.7, .06, .06, M.frame, sx * 5.6, .7, -4.8, inside, false); box(3.7, .06, .06, M.frame, sx * 5.6, 3.55, -4.8, inside, false); }
@@ -288,7 +292,7 @@
     const mat = new T.LineBasicMaterial({ color: part === 'base' || part === 'door' ? 0xe5b86c : 0xcfe6ff, transparent: true, opacity: 0, depthWrite: false });
     const l = new T.LineSegments(new T.EdgesGeometry(o.geometry, 25), mat); o.add(l); lines.push(l);
     let a = o, ext = false; while (a && a !== house) { if (a === up) ext = true; a = a.parent; }
-    if (o.parent === house && o.position.x > 8.3) ext = true;  // garage wing
+    if (o.parent === house && o.position.y > 3.6) ext = true;  // slabs, ceilings, roof terraces
     l.userData.ext = ext;
   });
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = .01; scene.add(grid);
@@ -298,6 +302,8 @@
 
   // ---------- stat cards, shown around the drawing at the end ----------
   const cards = document.querySelector('.h3-cards');
+  const roomsEl = document.querySelector('.h3-rooms');
+  const rooms = [...roomsEl.children].map(el => ({ el, x: +el.dataset.x, z: +el.dataset.z, v: new T.Vector3() }));
   // ---------- camera path ----------
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -307,9 +313,9 @@
   // the living room, where it settles into a centred, one-point view of the interior.
   const KEYS = [ // p, azimuth°, elevation°, distance, target [x,y,z], screen shift, field of view
     [0, 30, 15, 76, [1.5, 1.5, 2], .85, 32],
-    [.42, 6, 5, 20, [3, 2, 5], 0, 34],
-    [.68, 0, 0, 6.5, [3, 1.9, -1], 0, 46],
-    [1, 0, 0, 9.4, [0, 2, -4.9], 0, 62]
+    [.34, 6, 5, 20, [3, 2, 5], 0, 34],
+    [.55, 0, 2, 6.5, [3, 1.9, -1], 0, 46],
+    [1, 0, 89.5, 49, [3.4, 0, .6], 0, 32]   // straight down: the floor plan
   ];
   const tgt = new T.Vector3();
   function cameraAt(p) {
@@ -318,9 +324,9 @@
     const az = lerp(a[1], b[1], t) * Math.PI / 180, el = lerp(a[2], b[2], t) * Math.PI / 180;
     const portrait = innerHeight > innerWidth, wide = innerWidth > 800;
     const outside = 1 - smooth(.3, .6, p);   // phone framing only matters while we're outside
-    const dist = lerp(a[3], b[3], t) * (portrait ? lerp(1, 1.55, outside) : 1);
+    const dist = lerp(a[3], b[3], t) * (portrait ? lerp(lerp(1, 1.45, smooth(.6, 1, p)), 1.55, outside) : 1);
     tgt.set(lerp(a[4][0], b[4][0], t), lerp(a[4][1], b[4][1], t), lerp(a[4][2], b[4][2], t));
-    if (portrait) tgt.y += 5 * outside * (1 - smooth(0, .4, p) * .6);
+    if (portrait) { tgt.y += 5 * outside * (1 - smooth(0, .4, p) * .6); tgt.z += 7 * smooth(.6, 1, p); }
     camera.position.set(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist);
     camera.lookAt(tgt);
     const fov = lerp(a[6], b[6], t) * (innerWidth < 700 ? 1.2 : 1);
@@ -334,8 +340,8 @@
   function render(force) {
     if (!force && Math.abs(p - last) < .0005) return;
     last = p;
-    const b = smooth(.18, .5, p), y = smooth(.12, .4, p), n = p > .88, e = smooth(.6, .82, p);
-    doorPivot.rotation.y = -1.45 * smooth(.48, .64, p);
+    const b = smooth(.12, .38, p), y = smooth(.08, .32, p), n = p > .86, e = smooth(.5, .74, p);
+    doorPivot.rotation.y = -1.45 * smooth(.3, .46, p);
     stage.style.setProperty('--p', p.toFixed(3)); stage.style.setProperty('--b', b.toFixed(3));
     fade.forEach(f => {
       const o = f.kind === 'yard' ? 1 - y : lerp(1, .07, b) * (1 - .7 * e); // faces all but vanish inside, leaving the lines
@@ -352,6 +358,9 @@
     cameraAt(p);
     renderer.render(scene, camera);
     cards.classList.toggle('on', n);
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    rooms.forEach(r => { r.v.set(r.x, .6, r.z).project(camera); r.el.style.transform = `translate(${Math.round((r.v.x * .5 + .5) * W)}px,${Math.round((-r.v.y * .5 + .5) * H)}px) translate(-50%,-50%)`; });
+    roomsEl.classList.toggle('on', p > .8);
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
