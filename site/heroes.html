@@ -13,13 +13,21 @@
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
   <svg class="ld-house" viewBox="0 0 240 120" aria-hidden="true"><path pathLength="1" d="M15 104H225M35 104V38H79M161 38H205V104M79 104V36H87V104M153 104V36H161V104M87 46H153M81 70H159M81 74H159M90 78H150V104M90 50H150V68M35 74H79M161 74H205M40 58H76M164 58H202M45 104V82H58V104M182 104V82H195V104"/></svg>
-  <p class="ld-label">Building the house <span class="ld-pct">0%</span></p>
+  <p class="ld-label"><span class="ld-say" aria-hidden="true">Surveying the site</span> <span class="ld-pct">0%</span></p>
 </div>
 <script>
   // Page loader. The count climbs at a varying pace to a random point between 55% and 85%,
   // then follows the real progress reported by the hero script. Always clears after a few seconds.
   (function () {
-    var root = document.documentElement, el = document.getElementById('loader'), pct = el.querySelector('.ld-pct');
+    var root = document.documentElement, el = document.getElementById('loader'), pct = el.querySelector('.ld-pct'), say = el.querySelector('.ld-say'), path = el.querySelector('.ld-house path');
+    var PHRASES = [[0, 'Surveying the site'], [8, 'Pouring the foundation'], [20, 'Framing the walls'], [32, 'Raising the fins'], [44, 'Setting the floor slabs'], [55, 'Fitting the glass'], [65, 'Hanging the shutters'], [74, 'Cladding in timber'], [83, 'Laying the terrace'], [90, 'Filling the pool'], [96, 'Final walkthrough']], said = '';
+    // split the outline into its strokes so they draw one after another, ground line first
+    var segs = [], total = 0;
+    if (path) {
+      var d = path.getAttribute('d'), parts = d.match(/M[^M]*/g) || [], svg = path.ownerSVGElement;
+      parts.forEach(function (p) { var e = path.cloneNode(); e.removeAttribute('pathLength'); e.setAttribute('d', p); svg.appendChild(e); var L = e.getTotalLength(); e.style.strokeDasharray = L + ' ' + L; e.style.strokeDashoffset = L; segs.push([e, total, L]); total += L; });
+      path.remove();
+    }
     var R = 55 + Math.random() * 30, real = 0, shown = 0, t0 = performance.now(), finishing = false, gone = false, last = t0, mult = 1, nextChange = 0;
     root.classList.add('is-loading');
     function tick(now) {
@@ -30,6 +38,10 @@
       var speed = finishing ? 140 : (shown < R ? R / 1.8 * mult : 45 * mult);   // % per second
       shown = Math.min(target, shown + speed * dt);
       pct.textContent = Math.floor(shown) + '%';
+      var drawn = total * shown / 100;   // the drawing follows the count
+      segs.forEach(function (g) { g[0].style.strokeDashoffset = Math.max(0, g[2] - Math.max(0, drawn - g[1])).toFixed(1); });
+      var ph = PHRASES[0][1]; for (var i = 0; i < PHRASES.length; i++) if (shown >= PHRASES[i][0]) ph = PHRASES[i][1];
+      if (ph !== said && say) { said = ph; say.textContent = ph; }
       if (finishing && shown >= 100) { gone = true; clearInterval(iv); setTimeout(hide, 200); }
     }
     function hide() { el.classList.add('done'); root.classList.remove('is-loading'); }
@@ -97,7 +109,7 @@
   </div>
 </section>
 
-<script src="island.js?v=1796316436"></script>
+<script src="island.js?v=1796316705"></script>
 <script src="house3d.js"></script>
 </body>
 </html>
