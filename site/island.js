@@ -34,5 +34,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); } });
   addEventListener('scroll', update, { passive: true }); addEventListener('resize', size);
   if (document.fonts) document.fonts.ready.then(size);
+  if ('ResizeObserver' in window) new ResizeObserver(size).observe(wrap);
+  addEventListener('load', size);
   size();
 })();
