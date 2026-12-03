@@ -271,6 +271,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   box(6.9, 2.3, .06, M.glass, 0, 1.35, -.6, house, false);
   box(2.7, 2.2, .07, M.glow, -.15, 1.3, -.62, house, false);
   for (const x of [-2.15, 1.25]) box(.08, 2.4, .12, M.frame, x, 1.3, -.56, house, false);
+  box(7, .85, .3, M.stucco, 0, 2.92, -.6);                                       // wall between the lower glass and the canopy
   box(9.4, .57, 2.2, darkM, 0, 3.625, .1);
   box(9.2, .06, 2.1, M.wood, 0, 3.31, .1, house, false);
   box(6.6, 1.63, .06, M.glass, 0, 4.725, -.3, house, false);
@@ -488,8 +489,8 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // Each point: azimuth°, elevation°, distance, target [x,y,z], field of view (point 0 = the photo).
   const PATH = [
     [0, 0, 22.4, [0, 1.63, 0], null],
-    [7, 16, 31, [0, 1, -1.5], 42],
-    [5, 52, 42, [0, .3, -3.8], 36],
+    [0, 16, 31, [0, 1, -1.5], 42],
+    [0, 52, 42, [0, .3, -3.8], 36],
     [0, 89.5, 52, [0, 0, -4.6], 32]
   ];
   const tgt = new T.Vector3(), pos = new T.Vector3();

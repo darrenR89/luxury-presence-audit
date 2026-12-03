@@ -9,10 +9,12 @@
 .h3-blue{opacity:var(--b);background-color:#0e3a74;background-image:linear-gradient(rgba(160,205,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.16) 1px,transparent 1px),linear-gradient(rgba(160,205,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.07) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
 .h3-canvas{display:block}
 /* Keeps the headline readable over the bright sky */
-.h3-shade{pointer-events:none;background:linear-gradient(90deg,rgba(6,12,24,.72) 0%,rgba(6,12,24,.42) 36%,rgba(6,12,24,0) 60%),linear-gradient(180deg,rgba(6,12,24,.5) 0%,rgba(6,12,24,0) 22%),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.25) 100%);opacity:calc(1 - var(--b) * .7)}
+.h3-shade{pointer-events:none;background:radial-gradient(ellipse 70% 55% at 50% 34%,rgba(6,12,24,.62) 0%,rgba(6,12,24,.3) 55%,rgba(6,12,24,0) 100%),linear-gradient(180deg,rgba(6,12,24,.5) 0%,rgba(6,12,24,0) 22%),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.25) 100%);opacity:calc(1 - var(--b) * .7)}
 .h3-top{position:relative;z-index:3}
 .h3-copy{position:relative;z-index:2;pointer-events:none;opacity:clamp(0,calc(1 - (var(--p) - .06) * 6),1);transform:translateY(calc(max(0, var(--p) - .06) * -160px))}
-.h3-copy>*{max-width:560px}
+.h3-copy{text-align:center}
+.h3-copy>*{max-width:620px;margin-left:auto;margin-right:auto}
+.h3-copy h1{max-width:760px}
 .h3-copy .eyebrow{margin-top:40px}
 .h3-copy h1{font-size:clamp(42px,5.4vw,78px);text-shadow:0 2px 30px rgba(0,0,0,.35)}
 .h3-copy .lede{font-size:18px;color:rgba(255,255,255,.88)}
