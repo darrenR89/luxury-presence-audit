@@ -1,6 +1,6 @@
 // House to blueprint: the hero of the audit page.
-// It opens on a real photo of a house, like any agent's site. One swipe turns the photo into the
-// matched 3D model, the photo's surroundings fall away and the lawn plinth rises, while the camera
+// It opens on a real photo of a house, like any agent's site. Parts of the house are traced and
+// rebuilt in 3D one by one, a grid draws over the photo's surroundings and they break apart and the lawn plinth rises, while the camera
 // pulls back a little and sweeps up; a scan line turns the house into a blueprint on the way and
 // it lands on a floor plan.
 // Photo: Alejandra Cifre González on Unsplash (Unsplash License).
@@ -44,6 +44,8 @@ import Lenis from 'lenis';
     [...tilesEl.children].forEach((t, i) => {
       const c = i % cols, r = (i / cols) | 0;
       Object.assign(t.style, { left: c * tw + 'px', top: r * th + 'px', width: Math.ceil(tw) + 1 + 'px', height: Math.ceil(th) + 1 + 'px', backgroundImage: `url("${PHOTO.url}")`, backgroundSize: bgSize, backgroundPosition: `${-crop.ox - c * tw}px ${-crop.oy - r * th}px` });
+      const dx = (c + .5) / cols - .5, dy = (r + .5) / rows - .42, l = Math.hypot(dx, dy) || 1;
+      t.dataset.dx = (dx / l).toFixed(3); t.dataset.dy = (dy / l).toFixed(3); t.dataset.r = (Math.random() * 2 - 1).toFixed(3);
       t.dataset.d = (Math.hypot((c + .5) / cols - .5, ((r + .5) / rows - .42) * .8) * 1.4 + Math.random() * .12).toFixed(3); // farther from the house goes later
     });
   }
@@ -88,15 +90,15 @@ import Lenis from 'lenis';
 
   // ---------- the scan: one uniform drives every material ----------
   // Faces below the line are drawn; above it they're cut away and their edges appear as blueprint lines.
-  const scanU = { value: 60 };
+  const scanU = { value: 60 }, ONE = { value: 1 };
   const patchFaces = m => {
     m.onBeforeCompile = sh => {
-      sh.uniforms.uScan = scanU;
+      sh.uniforms.uScan = scanU; sh.uniforms.uRev = m.userData.rev || ONE;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW;')
         .replace('#include <project_vertex>', '#include <project_vertex>\nvScanW = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW; uniform float uScan;')
-        .replace('void main() {', 'void main() {\n if (vScanW.y > uScan) discard;')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float sg = 1. - smoothstep(0., .12, uScan - vScanW.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.75,.9,1.), sg * .85);');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW; uniform float uScan; uniform float uRev;')
+        .replace('void main() {', 'void main() {\n if (vScanW.y > uScan) discard;\n float rh = fract(sin(dot(floor(vScanW * 2.2), vec3(12.9898, 78.233, 37.719))) * 43758.5453), rv = uRev * 1.25 - rh * .25;\n if (rv <= rh) discard;')
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.8,.92,1.), (1. - smoothstep(0., .18, rv - rh)) * step(uRev, .999) * .9);\n float sg = 1. - smoothstep(0., .12, uScan - vScanW.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.75,.9,1.), sg * .85);');
     };
     m.customProgramCacheKey = () => 'scan-faces';
     return m;
@@ -404,6 +406,35 @@ import Lenis from 'lenis';
   });
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = -1; scene.add(grid);
 
+  // The photo is replaced part by part: the house and yard are cut into ~3m cells, each with its
+  // own copy of its materials (so it can dissolve in on its own) and its own traced outline.
+  const CELL = 3.2, parts = new Map(), traces = new T.Group(); scene.add(traces);
+  [house, yard].forEach(root => { root.updateMatrixWorld(true); root.traverse(o => {
+    if (!o.isMesh) return;
+    const c = new T.Box3().setFromObject(o).getCenter(new T.Vector3());
+    const key = [c.x, c.y, c.z].map(v => Math.floor(v / CELL)).join();
+    let P = parts.get(key);
+    if (!P) { P = { t0: Math.random() * .62, u: { value: 0 }, meshes: [], clones: new Map(), pts: [] }; parts.set(key, P); }
+    P.meshes.push(o);
+    const swap = m => { if (!P.clones.has(m)) { const k = m.clone(); k.userData = { rev: P.u }; P.clones.set(m, k); } return P.clones.get(m); };
+    o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
+    const m0 = [].concat(o.material)[0];
+    if (!m0.alphaTest && !m0.isMeshBasicMaterial) {
+      const eg = new T.EdgesGeometry(o.geometry, 25).applyMatrix4(o.matrixWorld), a = eg.attributes.position.array;
+      for (let i = 0; i < a.length; i++) P.pts.push(a[i]);
+    }
+  }); });
+  parts.forEach(P => {
+    if (!P.pts.length) return;
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P.pts, 3));
+    g.setAttribute('lineDistance', new T.Float32BufferAttribute(Array.from({ length: P.pts.length / 3 }, (_, i) => i % 2), 1)); // every edge draws 0 to 1
+    P.trace = new T.LineSegments(g, new T.LineDashedMaterial({ color: 0xe2f1ff, dashSize: 0, gapSize: 10, transparent: true, depthWrite: false, toneMapped: false }));
+    P.trace.renderOrder = 5; traces.add(P.trace); delete P.pts;
+  });
+  const depthOnly = new T.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
+  const prepassHide = [];
+  scene.children.forEach(o => { if (o !== house && o !== yard) prepassHide.push(o); });
+
   // Every face material is cut by the scan.
   const faceMats = new Set();
   [house, yard, extras].forEach(root => root.traverse(o => {
@@ -469,21 +500,28 @@ import Lenis from 'lenis';
 
   // ---------- frame ----------
   let pTarget = 0, p = -1, last = -2;
-  const tiles = () => tilesEl.children;
+  const tiles = () => tilesEl.children; let revealing = false;
   function render(force) {
     if (!force && Math.abs(p - last) < .0003) return;
     last = p;
     const W = stage.clientWidth, H = stage.clientHeight;
-    // stage 1: one loose diagonal swipe turns the photo into the finished 3D model
-    const s1 = smooth(.025, .12, p);
-    stage.style.setProperty('--s1', s1.toFixed(4));
-    photoEl.style.visibility = s1 >= 1 ? 'hidden' : 'visible';
-    // stage 2: the photo's surroundings fall away in tiles, from the house outwards
-    const s3 = (p - .12) / .09;
+    // stage 1: parts of the house are traced in outline, then rebuilt in 3D, in a random order
+    const q = (p - .02) / .12; revealing = q > 0 && q < 1.05;
+    parts.forEach(P => {
+      const k = Math.min(1, Math.max(0, (q - P.t0) / .38));
+      P.u.value = smooth(.3, .85, k);
+      if (P.trace) { P.trace.material.dashSize = smooth(0, .45, k); P.trace.material.opacity = 1 - smooth(.7, 1, k); P.trace.visible = k > 0 && k < 1; }
+      P.done = k >= 1;
+    });
+    // stage 2: a grid draws over the photo's surroundings, then they break apart along it
+    const gq = (p - .1) / .05, s3 = (p - .15) / .08;
+    photoEl.style.visibility = gq > 0 ? 'hidden' : 'visible';
     for (const t of tiles()) {
-      const k = Math.min(1, Math.max(0, (s3 - +t.dataset.d * .6) / .4)), e = k * k;
-      t.style.transform = k ? `perspective(600px) translateY(${e * 60}px) rotateX(${-e * 80}deg) scale(${1 - e * .3})` : '';
-      t.style.opacity = (1 - e).toFixed(3);
+      const d = +t.dataset.d, gl = Math.min(1, Math.max(0, (gq - d * .6) / .4));
+      const k = Math.min(1, Math.max(0, (s3 - d * .5) / .5)), e = easeOut(k), dist = e * 160 * (.6 + d);
+      t.style.setProperty('--g', gl.toFixed(3));
+      t.style.transform = k ? `perspective(900px) translate(${(+t.dataset.dx * dist).toFixed(1)}px,${(+t.dataset.dy * dist + e * e * 40).toFixed(1)}px) rotateX(${(-e * 70 * t.dataset.dy).toFixed(1)}deg) rotateY(${(e * 70 * t.dataset.dx).toFixed(1)}deg) rotateZ(${(e * 25 * t.dataset.r).toFixed(1)}deg) scale(${(1 - e * .35).toFixed(3)})` : '';
+      t.style.opacity = (1 - smooth(.35, 1, k)).toFixed(3);
     }
     tilesEl.style.visibility = s3 >= 1.6 ? 'hidden' : 'visible';
     // stage 3: the plinth rises with its lawn and hedges as the camera starts to climb
@@ -502,7 +540,18 @@ import Lenis from 'lenis';
     yardLineMat.opacity = dOp; yardLines.visible = discLines.visible;
     renderer.shadowMap.enabled = b < .95;
     cameraAt(p);
-    renderer.render(scene, camera);
+    if (revealing) {
+      // depth first for every part not finished yet, so the photo still shows where they will go
+      renderer.autoClear = false; renderer.clear();
+      prepassHide.forEach(o => { o.userData.v = o.visible; o.visible = false; });
+      parts.forEach(P => P.meshes.forEach(m => { m.userData.v = m.visible; m.visible = m.visible && !P.done; }));
+      scene.overrideMaterial = depthOnly; const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+      renderer.render(scene, camera);
+      scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = sh;
+      prepassHide.forEach(o => { o.visible = o.userData.v; });
+      parts.forEach(P => P.meshes.forEach(m => { m.visible = m.userData.v; }));
+      renderer.render(scene, camera); renderer.autoClear = true;
+    } else renderer.render(scene, camera);
     cards.classList.toggle('on', n);
     rooms.forEach(r => { r.v.set(r.x, .6, r.z).project(camera); r.el.style.transform = `translate(${Math.round((r.v.x * .5 + .5) * W)}px,${Math.round((-r.v.y * .5 + .5) * H)}px) translate(-50%,-50%)`; });
     roomsEl.classList.toggle('on', p > .86);
