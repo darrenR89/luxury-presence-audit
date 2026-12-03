@@ -84,8 +84,8 @@ html.is-loading,html.is-loading body{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.ld-house path{animation:none;stroke-dashoffset:0}}
 
 /* ---------- gold scroll progress along the bottom of the hero ---------- */
-.h3-progress{position:absolute;left:0;bottom:0;z-index:6;height:4px;width:calc(var(--p) * 100%);background:linear-gradient(90deg,#c99a4a,#e5b86c 60%,#f6dca8);box-shadow:0 0 14px rgba(229,184,108,.7);pointer-events:none}
-.h3-progress::after{content:"";position:absolute;right:-1px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:#f6dca8;box-shadow:0 0 12px 2px rgba(246,220,168,.9)}
+.h3-progress{position:absolute;left:0;right:0;bottom:0;z-index:6;height:6px;background:rgba(6,10,18,.55);pointer-events:none;opacity:clamp(0,calc((1 - var(--p)) * 16),1)}
+.h3-progress::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--p) * 100%);background:linear-gradient(90deg,#c99a4a,#e5b86c 60%,#f6dca8)}
 /* ---------- drafting marks on the plan ---------- */
 .h3-draft{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:var(--draft,0);font:500 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;color:#cfe6ff}
 .h3-draft>i{position:absolute;width:22px;height:22px}
