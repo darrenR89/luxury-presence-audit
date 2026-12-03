@@ -121,3 +121,5 @@ html.is-loading,html.is-loading body{overflow:hidden}
 
 /* ---------- studio finish: fine grain over the scene ---------- */
 .h3-grain{position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");background-size:160px}
+/* shade for the paragraphs, above the house cut-out so they stay readable over white walls */
+.h3-copy::before{content:"";position:absolute;left:0;right:0;top:-120px;bottom:-110px;z-index:-1;background:linear-gradient(0deg,rgba(6,12,24,.9) 0%,rgba(6,12,24,.72) 45%,rgba(6,12,24,0) 100%);pointer-events:none}
