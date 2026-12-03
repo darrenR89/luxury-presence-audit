@@ -6,7 +6,7 @@
   const nm = document.getElementById('isl-nm'), num = document.getElementById('isl-n'), t = document.getElementById('isl-t');
   const rects = wrap.querySelectorAll('.isl-trace rect');
   const links = [...menu.querySelectorAll('a')];
-  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+  const secs = links.map(a => document.getElementById(a.getAttribute('href').split('#').pop()));
   let len = 0, cur = -1;
   function size() {
     const w = wrap.offsetWidth, h = wrap.offsetHeight;
