@@ -1,8 +1,8 @@
 // House to blueprint: the hero of the audit page.
-// It opens on a real photo of a house, like any agent's site. Scrolling rebuilds it in 3D in
-// stages (photo to white model, white model to textured model, the photo's surroundings fall
-// away, the lawn and trees assemble), then a scan line turns it into a blueprint and the camera
-// rises to a floor plan.
+// It opens on a real photo of a house, like any agent's site. One swipe turns the photo into the
+// matched 3D model, the photo's surroundings fall away and the lawn plinth rises, while the camera
+// pulls back a little and sweeps up; a scan line turns the house into a blueprint on the way and
+// it lands on a floor plan.
 // Photo: Alejandra Cifre González on Unsplash (Unsplash License).
 // Source for site/house3d.js. Build with: npm install && npm run build
 import * as T from 'three';
@@ -329,8 +329,7 @@ import Lenis from 'lenis';
     for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const u = v.clone().normalize(); v.multiplyScalar(1 + .16 * Math.sin(u.x * 5 + k) * Math.cos(u.z * 4.3 + k) + .08 * Math.sin(u.y * 11 + u.x * 7 + k)); pos.setXYZ(i, v.x, v.y, v.z); }
     geo.computeVertexNormals(); return geo;
   };
-  const growers = [];  // trees, palms and hedges that grow in one after another
-  const grow = (g, s = 1) => { g.userData.s = s; g.userData.delay = Math.random() * .5; growers.push(g); extras.add(g); return g; };
+  const grow = g => { g.position.y -= PC.y; g.position.z -= PC.z; base.add(g); return g; }; // hedges ride up with the plinth
   const tree = (x, z, s = 1) => {
     const g = new T.Group(); g.position.set(x, -1, z); grow(g, s);
     const tr = new T.Mesh(new T.CylinderGeometry(.18, .28, 3, 8), M.trunk); tr.position.y = 1.5; tr.castShadow = true; g.add(tr);
@@ -364,8 +363,6 @@ import Lenis from 'lenis';
   const shrub = new T.Group(); shrub.position.set(0, -1, 19.3); yard.add(shrub);
   for (let i = -5; i <= 5; i++) { const m = new T.Mesh(crowns[i % 3 === 0 ? 2 : 1], M.foliage); m.scale.set(.55, .32, .3); m.position.set(i * 1.9 + (Math.random() - .5), .55 + Math.random() * .2, (Math.random() - .5) * .5); m.rotation.y = Math.random() * 6; m.castShadow = true; shrub.add(m); }
   hedgeRow(-15.5, -2, 14, 1.4); hedgeRow(15.5, -2, 14, 1.4);
-  palm(-13, -6, 12, .3); palm(13, -7, 13, .25); palm(-14.5, 6, 10, .35); palm(14.5, 8, 11, .3);
-  tree(-10, -13, 1.3); tree(-2, -14.5, 1.4); tree(7, -14, 1.3); tree(13, -12, 1.2); tree(-17, 12, 1.1); tree(17, 14, 1.1);
   const aoT = tex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); const gr = g.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(.7, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   aoT.wrapS = aoT.wrapT = T.ClampToEdgeWrapping;
   { const m = new T.Mesh(new T.PlaneGeometry(24, 16), new T.MeshBasicMaterial({ map: aoT, transparent: true, opacity: .45, depthWrite: false, color: 0x000000 })); m.rotation.x = -Math.PI / 2; m.position.set(0, .015, -1.2 - PC.z); m.renderOrder = 1; base.add(m); }
@@ -407,19 +404,13 @@ import Lenis from 'lenis';
   });
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = -1; scene.add(grid);
 
-  // Every face material is cut by the scan. A plain white "clay" material stands in for all of
-  // them during the first stage of the rebuild.
-  const clay = new T.MeshStandardMaterial({ color: 0xd8d4cc, roughness: .9 });
-  const faceMats = new Set(), clayable = [];
+  // Every face material is cut by the scan.
+  const faceMats = new Set();
   [house, yard, extras].forEach(root => root.traverse(o => {
     if (!o.isMesh) return;
     [].concat(o.material).forEach(m => faceMats.add(m));
-    const m0 = o.material;
-    if (!Array.isArray(m0) && m0 !== M.foliage && m0 !== M.palm && !m0.isMeshBasicMaterial) clayable.push([o, m0]);
   }));
-  faceMats.add(clay); faceMats.forEach(patchFaces);
-  let clayOn = null;
-  const setClay = on => { if (on === clayOn) return; clayOn = on; clayable.forEach(([o, m]) => { o.material = on ? clay : m; }); };
+  faceMats.forEach(patchFaces);
 
   // ---------- stat cards and room labels ----------
   const cards = document.querySelector('.h3-cards');
@@ -431,69 +422,73 @@ import Lenis from 'lenis';
   const lerp = (a, b, t) => a + (b - a) * t;
   // the camera that took the photo: eye height on the terrace, square to the front, ~22m back
   const PHOTO_CAM = { pos: new T.Vector3(0, 1.63, 22.4), tgt: new T.Vector3(0, 1.63, 0) };
-  const KEYS = [ // p, azimuth°, elevation°, distance, target [x,y,z], field of view
-    [.36, 24, 18, 74, [0, 0, 3], 32],          // the whole model on its plinth
-    [.5, 8, 12, 36, [0, 2.4, -2], 34],          // closing in while the scan runs
-    [1, 0, 89.5, 52, [0, 0, -4.6], 32]          // straight down: the floor plan
+  // One continuous move: from the photo camera, pull back a little while sweeping up to the plan.
+  // Each point: azimuth°, elevation°, distance, target [x,y,z], field of view (point 0 = the photo).
+  const PATH = [
+    [0, 0, 22.4, [0, 1.63, 0], null],
+    [7, 16, 31, [0, 1, -1.5], 42],
+    [5, 52, 42, [0, .3, -3.8], 36],
+    [0, 89.5, 52, [0, 0, -4.6], 32]
   ];
-  const tgt = new T.Vector3(), pos = new T.Vector3(), mPos = new T.Vector3(), mTgt = new T.Vector3();
-  function keyAt(p) {
-    let i = 0; while (i < KEYS.length - 2 && p > KEYS[i + 1][0]) i++;
-    const a = KEYS[i], b = KEYS[i + 1], t = smooth(0, 1, (p - a[0]) / (b[0] - a[0]));
-    const az = lerp(a[1], b[1], t) * Math.PI / 180, el = lerp(a[2], b[2], t) * Math.PI / 180;
-    const portrait = innerHeight > innerWidth;
-    const d = lerp(a[3], b[3], t) * (portrait ? 1.5 : 1);
-    tgt.set(lerp(a[4][0], b[4][0], t), lerp(a[4][1], b[4][1], t), lerp(a[4][2], b[4][2], t));
-    if (portrait && p > .6) tgt.z += 7 * smooth(.6, 1, p);
-    pos.set(tgt.x + Math.sin(az) * Math.cos(el) * d, tgt.y + Math.sin(el) * d, tgt.z + Math.cos(az) * Math.cos(el) * d);
-    return lerp(a[5], b[5], t) * (innerWidth < 700 ? 1.2 : 1);
+  const tgt = new T.Vector3(), pos = new T.Vector3();
+  const posCurve = new T.CatmullRomCurve3(PATH.map(() => new T.Vector3()), false, 'centripetal');
+  const tgtCurve = new T.CatmullRomCurve3(PATH.map(() => new T.Vector3()), false, 'centripetal');
+  let pathKey = '';
+  function buildPath() {
+    const portrait = innerHeight > innerWidth, key = portrait + '';
+    if (key === pathKey) return; pathKey = key;
+    PATH.forEach(([az, el, d, t], i) => {
+      const k = i === 0 ? 1 : portrait ? lerp(1, 1.5, i / 3) : 1;
+      const tz = t[2] + (portrait ? 7 * i / 3 : 0) * (i === 3 ? 1 : .5);
+      az *= Math.PI / 180; el *= Math.PI / 180; d *= k;
+      tgtCurve.points[i].set(t[0], t[1], i === 0 ? t[2] : tz);
+      posCurve.points[i].set(tgtCurve.points[i].x + Math.sin(az) * Math.cos(el) * d, tgtCurve.points[i].y + Math.sin(el) * d, tgtCurve.points[i].z + Math.cos(az) * Math.cos(el) * d);
+    });
+    posCurve.arcLengthDivisions = 400; posCurve.updateArcLengths(); tgtCurve.updateArcLengths();
   }
   function cameraAt(p) {
     const W = stage.clientWidth, H = stage.clientHeight;
+    buildPath();
     // matched to the photo: same lens, same crop as the photo on screen
     const mFov = 2 * Math.atan(H / 2 / (PHOTO.f * crop.s)) * 180 / Math.PI;
     const offX = W / 2 - (PHOTO.cx * crop.s - crop.ox), offY = H / 2 - (PHOTO.cy * crop.s - crop.oy);
-    const m = smooth(.24, .36, p); // 0 = photo camera, 1 = free camera
-    let fov = mFov;
-    if (m > 0) {
-      const kFov = keyAt(Math.max(p, .36));
-      fov = lerp(mFov, kFov, m);
-      mPos.copy(PHOTO_CAM.pos).lerp(pos, m); mTgt.copy(PHOTO_CAM.tgt).lerp(tgt, m);
-      camera.position.copy(mPos); camera.lookAt(mTgt);
-    } else { camera.position.copy(PHOTO_CAM.pos); camera.lookAt(PHOTO_CAM.tgt); }
+    const u = smooth(.13, .95, p);              // progress along the path, eased at both ends
+    posCurve.getPointAt(u, pos); tgtCurve.getPoint(posCurve.getUtoTmapping(u), tgt);
+    camera.position.copy(pos); camera.lookAt(tgt);
+    // field of view: the photo lens, then the path's own values
+    const seg = u * 3, i = Math.min(2, Math.floor(seg)), f = seg - i, mob = innerWidth < 700 ? 1.2 : 1;
+    const fv = j => j === 0 ? mFov : PATH[j][4] * mob;
+    const fov = lerp(fv(i), fv(i + 1), smooth(0, 1, f));
     if (Math.abs(camera.fov - fov) > .001) camera.fov = fov;
+    const m = smooth(0, .3, u); // the photo's off-centre crop fades out early in the move
     camera.setViewOffset(W, H, offX * (1 - m), offY * (1 - m), W, H);
     camera.updateProjectionMatrix();
   }
   // Before the plinth rises the extras are hidden below and shrunk.
-  const easeOut = t => 1 - Math.pow(1 - t, 3), easeBack = t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+  const easeOut = t => 1 - Math.pow(1 - t, 3);
 
   // ---------- frame ----------
   let pTarget = 0, p = -1, last = -2;
-  const seam = document.querySelector('.h3-seam'), tiles = () => tilesEl.children;
+  const tiles = () => tilesEl.children;
   function render(force) {
     if (!force && Math.abs(p - last) < .0003) return;
     last = p;
     const W = stage.clientWidth, H = stage.clientHeight;
-    // stage 1: a loose diagonal swipe turns the photo into a white model
-    const s1 = smooth(.025, .11, p);
+    // stage 1: one loose diagonal swipe turns the photo into the finished 3D model
+    const s1 = smooth(.025, .12, p);
     stage.style.setProperty('--s1', s1.toFixed(4));
     photoEl.style.visibility = s1 >= 1 ? 'hidden' : 'visible';
-    // stage 2: a straight swipe turns the white model into the finished one
-    const s2 = smooth(.12, .19, p);
-    seam.style.transform = `translateX(${(s2 * W).toFixed(1)}px)`; seam.style.opacity = s2 > 0 && s2 < 1 ? 1 : 0;
-    // stage 3: the photo's surroundings fall away in tiles, from the house outwards
-    const s3 = (p - .19) / .09;
+    // stage 2: the photo's surroundings fall away in tiles, from the house outwards
+    const s3 = (p - .12) / .09;
     for (const t of tiles()) {
       const k = Math.min(1, Math.max(0, (s3 - +t.dataset.d * .6) / .4)), e = k * k;
       t.style.transform = k ? `perspective(600px) translateY(${e * 60}px) rotateX(${-e * 80}deg) scale(${1 - e * .3})` : '';
       t.style.opacity = (1 - e).toFixed(3);
     }
     tilesEl.style.visibility = s3 >= 1.6 ? 'hidden' : 'visible';
-    // stage 4: the plinth rises, then the trees, palms and hedges grow in
-    const s4 = smooth(.25, .33, p);
+    // stage 3: the plinth rises with its lawn and hedges as the camera starts to climb
+    const s4 = smooth(.17, .29, p);
     base.position.y = PC.y - 26 * (1 - easeOut(s4)); base.visible = s4 > 0;
-    growers.forEach(g => { const k = Math.min(1, Math.max(0, (p - .28 - g.userData.delay * .05) / .05)); g.scale.setScalar(Math.max(.0001, easeBack(k)) * (g.userData.s || 1)); g.visible = k > 0; });
     // the scan, then the plan
     const b = smooth(.42, .6, p), n = p > .9, e = smooth(.6, .8, p);
     scanU.value = lerp(15, -4, b);
@@ -507,14 +502,7 @@ import Lenis from 'lenis';
     yardLineMat.opacity = dOp; yardLines.visible = discLines.visible;
     renderer.shadowMap.enabled = b < .95;
     cameraAt(p);
-    // draw: white model to the right of the seam, finished model to the left
-    const x = Math.round(s2 * W), pr = renderer.getPixelRatio();
-    if (s2 > 0 && s2 < 1) {
-      renderer.setScissorTest(true);
-      setClay(false); renderer.setScissor(0, 0, x, H); renderer.setViewport(0, 0, W, H); renderer.render(scene, camera);
-      setClay(true); renderer.setScissor(x, 0, W - x, H); renderer.render(scene, camera);
-      renderer.setScissorTest(false);
-    } else { setClay(s2 <= 0); renderer.render(scene, camera); }
+    renderer.render(scene, camera);
     cards.classList.toggle('on', n);
     rooms.forEach(r => { r.v.set(r.x, .6, r.z).project(camera); r.el.style.transform = `translate(${Math.round((r.v.x * .5 + .5) * W)}px,${Math.round((-r.v.y * .5 + .5) * H)}px) translate(-50%,-50%)`; });
     roomsEl.classList.toggle('on', p > .86);
