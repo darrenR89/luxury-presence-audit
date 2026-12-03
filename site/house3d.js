@@ -147,10 +147,27 @@
   const potM = new T.MeshStandardMaterial({ color: 0x3b3b3b, roughness: .7 });
   // front door: a tall oak pivot door with a long brass pull, lit from above
   const doorM = new T.MeshStandardMaterial({ map: woodT, color: 0x8a6a4a, roughness: .55 });
-  const door = box(1.7, 3.05, .12, doorM, 3, 2.08, 4.94, house, false); door.userData.part = 'door';
-  box(.05, 1.6, .05, new T.MeshStandardMaterial({ color: 0xc9a24a, roughness: .3, metalness: 1 }), 3.55, 2.1, 5.0, house, false);
+  const doorPivot = new T.Group(); doorPivot.position.set(2.15, 0, 4.94); house.add(doorPivot);
+  const door = box(1.7, 3.05, .12, doorM, .85, 2.08, 0, doorPivot, false); door.userData.part = 'door';
+  box(.05, 1.6, .05, new T.MeshStandardMaterial({ color: 0xc9a24a, roughness: .3, metalness: 1 }), 1.4, 2.1, .07, doorPivot, false);
   box(.12, 3.3, .2, M.frame, 2.1, 2.15, 4.95, house, false); box(.12, 3.3, .2, M.frame, 3.9, 2.15, 4.95, house, false);
   const doorLight = new T.SpotLight(0xffe2b0, 1.2, 8, .6, .6); doorLight.position.set(3, 3.7, 5.6); doorLight.target.position.set(3, 0, 5.2); house.add(doorLight, doorLight.target);
+  // Interior: living, dining and kitchen around a central island, a stair along the back wall.
+  const inside = new T.Group(); house.add(inside);
+  const fab = new T.MeshStandardMaterial({ color: 0xd8d0c4, roughness: 1 }), oak = new T.MeshStandardMaterial({ map: woodT, color: 0xb08a62, roughness: .6 }), stoneTop = new T.MeshStandardMaterial({ color: 0xf2efe9, roughness: .3 });
+  box(4.4, .95, 1.2, oak, 0, 1.03, -2.2, inside); box(4.6, .06, 1.4, stoneTop, 0, 1.53, -2.2, inside);            // island
+  for (let i = -1; i <= 1; i++) { box(.03, 1.1, .03, M.frame, i * 1.4, 3.2, -2.2, inside, false); const sh = new T.Mesh(new T.CylinderGeometry(.16, .26, .3, 16, 1, true), M.frame); sh.position.set(i * 1.4, 2.55, -2.2); inside.add(sh); }
+  box(6, 2.4, .6, oak, 0, 1.75, -4.45, inside);                                                                   // kitchen wall units
+  for (let i = 0; i < 9; i++) box(1, .2, 1.2, M.stone, -7.1 + i * .48, .65 + i * .37, -4.1, inside);                 // stair treads
+  box(2.8, .45, 1, fab, 5.6, .78, 1.6, inside); box(2.8, .5, .25, fab, 5.6, 1.2, 2.05, inside); box(.9, .45, 2.2, fab, 7.1, .78, .7, inside); // sofa
+  box(3.4, .02, 2.6, new T.MeshStandardMaterial({ color: 0x9a8f80, roughness: 1 }), 5.6, .61, .5, inside, false);  // rug
+  box(1.2, .35, .7, oak, 5.6, .78, .2, inside);                                                                     // coffee table
+  box(2.6, .06, 1.1, oak, -4.6, 1.3, .6, inside); for (const x of [-5.6, -3.6]) box(.08, .7, .9, M.frame, x, .93, .6, inside, false); // dining table
+  for (let i = 0; i < 3; i++) for (const z of [-.15, 1.35]) box(.45, .5, .45, fab, -5.5 + i * .9, .85, z, inside);
+  // tall windows in the back wall either side of the kitchen, so the wall reads in the drawing
+  for (const x of [-7.4, -6.2, -5, -3.8, 3.8, 5, 6.2, 7.4]) box(.06, 2.9, .06, M.frame, x, 2.1, -4.8, inside, false);
+  for (const sx of [-1, 1]) { box(3.7, .06, .06, M.frame, sx * 5.6, .7, -4.8, inside, false); box(3.7, .06, .06, M.frame, sx * 5.6, 3.55, -4.8, inside, false); }
+  box(.4, 1.1, 2.2, M.stone, 7.6, 1.1, -1.4, inside); box(.1, .6, 1.4, new T.MeshStandardMaterial({ color: 0x111111, emissive: 0xff8a3d, emissiveIntensity: .6 }), 7.38, .95, -1.4, inside, false); // fireplace
   // entry steps
   for (let i = 0; i < 3; i++) box(3.2, .18, .7, M.stone, 3, .09 + i * .18 * 0 + .09 * i, 7.2 - i * .7, house);
 
@@ -270,6 +287,9 @@
     const part = o.userData.part;
     const mat = new T.LineBasicMaterial({ color: part === 'base' || part === 'door' ? 0xe5b86c : 0xcfe6ff, transparent: true, opacity: 0, depthWrite: false });
     const l = new T.LineSegments(new T.EdgesGeometry(o.geometry, 25), mat); o.add(l); lines.push(l);
+    let a = o, ext = false; while (a && a !== house) { if (a === up) ext = true; a = a.parent; }
+    if (o.parent === house && o.position.x > 8.3) ext = true;  // garage wing
+    l.userData.ext = ext;
   });
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = .01; scene.add(grid);
   const fade = [];   // materials that fade out, with their starting state
@@ -283,10 +303,13 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   // The camera starts on the whole model and walks up to the front door. While it's there the
   // model turns into a blueprint, then it steps back square-on: a centred, one-point drawing.
-  const KEYS = [ // p, azimuth°, elevation°, distance, target [x,y,z], screen shift (house right of the headline)
-    [0, 30, 15, 76, [1.5, 1.5, 2], .85],
-    [.55, 5, 2, 12, [3, 2, 5], 0],
-    [1, 0, 1.5, 54, [2.5, 3.3, 5], 0]
+  // Camera: the whole model, up the path to the front door, through it, and into the middle of
+  // the living room, where it settles into a centred, one-point view of the interior.
+  const KEYS = [ // p, azimuth°, elevation°, distance, target [x,y,z], screen shift, field of view
+    [0, 30, 15, 76, [1.5, 1.5, 2], .85, 32],
+    [.42, 6, 5, 20, [3, 2, 5], 0, 34],
+    [.68, 0, 0, 6.5, [3, 1.9, -1], 0, 46],
+    [1, 0, 0, 9.4, [0, 2, -4.9], 0, 62]
   ];
   const tgt = new T.Vector3();
   function cameraAt(p) {
@@ -294,11 +317,14 @@
     const a = KEYS[i], b = KEYS[i + 1], t = smooth(0, 1, (p - a[0]) / (b[0] - a[0]));
     const az = lerp(a[1], b[1], t) * Math.PI / 180, el = lerp(a[2], b[2], t) * Math.PI / 180;
     const portrait = innerHeight > innerWidth, wide = innerWidth > 800;
-    const dist = lerp(a[3], b[3], t) * (portrait ? (p < .55 ? 1.55 : lerp(1.55, 1.45, smooth(.55, 1, p))) : 1);
+    const outside = 1 - smooth(.3, .6, p);   // phone framing only matters while we're outside
+    const dist = lerp(a[3], b[3], t) * (portrait ? lerp(1, 1.55, outside) : 1);
     tgt.set(lerp(a[4][0], b[4][0], t), lerp(a[4][1], b[4][1], t), lerp(a[4][2], b[4][2], t));
-    if (portrait) tgt.y += p < .55 ? lerp(5, 0, smooth(0, .55, p)) : lerp(0, -9, smooth(.6, 1, p)); // phones: the drawing ends in the top half, cards below
+    if (portrait) tgt.y += 5 * outside * (1 - smooth(0, .4, p) * .6);
     camera.position.set(tgt.x + Math.sin(az) * Math.cos(el) * dist, tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(az) * Math.cos(el) * dist);
     camera.lookAt(tgt);
+    const fov = lerp(a[6], b[6], t) * (innerWidth < 700 ? 1.2 : 1);
+    if (Math.abs(camera.fov - fov) > .01) { camera.fov = fov; camera.updateProjectionMatrix(); }
     const w = innerWidth, h = innerHeight, shift = lerp(a[5], b[5], t) * (wide ? 1 : 0);
     camera.setViewOffset(w, h, -w * .17 * shift, 0, w, h);
   }
@@ -308,16 +334,17 @@
   function render(force) {
     if (!force && Math.abs(p - last) < .0005) return;
     last = p;
-    const b = smooth(.4, .7, p), y = smooth(.2, .48, p), n = p > .84;
+    const b = smooth(.18, .5, p), y = smooth(.12, .4, p), n = p > .88, e = smooth(.6, .82, p);
+    doorPivot.rotation.y = -1.45 * smooth(.48, .64, p);
     stage.style.setProperty('--p', p.toFixed(3)); stage.style.setProperty('--b', b.toFixed(3));
     fade.forEach(f => {
-      const o = f.kind === 'yard' ? 1 - y : lerp(1, .07, b);
+      const o = f.kind === 'yard' ? 1 - y : lerp(1, .07, b) * (1 - .7 * e); // faces all but vanish inside, leaving the lines
       const tr = f.tr || o < .999; // keep materials that were see-through from the start that way
       if (f.m.transparent !== tr) { f.m.transparent = tr; f.m.needsUpdate = true; }
       f.m.opacity = f.op * o; f.m.depthWrite = f.dw && o > .5;
     });
     yard.visible = y < .999;
-    lines.forEach(l => { l.material.opacity = b; l.visible = b > .001; });
+    lines.forEach(l => { const o = b * (l.userData.ext ? 1 - e : 1); l.material.opacity = o; l.visible = o > .001; });
     grid.material.opacity = b * .5; grid.visible = b > .001;
     renderer.shadowMap.enabled = b < .9;
     
@@ -328,7 +355,7 @@
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < 700 ? 40 : 32; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     render(true);
   }
   function readScroll() {
