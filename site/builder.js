@@ -186,7 +186,7 @@
   function renderSite() {
     const hd = state.header;
     const overlay = heroFirst() && hd.over === 'transparent';
-    const nav = `<div class="pv-nav hd-${hd.variant} bg-${hd.bg}${overlay ? ' over' : ''}" data-sid="${hd.id}"><nav><span>Properties</span><span>Neighbourhoods</span><span>About</span></nav><b class="pv-logo">Jane Doe<i>${state.style === 'estate' ? 'Estates' : 'Group'}</i></b><nav class="r"><span>310 555 0142</span>${btn('Contact', overlay ? 'light' : 'primary')}</nav></div>`;
+    const nav = `<div class="pv-nav hd-${hd.variant} bg-${hd.bg}${overlay ? ' over' : ''}" data-sid="${hd.id}"><nav class="m"><span class="pv-burger" role="img" aria-label="Menu"><i></i><i></i><i></i></span><span class="pv-menu">Menu</span></nav><b class="pv-logo">Jane Doe<i>${state.style === 'estate' ? 'Estates' : 'Group'}</i></b><nav class="r"><span>310 555 0142</span>${btn('Contact', overlay ? 'light' : 'primary')}</nav></div>`;
     const body = state.sections.filter(s => s.on).map((s, i) => {
       const heroPhoto = s.type === 'hero' && s.variant === 'full';
       const bg = heroPhoto ? 'photo-hero' : s.bg;

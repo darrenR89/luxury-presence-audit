@@ -402,3 +402,16 @@
 @media(min-width:1001px){
   .bld-side{height:0;min-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 }
+
+/* Website header: a menu button instead of a row of links */
+.pv-nav nav.m{gap:10px;cursor:default}
+.pv-burger{display:inline-grid;gap:4px;width:20px}
+.pv-burger i{display:block;height:1.5px;background:currentColor;border-radius:2px}
+.pv-burger i:nth-child(2){width:70%}
+.pv-nav.hd-left nav.m{order:3;flex:none;margin-left:14px}
+.pv-nav.hd-left nav.m .pv-menu{display:none}
+@container (max-width:560px){
+  .pv-nav nav.m{display:flex !important;flex:none}
+  .pv-nav nav.m .pv-menu{display:none}
+  .pv-nav.hd-center .pv-logo{flex:1;align-items:center}
+}
