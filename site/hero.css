@@ -1,13 +1,10 @@
 /* Hero: house to blueprint (used by index.html and the heroes.html prototype) */
 .h3{padding:0;overflow:visible;background:#0b0b0b}
-.h3-track{height:240vh}
+.h3-track{height:360vh}
 .h3-stage{position:sticky;top:0;height:100vh;overflow:hidden;--p:0;--b:0;--n:0}
-.h3-sky,.h3-blue,.h3-canvas,.h3-shade{position:absolute;inset:0;width:100%;height:100%}
+.h3-sky,.h3-tiles,.h3-canvas,.h3-photo,.h3-streak,.h3-shade{position:absolute;inset:0;width:100%;height:100%}
 /* Golden-hour sky behind the canvas */
-.h3-sky{background:radial-gradient(ellipse 70% 60% at 62% 48%,#34312d 0%,#1d1c1a 52%,#0d0d0c 100%)}
-/* faint studio floor line and grain, so the backdrop reads as a set rather than a void */
-.h3-sky::before{content:"";position:absolute;left:0;right:0;top:58%;height:42%;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 60%)}
-.h3-sky::after{content:"";position:absolute;inset:0;opacity:.07;background-image:radial-gradient(rgba(255,255,255,.6) .6px,transparent .7px);background-size:3px 3px}
+.h3-sky{background:radial-gradient(ellipse 70% 60% at 50% 48%,#34312d 0%,#1d1c1a 52%,#0d0d0c 100%)}
 /* Blueprint paper: fades in as the house turns */
 .h3-blue{opacity:var(--b);background-color:#0e3a74;background-image:linear-gradient(rgba(160,205,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.16) 1px,transparent 1px),linear-gradient(rgba(160,205,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.07) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
 .h3-canvas{display:block}
@@ -60,5 +57,32 @@
 }
 .h3.still .h3-track{height:auto}.h3.still .h3-stage{position:relative}.h3.still .h3-scroll{display:none}
 @media(prefers-reduced-motion:reduce){.h3-scroll::after{animation:none}}
-/* The backdrop is now drawn in the 3D scene itself */
-.h3-sky,.h3-blue{display:none}
+
+/* ---------- photo to 3D ---------- */
+/* The photo sits above the 3D canvas and is wiped away by a loose diagonal swipe (--s1). */
+.h3-stage{--s1:0}
+.h3-photo{background-repeat:no-repeat;background-color:#1d1c1a;
+  -webkit-mask-image:linear-gradient(110deg,transparent calc(var(--s1) * 150% - 30%),#000 calc(var(--s1) * 150% - 14%));
+          mask-image:linear-gradient(110deg,transparent calc(var(--s1) * 150% - 30%),#000 calc(var(--s1) * 150% - 14%))}
+.h3-streak{pointer-events:none;mix-blend-mode:screen;opacity:calc(min(var(--s1) * 20, 1) * min((1 - var(--s1)) * 20, 1));
+  background:linear-gradient(110deg,transparent calc(var(--s1) * 150% - 26%),rgba(200,225,255,.5) calc(var(--s1) * 150% - 21%),transparent calc(var(--s1) * 150% - 17%))}
+/* The photo's surroundings, cut into tiles that fall away behind the model */
+.h3-tiles{overflow:hidden}
+.h3-tiles i{position:absolute;background-repeat:no-repeat;transform-origin:50% 100%;backface-visibility:hidden}
+/* The seam of the second swipe: white model on one side, finished model on the other */
+.h3-seam{position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#e8f3ff;box-shadow:0 0 14px 2px rgba(160,205,255,.8);opacity:0;pointer-events:none;z-index:1}
+.h3-copy{opacity:clamp(0,calc(1 - (var(--p) - .02) * 14),1) !important;transform:translateY(calc(max(0, var(--p) - .02) * -260px)) !important}
+.h3-shade{opacity:clamp(0,calc(1 - (var(--p) - .02) * 10),1) !important}
+.h3-scroll{opacity:clamp(0,calc(.85 - var(--p) * 30),1) !important}
+.h3.still .h3-photo{-webkit-mask-image:none;mask-image:none}
+
+/* ---------- page loader ---------- */
+html.is-loading,html.is-loading body{overflow:hidden}
+.loader{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;gap:18px;background:#0d0d0c;color:#cfe6ff;transition:opacity .7s ease,visibility .7s}
+.loader.done{opacity:0;visibility:hidden}
+.ld-house{width:min(320px,70vw);height:auto;overflow:visible}
+.ld-house path{fill:none;stroke:#cfe6ff;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ld-draw 2.2s cubic-bezier(.6,0,.3,1) infinite alternate}
+@keyframes ld-draw{to{stroke-dashoffset:0}}
+.ld-label{margin:0;font:500 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#9fbfdf}
+.ld-pct{color:#e5b86c;display:inline-block;min-width:4ch;text-align:right}
+@media(prefers-reduced-motion:reduce){.ld-house path{animation:none;stroke-dashoffset:0}}
