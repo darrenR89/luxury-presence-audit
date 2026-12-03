@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796331837">
-<link rel="stylesheet" href="styles.css?v=1796331837">
-<link rel="stylesheet" href="builder.css?v=1796331837">
-<link rel="stylesheet" href="hero.css?v=1796331837">
+<link rel="stylesheet" href="tokens.css?v=1796331909">
+<link rel="stylesheet" href="styles.css?v=1796331909">
+<link rel="stylesheet" href="builder.css?v=1796331909">
+<link rel="stylesheet" href="hero.css?v=1796331909">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -183,6 +183,7 @@
         <li>Is <code>design-system-ui</code> one library for web and native, or shared specs with a kit for each?</li>
         <li>Is a like a bookmark or a signal for recommendations?</li>
         <li>Should an agent's brand carry into home search and the app?</li>
+        <li>Are new agent sites still built on the Handlebars templates?</li>
       </ul>
     </div>
   </div>
@@ -256,7 +257,7 @@
     <div class="sec-head">
       <div><p class="num">2.2 · The infrastructure</p><h2>Where the system lives</h2></div>
       <div>
-        <p class="intro">Your token package already turns JSON into CSS and JavaScript. I'd build on it until every product reads from it, older agent sites included, with AI tools working from the same rules as the people around them.</p>
+        <p class="intro">Your token package already turns JSON into CSS and JavaScript. I'd build on it until every product reads from it, agent sites included, with AI tools working from the same rules as the people around them.</p>
       </div>
     </div>
     <div class="infra">
@@ -291,13 +292,13 @@
           <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M280 376V418" marker-end="url(#ah)"/><path d="M500 376V418" marker-end="url(#ah)"/><path d="M720 376V418" marker-end="url(#ah)"/><path d="M950 376V418" marker-end="url(#ah)"/></g>
           <g><rect x="170" y="422" width="220" height="76" rx="14" fill="#000"/><text x="280" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Web kit</text><text x="280" y="476" text-anchor="middle" font-size="13" fill="#c4c4c4">Base UI · Tailwind theme</text></g>
           <g><rect x="400" y="422" width="200" height="76" rx="14" fill="#000"/><text x="500" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Native kit</text><text x="500" y="476" text-anchor="middle" font-size="13" fill="#c4c4c4">React Native · Expo</text></g>
-          <g><rect x="620" y="422" width="200" height="76" rx="14" fill="#000"/><text x="720" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Theme CSS</text><text x="720" y="476" text-anchor="middle" font-size="13" fill="#c4c4c4">For older agent sites</text></g>
+          <g><rect x="620" y="422" width="200" height="76" rx="14" fill="#000"/><text x="720" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Theme CSS</text><text x="720" y="476" text-anchor="middle" font-size="13" fill="#c4c4c4">For agent sites</text></g>
           <g><rect x="840" y="422" width="220" height="76" rx="14" fill="#faf7ff" stroke="#9c4dff"/><text x="950" y="452" text-anchor="middle" font-size="16" font-weight="600">AI manifest</text><text x="950" y="476" text-anchor="middle" font-size="13" fill="#5b00aa">Docs · MCP server</text></g>
           <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M280 500V546" marker-end="url(#ah)"/><path d="M500 500V546" marker-end="url(#ah)"/><path d="M720 500V546" marker-end="url(#ah)"/><path d="M950 500V546" marker-end="url(#ah)"/></g>
           <g font-size="14" font-weight="600">
             <rect x="170" y="550" width="220" height="72" rx="14" fill="#f5f5f5"/><text x="280" y="580" text-anchor="middle">Home search</text><text x="280" y="602" text-anchor="middle">+ agent dashboard</text>
             <rect x="400" y="550" width="200" height="72" rx="14" fill="#f5f5f5"/><text x="500" y="580" text-anchor="middle">iOS + Android</text><text x="500" y="602" text-anchor="middle" font-weight="400" fill="#595959">client and agent app</text>
-            <rect x="620" y="550" width="200" height="72" rx="14" fill="#f5f5f5"/><text x="720" y="580" text-anchor="middle">40,000+ agent sites</text><text x="720" y="602" text-anchor="middle" font-weight="400" fill="#595959">no rebuild needed</text>
+            <rect x="620" y="550" width="200" height="72" rx="14" fill="#f5f5f5"/><text x="720" y="580" text-anchor="middle">40,000+ agent sites</text><text x="720" y="602" text-anchor="middle" font-weight="400" fill="#595959">new and existing</text>
             <rect x="840" y="550" width="220" height="72" rx="14" fill="#f5f5f5"/><text x="950" y="580" text-anchor="middle">Designers + AI tools</text><text x="950" y="602" text-anchor="middle" font-weight="400" fill="#595959">build UI that fits</text>
           </g>
           <rect x="170" y="676" width="890" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16" stroke-dasharray="5 5"/>
@@ -311,7 +312,7 @@
       <summary>How each part works</summary>
       <div class="explain">
         <div class="lp-card"><h4>Tokens</h4><p class="small mute">Start from the existing <code>design-system-tokens</code> package. Keep the three tiers, remove the export leftovers, and add each agent's brand and dark mode as themes.</p></div>
-        <div class="lp-card"><h4>Older agent sites</h4><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (--global-*, --fontColor_*). All 40,000 sites can draw from one source before any template is rebuilt.<code>--global-*</code>, <code>--fontColor_*</code>), so all 40,000 sites draw from one source before any template is rebuilt.</p></div>
+        <div class="lp-card"><h4>Agent sites</h4><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (--global-*, --fontColor_*). New sites start on the shared tokens, and the 40,000 already live can switch over without a template being rebuilt.<code>--global-*</code>, <code>--fontColor_*</code>), so all 40,000 sites draw from one source before any template is rebuilt.</p></div>
         <div class="lp-card"><h4>AI tools</h4><p class="small mute">A manifest of tokens, components and usage rules, served over MCP and linked to Figma Code Connect. Generated UI then uses real components and tokens.</p></div>
         <div class="lp-card"><h4>Component specs</h4><p class="small mute">Name, props, states, accessibility and behaviour are agreed up front, and web and native both build to them. A difference between platforms then has to be a choice someone made.</p></div>
         <div class="lp-card"><h4>Adoption</h4><p class="small mute">Count kit components against one-offs and raw values across the repos. That gives a starting number and a way to track progress.</p></div>
@@ -462,8 +463,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796331837"></script>
-<script src="house3d.js?v=1796331837"></script>
-<script src="builder.js?v=1796331837"></script>
+<script src="island.js?v=1796331909"></script>
+<script src="house3d.js?v=1796331909"></script>
+<script src="builder.js?v=1796331909"></script>
 </body>
 </html>
