@@ -636,8 +636,15 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
         float mott = vn(px / 120.) * .55 + vn(px / 28.) * .45 - .5;
         float hatch = step(.6, fract((px.x + px.y) / 4.5)), shade = 1. - smoothstep(.02, .22, lum);
         vec3 col = c.rgb;
-        col *= 1. + (g * .7 + g2 * .5) * mix(.3, .34, uPaper) + mott * mix(.14, .18, uPaper);
-        col *= 1. - hatch * shade * .28 * (1. - uPaper);
+        // how gritty each area is: soft patches, heavier toward the lower left, and heavier in the shade
+        float field = smoothstep(.2, .8, vn(px / 300.) * .6 + vn(px / 80.) * .4);
+        float grad = clamp(1.15 - (vUv.x * .7 + vUv.y * .8), 0., 1.);
+        float amt = clamp(field * .65 + grad * .55, 0., 1.) * mix(.6 + (1. - smoothstep(0., .6, lum)) * .8, 1., uPaper);
+        col *= 1. + (g * .7 + g2 * .5) * mix(.08, .42, amt) + mott * mix(.05, .2, amt);
+        // stipple: dark specks whose density follows the same gradient
+        float st = step(1. - mix(.01, .3, amt * amt), h(floor(px) + 3.1));
+        col *= 1. - st * mix(.45, .38, uPaper);
+        col *= 1. - hatch * shade * .28 * (1. - uPaper) * (.4 + amt);
         gl_FragColor = vec4(max(col, 0.), c.a);
       }` });
   composer.insertPass(renderPass, 0); composer.addPass(ao); composer.addPass(grain); composer.addPass(new OutputPass());

@@ -107,3 +107,17 @@ html.is-loading,html.is-loading body{overflow:hidden}
 .h3-tb .tb-meta span{display:grid;gap:2px;font-size:12px;color:#fff}
 @media(max-width:900px){.h3-tb{grid-template-columns:repeat(4,1fr);bottom:16px}.h3-tb .tb-proj{grid-column:1/-1;border-bottom:1px solid rgba(207,230,255,.45)}.h3-tb .tb-proj span{display:none}.h3-tb .tb-meta{display:none}.h3-tb .tb-stat:nth-child(2){border-left:0}}
 @media(max-width:560px){.h3-tb{grid-template-columns:1fr 1fr}.h3-tb>div{padding:9px 11px}.h3-tb .tb-stat:nth-child(4){border-left:0}.h3-tb .tb-stat:nth-child(2),.h3-tb .tb-stat:nth-child(3){border-bottom:1px solid rgba(207,230,255,.45)}.h3-tb span{font-size:10.5px}}
+
+/* ---------- drawing sheet border: double frame with zone references, like a printed drawing ---------- */
+.h3-sheet{position:absolute;inset:12px;border:1px solid rgba(207,230,255,.7)}
+.h3-sheet::after{content:"";position:absolute;inset:16px;border:1.5px solid rgba(207,230,255,.85)}
+.h3-sheet .zn{position:absolute;display:flex;font:500 9.5px "JetBrains Mono",ui-monospace,monospace;color:#9fc3e8}
+.h3-sheet .zn span{flex:1;display:grid;place-items:center;border-left:1px solid rgba(207,230,255,.45)}
+.h3-sheet .zn span:first-child{border-left:0}
+.h3-sheet .zn.t{top:0;left:16px;right:16px;height:16px}.h3-sheet .zn.b{bottom:0;left:16px;right:16px;height:16px}
+.h3-sheet .zn.l,.h3-sheet .zn.r{flex-direction:column;top:16px;bottom:16px;width:16px}.h3-sheet .zn.l{left:0}.h3-sheet .zn.r{right:0}
+.h3-sheet .zn.l span,.h3-sheet .zn.r span{border-left:0;border-top:1px solid rgba(207,230,255,.45)}
+.h3-sheet .zn.l span:first-child,.h3-sheet .zn.r span:first-child{border-top:0}
+.h3-tb{left:28px !important;right:28px !important;bottom:28px !important;inset-inline:28px !important;border-width:1.5px}
+.h3-coord{left:44px !important;top:44px !important}
+@media(max-width:640px){.h3-sheet{inset:6px}.h3-sheet::after{inset:12px}.h3-sheet .zn{font-size:8px}.h3-sheet .zn.t,.h3-sheet .zn.b{height:12px;left:12px;right:12px}.h3-sheet .zn.l,.h3-sheet .zn.r{width:12px;top:12px;bottom:12px}.h3-tb{left:18px !important;right:18px !important;bottom:18px !important;inset-inline:18px !important}}
