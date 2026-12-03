@@ -36,14 +36,14 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // Shown full-bleed at first. The 3D camera is matched to the lens that took it, so the model
   // lines up with the house in the photo at any screen size.
   const PHOTO = { url: 'https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?auto=format&w=2000&q=80', w: 1600, h: 2186, f: 1570, cx: 800, cy: 1010, focusY: .46 };
-  const photoEl = document.querySelector('.h3-photo'), tilesEl = document.querySelector('.h3-tiles');
+  const photoEl = document.querySelector('.h3-photo'), tilesEl = document.querySelector('.h3-tiles'), frontEl = document.querySelector('.h3-front');
   const photoReady = new Promise(res => { const im = new Image(); im.onload = im.onerror = () => res(); im.src = PHOTO.url; setTimeout(res, 7000); });
   let crop = { s: 1, Wi: 1, Hi: 1, ox: 0, oy: 0 };
   function layoutPhoto(W, H) {
     const s = Math.max(W / PHOTO.w, H / PHOTO.h), Wi = PHOTO.w * s, Hi = PHOTO.h * s;
-    crop = { s, Wi, Hi, ox: (Wi - W) * .5, oy: Math.min(Hi - H, Math.max(0, PHOTO.cy * s - H * .5 + (PHOTO.focusY - .46) * Hi)) };
+    crop = { s, Wi, Hi, ox: (Wi - W) * .5, oy: Math.min(Hi - H, Math.max(0, PHOTO.cy * s - H * .5 + ((W > H ? .33 : PHOTO.focusY) - .46) * Hi)) };
     const bgSize = `${Wi}px ${Hi}px`;
-    photoEl.style.backgroundImage = `url("${PHOTO.url}")`; photoEl.style.backgroundSize = bgSize; photoEl.style.backgroundPosition = `${-crop.ox}px ${-crop.oy}px`;
+    [photoEl, frontEl].forEach(el => { el.style.backgroundImage = `url("${PHOTO.url}")`; el.style.backgroundSize = bgSize; el.style.backgroundPosition = `${-crop.ox}px ${-crop.oy}px`; });
     // the surroundings, cut into tiles that fall away later
     const cols = W < 700 ? 6 : 12, rows = W < 700 ? 10 : 8, tw = W / cols, th = H / rows;
     if (tilesEl.childElementCount !== cols * rows) tilesEl.innerHTML = Array.from({ length: cols * rows }, () => '<i></i>').join('');
@@ -355,7 +355,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   const lamp = new T.PointLight(0x7fe8ff, 6, 9, 2); lamp.position.set(0, -1.6, 12.5); yard.add(lamp);
 
   // ---------- the diorama: lawn on a plinth, trees and palms (these assemble after the photo) ----------
-  const PC = new T.Vector3(0, -1, 4), R = 25.5;                                    // plinth centre and radius
+  const PC = new T.Vector3(0, -1, 4), R = 25.5; let floorM;                                    // plinth centre and radius
   const lawnShape = new T.Shape(); lawnShape.absarc(0, 0, R, 0, Math.PI * 2, false);
   const hole = new T.Path(); hole.moveTo(-12.8, -(18.2 - PC.z)); hole.lineTo(12.8, -(18.2 - PC.z)); hole.lineTo(12.8, -(7.7 - PC.z)); hole.lineTo(-12.8, -(7.7 - PC.z)); hole.closePath(); lawnShape.holes.push(hole);
   const base = new T.Group(); base.position.copy(PC); extras.add(base);
@@ -453,6 +453,16 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   const aoT = tex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); const gr = g.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(.7, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
   aoT.wrapS = aoT.wrapT = T.ClampToEdgeWrapping;
   { const m = new T.Mesh(new T.PlaneGeometry(24, 16), new T.MeshBasicMaterial({ map: aoT, transparent: true, opacity: .45, depthWrite: false, color: 0x000000 })); m.rotation.x = -Math.PI / 2; m.position.set(0, .015, -1.2 - PC.z); m.renderOrder = 1; base.add(m); }
+  { // a soft pool of studio light on the floor, with a contact shadow under the plinth
+    const poolT = tex(512, 512, (g, w, h) => {
+      g.clearRect(0, 0, w, h); const c = w / 2, rr = c * (R / 80);
+      let gr = g.createRadialGradient(c, c, 0, c, c, c); gr.addColorStop(0, 'rgba(255,244,226,.30)'); gr.addColorStop(.45, 'rgba(255,244,226,.16)'); gr.addColorStop(1, 'rgba(255,244,226,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      gr = g.createRadialGradient(c, c, rr * .9, c, c, rr * 1.25); gr.addColorStop(0, 'rgba(0,0,0,.7)'); gr.addColorStop(.25, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    poolT.wrapS = poolT.wrapT = T.ClampToEdgeWrapping;
+    floorM = new T.MeshBasicMaterial({ map: poolT, transparent: true, depthWrite: false, toneMapped: false });
+    const fl = new T.Mesh(new T.PlaneGeometry(160, 160), floorM); fl.rotation.x = -Math.PI / 2; fl.position.y = -2.45; fl.renderOrder = -1; base.add(fl);
+  }
   loader.set(55);
 
   // ---------- light ----------
@@ -490,6 +500,22 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     if (!(g.type === 'BoxGeometry' || g.type === 'PlaneGeometry') || m.isMeshBasicMaterial) return;
     const l = new T.LineSegments(new T.EdgesGeometry(g, 25), yardLineMat); l.applyMatrix4(o.matrixWorld); yardLines.add(l);
   });
+  // dimension lines around the podium, like a drawing: overall width and depth
+  const dimMat = new T.LineBasicMaterial({ color: 0xe5b86c, transparent: true, opacity: 0, depthTest: false });
+  const dims = (() => {
+    const pts = [], seg = (a, b) => pts.push(...a, ...b), X0 = -9.45, X1 = 9.45, Z0 = -10.75, Z1 = .45, Y = -.9, zW = Z0 - 2.2, xD = X0 - 2.2;
+    seg([X0, Y, Z0 - .4], [X0, Y, zW - .6]); seg([X1, Y, Z0 - .4], [X1, Y, zW - .6]); seg([X0, Y, zW], [X1, Y, zW]);
+    seg([X0 - .4, Y, zW + .4], [X0 + .4, Y, zW - .4]); seg([X1 - .4, Y, zW + .4], [X1 + .4, Y, zW - .4]);
+    seg([X0 - .4, Y, Z0], [xD - .6, Y, Z0]); seg([X0 - .4, Y, Z1], [xD - .6, Y, Z1]); seg([xD, Y, Z0], [xD, Y, Z1]);
+    seg([xD - .4, Y, Z0 + .4], [xD + .4, Y, Z0 - .4]); seg([xD - .4, Y, Z1 + .4], [xD + .4, Y, Z1 - .4]);
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    const l = new T.LineSegments(g, dimMat); l.renderOrder = 10; scene.add(l);
+    return { l, w: new T.Vector3(0, Y, zW), d: new T.Vector3(xD, Y, (Z0 + Z1) / 2) };
+  })();
+  const dimW = document.getElementById('h3-dw'), dimD = document.getElementById('h3-dd'), coordEl = document.getElementById('h3-coord');
+  const scLabel = document.getElementById('h3-sc-label'), scDots = [...document.querySelectorAll('.h3-sc-steps i')];
+  const STAGES = [[.02, 'Scroll to step inside the house'], [.2, 'Rebuilding the photo in 3D'], [.45, 'Clearing the site'], [.75, 'Drawing the blueprint'], [.97, 'The floor plan'], [9, 'Scroll on for the findings']];
+  let stageI = -1;
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = -1; scene.add(grid);
 
   // The photo is replaced part by part: the house and yard are cut into ~3m cells, each with its
@@ -630,15 +656,62 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     // the solid model gets ambient occlusion; the blueprint is drawn plain
     if (b < .001) composer.render(); else renderer.render(scene, camera);
     cards.classList.toggle('on', n);
+    // scroll pill: name the stage, light the dots
+    const si = STAGES.findIndex(st => p < st[0]);
+    if (si !== stageI && scLabel) {
+      const first = stageI < 0; stageI = si;
+      scDots.forEach((d, j) => { d.classList.toggle('on', j < si); d.classList.toggle('cur', j === si - 1); });
+      if (first) scLabel.textContent = STAGES[si][1];
+      else { scLabel.classList.add('swap'); setTimeout(() => { scLabel.textContent = STAGES[stageI][1]; scLabel.classList.remove('swap'); }, 180); }
+    }
+    // drafting marks: dimensions and a live camera readout as the plan settles
+    const dr = smooth(.74, .9, p); stage.style.setProperty('--draft', dr.toFixed(3));
+    dimMat.opacity = dr; dims.l.visible = dr > .001;
+    if (dr > .001) {
+      const pw = dims.w.clone().project(camera), pd = dims.d.clone().project(camera);
+      dimW.style.transform = `translate(${Math.round((pw.x * .5 + .5) * W)}px,${Math.round((-pw.y * .5 + .5) * H)}px) translate(-50%,-50%)`;
+      dimD.style.transform = `translate(${Math.round((pd.x * .5 + .5) * W)}px,${Math.round((-pd.y * .5 + .5) * H)}px) translate(-50%,-50%) rotate(-90deg)`;
+      const cp = camera.position, el = Math.asin(Math.min(1, (cp.y - tgt.y) / cp.distanceTo(tgt))) * 180 / Math.PI;
+      coordEl.textContent = `CAM  X ${cp.x.toFixed(2)}  Y ${cp.y.toFixed(2)}  Z ${cp.z.toFixed(2)}\nEL ${el.toFixed(1)}°  FOV ${camera.fov.toFixed(1)}°`;
+    }
+    if (floorM) floorM.opacity = 1 - b;
     rooms.forEach(r => { r.v.set(r.x, .6, r.z).project(camera); r.el.style.transform = `translate(${Math.round((r.v.x * .5 + .5) * W)}px,${Math.round((-r.v.y * .5 + .5) * H)}px) translate(-50%,-50%)`; });
     roomsEl.classList.toggle('on', p > .86);
   }
+  // The headline sits behind the house: the photo is drawn again above it, cut to the model's outline.
+  const titleEl = document.querySelector('.h3-title'), h1El = titleEl && titleEl.querySelector('h1');
+  const maskRT = new T.WebGLRenderTarget(1, 1), maskMat = new T.MeshBasicMaterial({ color: 0xffffff });
+  function buildMask() {
+    if (!frontEl || !titleEl) return;
+    const W = stage.clientWidth, H = stage.clientHeight, k = 2, w = W * k, h = H * k;
+    cameraAt(0);
+    const vis = scene.children.map(o => o.visible); scene.children.forEach(o => { o.visible = o === house; });
+    const au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+    maskRT.setSize(w, h); scene.overrideMaterial = maskMat;
+    const cc = new T.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha();
+    renderer.setRenderTarget(maskRT); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera);
+    const px = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(maskRT, 0, 0, w, h, px);
+    renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); scene.overrideMaterial = null; renderer.shadowMap.autoUpdate = au;
+    scene.children.forEach((o, i) => { o.visible = vis[i]; });
+    const big = document.createElement('canvas'); big.width = w; big.height = h; const bg2 = big.getContext('2d'), id = bg2.createImageData(w, h);
+    for (let y = 0; y < h; y++) id.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+    bg2.putImageData(id, 0, 0);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(big, 0, 0, W, H);
+    const url = `url(${c.toDataURL()})`; frontEl.style.webkitMaskImage = url; frontEl.style.maskImage = url; frontEl.classList.add('on');
+    // tuck the lower part of the headline behind the top of the house
+    const v = new T.Vector3(0, 7.69, -.2).project(camera), roofY = (-v.y * .5 + .5) * H;
+    const top = roofY - (h1El.offsetTop + h1El.offsetHeight * .22);
+    titleEl.style.top = Math.max(64, top) + 'px';
+    cameraAt(p);
+  }
+  let maskT = 0;
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight, pr = renderer.getPixelRatio();
     layoutPhoto(w, h);
     renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); camera.aspect = w / h;
     bgU.uRes.value.set(w * pr, h * pr);
     render(true);
+    clearTimeout(maskT); maskT = setTimeout(buildMask, 150);
   }
   function readScroll() {
     const r = track.getBoundingClientRect(), run = track.offsetHeight - innerHeight;
@@ -651,6 +724,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     if (reduce) { sec.classList.add('still'); p = 0; resize(); loader.done(); return; }
     addEventListener('scroll', readScroll, { passive: true });
     readScroll(); p = pTarget; resize();
+    if (document.fonts) document.fonts.ready.then(() => setTimeout(buildMask, 50));
     requestAnimationFrame(() => { loader.set(100); loader.done(); lenis && lenis.start(); });
     (function loop() {
       requestAnimationFrame(loop);
