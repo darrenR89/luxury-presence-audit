@@ -700,7 +700,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const url = `url(${c.toDataURL()})`; frontEl.style.webkitMaskImage = url; frontEl.style.maskImage = url; frontEl.classList.add('on');
     // tuck the lower part of the headline behind the top of the house
     const v = new T.Vector3(0, 7.69, -.2).project(camera), roofY = (-v.y * .5 + .5) * H;
-    const top = roofY - (h1El.offsetTop + h1El.offsetHeight * .22);
+    const top = roofY - (h1El.offsetTop + h1El.offsetHeight * .8);
     titleEl.style.top = Math.max(64, top) + 'px';
     cameraAt(p);
   }

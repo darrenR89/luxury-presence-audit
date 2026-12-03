@@ -9,7 +9,7 @@
 .h3-blue{opacity:var(--b);background-color:#0e3a74;background-image:linear-gradient(rgba(160,205,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.16) 1px,transparent 1px),linear-gradient(rgba(160,205,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(160,205,255,.07) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px}
 .h3-canvas{display:block}
 /* Keeps the headline readable over the bright sky */
-.h3-shade{pointer-events:none;background:radial-gradient(ellipse 60% 30% at 50% 26%,rgba(6,12,24,.45) 0%,rgba(6,12,24,0) 100%),linear-gradient(0deg,rgba(6,12,24,.78) 0%,rgba(6,12,24,.45) 26%,rgba(6,12,24,0) 46%),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.25) 100%);opacity:calc(1 - var(--b) * .7)}
+.h3-shade{pointer-events:none;background:radial-gradient(ellipse 60% 30% at 50% 26%,rgba(6,12,24,.45) 0%,rgba(6,12,24,0) 100%),linear-gradient(0deg,rgba(6,12,24,.9) 0%,rgba(6,12,24,.72) 24%,rgba(6,12,24,.3) 40%,rgba(6,12,24,0) 54%),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.25) 100%);opacity:calc(1 - var(--b) * .7)}
 
 .h3-copy{position:relative;z-index:2;pointer-events:none;opacity:clamp(0,calc(1 - (var(--p) - .06) * 6),1);transform:translateY(calc(max(0, var(--p) - .06) * -160px))}
 .h3-copy,.h3-title{text-align:center;position:absolute !important;left:0;right:0;margin:0 auto}
@@ -23,7 +23,7 @@
 .h3-title .eyebrow{margin-top:0}
 .h3-title .eyebrow{font-size:clamp(13px,1.1vw,16px);text-shadow:0 1px 10px rgba(0,0,0,.5)}
 .h3-title h1{font-size:clamp(46px,7.4vw,112px);line-height:1.02;letter-spacing:-.02em;text-shadow:0 2px 30px rgba(0,0,0,.35)}
-.h3-copy .lede{font-size:clamp(18px,1.6vw,23px);line-height:1.5;color:rgba(255,255,255,.88)}
+.h3-copy .lede{font-size:clamp(18px,1.6vw,23px);line-height:1.5;text-shadow:0 1px 14px rgba(0,0,0,.6);color:rgba(255,255,255,.88)}
 .h3-copy .lede-2{color:#fff}
 @keyframes h3drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
