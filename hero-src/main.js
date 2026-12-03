@@ -199,7 +199,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     frame: new T.MeshStandardMaterial({ color: 0x1c1c1c, roughness: .5, metalness: .4 }),
     found: new T.MeshStandardMaterial({ color: 0xbdb5a8, roughness: .95 }),
     grass: new T.MeshStandardMaterial({ map: grassT, roughness: 1, color: 0xaab89a, envMapIntensity: .3 }),
-    hedge: new T.MeshStandardMaterial({ color: 0x1f3815, roughness: 1 }),
+    hedge: new T.MeshStandardMaterial({ color: 0x15260e, roughness: 1 }),
     leaf: new T.MeshStandardMaterial({ color: 0x24401a, roughness: 1 }),
     leaf2: new T.MeshStandardMaterial({ color: 0x4f7f34, roughness: .95 }),
     palm: new T.MeshStandardMaterial({ color: 0x4a6e2c, roughness: .9, side: T.DoubleSide }),
@@ -389,6 +389,24 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
     return geo;
   };
+  // Leaf cards spread over the surface of a box, slightly ruffled in and out: a clipped hedge.
+  const boxFoliage = (w, h, d, n, card = .55) => {
+    const pos = [], nor = [], uv = [], idx = [], q = new T.Quaternion(), e = new T.Euler(), c = new T.Vector3(), o = new T.Vector3(), nrm = new T.Vector3();
+    const faces = [[w * h, 'z'], [w * h, '-z'], [d * h, 'x'], [d * h, '-x'], [w * d, 'y']], tot = faces.reduce((a, f) => a + f[0], 0);
+    for (let i = 0; i < n; i++) {
+      let r = Math.random() * tot, f = faces[0]; for (const ff of faces) { if ((r -= ff[0]) <= 0) { f = ff; break; } }
+      const u = Math.random() - .5, v = Math.random() - .5, out = (Math.random() - .35) * .16, ax = f[1];
+      if (ax === 'z' || ax === '-z') { const sg = ax === 'z' ? 1 : -1; c.set(u * w, v * h, sg * (d / 2 + out)); nrm.set(0, 0, sg); }
+      else if (ax === 'x' || ax === '-x') { const sg = ax === 'x' ? 1 : -1; c.set(sg * (w / 2 + out), v * h, u * d); nrm.set(sg, 0, 0); }
+      else { c.set(u * w, h / 2 + out, v * d); nrm.set(0, 1, 0); }
+      q.setFromEuler(e.set(Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3));
+      const b = pos.length / 3, sz = card * (.6 + Math.random() * .7);
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, bb]) => { o.set(a * sz / 2, bb * sz / 2, 0).applyQuaternion(q).add(c); pos.push(o.x, o.y, o.z); nor.push(nrm.x * .8, nrm.y * .8 + .3, nrm.z * .8); uv.push((a + 1) / 2, (bb + 1) / 2); });
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    return geo;
+  };
   const crowns = [foliage(260, 2.6, 2.1, 2.6), foliage(220, 2.2, 2.4, 2.2), foliage(300, 3, 2, 2.8)];
   const leafy = r => {
     const geo = new T.SphereGeometry(r, 28, 18), pos = geo.attributes.position, v = new T.Vector3(), k = Math.random() * 10;
@@ -422,12 +440,12 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   };
   const hedgeRow = (x, z, len, h, alongX = false) => {
     const g = new T.Group(); g.position.set(x, -1, z); if (alongX) g.rotation.y = Math.PI / 2; grow(g);
-    box(1.3, h, len, M.hedge, 0, h / 2, 0, g);
-    for (let i = -len / 2 + 1.2; i < len / 2; i += 2.2) { const m = new T.Mesh(crowns[0], M.foliage); m.scale.set(.32, h / 4.4, .5); m.position.set(0, h / 2 + .1, i); m.rotation.y = Math.random() * 6; m.castShadow = true; g.add(m); }
+    box(1.05, h - .15, len - .25, M.hedge, 0, (h - .15) / 2, 0, g);                 // dark core so it never looks hollow
+    const leaves = new T.Mesh(boxFoliage(1.3, h, len, Math.round(len * h * 34)), M.foliage); leaves.position.y = h / 2; leaves.castShadow = true; leaves.receiveShadow = true; g.add(leaves);
   };
   // the bush in the front of the photo stays from the start; everything else grows in
-  for (const sx of [-1, 1]) for (let i = -2; i <= 2; i++) {                      // low planting in the stone planters
-    const m = new T.Mesh(crowns[(i + 5) % 3], M.foliage); m.scale.set(.38, .09, .13); m.position.set(sx * 6.8 + i * .9 + (Math.random() - .5) * .3, .08, 3.7); m.rotation.y = Math.random() * 6; m.castShadow = true; yard.add(m);
+  for (const sx of [-1, 1]) {                                                    // low planting in the stone planters
+    const m = new T.Mesh(boxFoliage(4.5, .22, .62, 420, .32), M.foliage); m.position.set(sx * 6.8, .1, 3.7); m.castShadow = true; m.receiveShadow = true; yard.add(m);
   }
   const shrub = new T.Group(); shrub.position.set(0, -1, 19.3); yard.add(shrub);
   for (let i = -5; i <= 5; i++) { const m = new T.Mesh(crowns[i % 3 === 0 ? 2 : 1], M.foliage); m.scale.set(.55, .32, .3); m.position.set(i * 1.9 + (Math.random() - .5), .55 + Math.random() * .2, (Math.random() - .5) * .5); m.rotation.y = Math.random() * 6; m.castShadow = true; shrub.add(m); }
