@@ -361,8 +361,8 @@ import Lenis from 'lenis';
     for (let i = -len / 2 + 1.2; i < len / 2; i += 2.2) { const m = new T.Mesh(crowns[0], M.foliage); m.scale.set(.32, h / 4.4, .5); m.position.set(0, h / 2 + .1, i); m.rotation.y = Math.random() * 6; m.castShadow = true; g.add(m); }
   };
   // the bush in the front of the photo stays from the start; everything else grows in
-  const shrub = new T.Group(); shrub.position.set(0, -1, 19.6); yard.add(shrub);
-  for (let i = -4; i <= 4; i++) { const m = new T.Mesh(crowns[i % 3 === 0 ? 2 : 1], M.foliage); m.scale.set(.75, .55, .45); m.position.set(i * 2.3 + (Math.random() - .5), .9, (Math.random() - .5) * .6); m.rotation.y = Math.random() * 6; m.castShadow = true; shrub.add(m); }
+  const shrub = new T.Group(); shrub.position.set(0, -1, 19.3); yard.add(shrub);
+  for (let i = -5; i <= 5; i++) { const m = new T.Mesh(crowns[i % 3 === 0 ? 2 : 1], M.foliage); m.scale.set(.55, .32, .3); m.position.set(i * 1.9 + (Math.random() - .5), .55 + Math.random() * .2, (Math.random() - .5) * .5); m.rotation.y = Math.random() * 6; m.castShadow = true; shrub.add(m); }
   hedgeRow(-15.5, -2, 14, 1.4); hedgeRow(15.5, -2, 14, 1.4);
   palm(-13, -6, 12, .3); palm(13, -7, 13, .25); palm(-14.5, 6, 10, .35); palm(14.5, 8, 11, .3);
   tree(-10, -13, 1.3); tree(-2, -14.5, 1.4); tree(7, -14, 1.3); tree(13, -12, 1.2); tree(-17, 12, 1.1); tree(17, 14, 1.1);
