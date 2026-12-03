@@ -396,3 +396,9 @@
 #bld-sections li.fixed{cursor:default;background:var(--system-surface-container-surface-container-low, #fafafa)}
 #bld-sections li.fixed .grip{visibility:hidden}
 #bld-sections .pin{align-self:center;font:500 11px var(--font-body);color:var(--color-neutral-60);padding:0 4px;white-space:nowrap}
+
+/* The side panel never sets the builder's height: the preview does. Opening the token list or a
+   section's settings scrolls inside the panel instead of stretching the container. */
+@media(min-width:1001px){
+  .bld-side{height:0;min-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
