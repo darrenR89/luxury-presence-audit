@@ -33,23 +33,7 @@
 .h3-rooms li.base{border-color:rgba(229,184,108,.7)}
 .h3-rooms li.base b{color:#e5b86c}
 @media(max-width:800px){.h3-rooms li{padding:4px 7px}.h3-rooms b{font-size:9.5px}.h3-rooms span{display:none}}
-/* Stat cards: a 2 x 2 set framing the drawing, two each side */
-.h3-cards{position:absolute;inset:0;z-index:2;pointer-events:none;display:grid;grid-template-columns:minmax(190px,224px) 1fr minmax(190px,224px);grid-template-rows:1fr 1fr;gap:22px 0;padding:120px max(32px,calc((100vw - 1240px) / 2)) 136px;align-items:center}
-.h3-card{display:grid;gap:8px;padding:22px 22px 20px;border-radius:14px;background:rgba(9,36,74,.72);border:1px solid rgba(160,205,255,.32);backdrop-filter:blur(6px);box-shadow:0 18px 40px rgba(0,0,0,.25);opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
-.h3-card:nth-child(odd){grid-column:1}.h3-card:nth-child(even){grid-column:3}
-.h3-card:nth-child(1),.h3-card:nth-child(2){grid-row:1;align-self:end}
-.h3-card:nth-child(3),.h3-card:nth-child(4){grid-row:2;align-self:start}
-.h3-card b{font-size:clamp(34px,3.4vw,46px);font-weight:700;letter-spacing:-.03em;line-height:1;color:#fff}
-.h3-card:nth-child(1) b{color:var(--system-accent-accent, #e5b86c)}
-.h3-card span{font:400 13px/1.5 "JetBrains Mono",monospace;color:#cfe3fa}
-.h3-cards.on .h3-card{opacity:1;transform:none}
-.h3-cards.on .h3-card:nth-child(2){transition-delay:.08s}.h3-cards.on .h3-card:nth-child(3){transition-delay:.16s}.h3-cards.on .h3-card:nth-child(4){transition-delay:.24s}
-@media(max-width:800px){
-  .h3-cards{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:end;gap:12px;padding:0 16px 88px}
-  .h3-card,.h3-card:nth-child(n){grid-column:auto;grid-row:auto;align-self:stretch;padding:14px}
-  .h3-card b{font-size:28px}
-  .h3-card span{font-size:11.5px}
-}
+
 .hx-after{padding:72px 0 120px}
 .hx-after h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;margin:0 0 12px}
 .hx-after p{max-width:62ch}
@@ -93,7 +77,6 @@ html.is-loading,html.is-loading body{overflow:hidden}
 .h3-draft>i::before{left:10px;top:0;width:1px;height:22px}.h3-draft>i::after{top:10px;left:0;height:1px;width:22px}
 .h3-draft .tl{left:22px;top:72px}.h3-draft .tr{right:22px;top:72px}.h3-draft .bl{left:22px;bottom:22px}.h3-draft .br{right:22px;bottom:22px}
 .h3-coord{position:absolute;left:52px;top:78px;color:#9fc3e8;white-space:pre}
-.h3-scale{position:absolute;right:52px;top:78px;color:#9fc3e8;text-transform:uppercase}
 .h3-dim{position:absolute;left:0;top:0;padding:2px 6px;border-radius:4px;background:#0e3a74;color:#e5b86c;white-space:nowrap}
 @media(max-width:640px){.h3-coord,.h3-scale{display:none}.h3-draft .tl,.h3-draft .tr{top:64px}}
 
@@ -109,3 +92,18 @@ html.is-loading,html.is-loading body{overflow:hidden}
 .h3-chevs i:nth-child(2){animation-delay:.18s}.h3-chevs i:nth-child(3){animation-delay:.36s}
 @keyframes h3chev{0%,100%{opacity:.15}35%{opacity:1}70%{opacity:.15}}
 @media(prefers-reduced-motion:reduce){.h3-chevs i{animation:none;opacity:.8}}
+
+/* ---------- title block: the plan's facts, set like the footer of an architect's sheet ---------- */
+.h3-tb{position:absolute;left:clamp(16px,2.4vw,34px);right:clamp(16px,2.4vw,34px);bottom:22px;top:auto;inset-inline:clamp(16px,2.4vw,34px);z-index:3;display:grid !important;grid-template-columns:1.5fr repeat(4,1fr) 1.15fr;grid-template-rows:auto;gap:0;padding:0 !important;border:1px solid rgba(207,230,255,.75);background:rgba(12,52,104,.92);color:#e9f3ff;opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease;pointer-events:none}
+.h3-tb.on{opacity:1;transform:none}
+.h3-tb>div{display:grid;align-content:start;gap:4px;padding:12px 16px;border-left:1px solid rgba(207,230,255,.45);min-width:0}
+.h3-tb>div:first-child{border-left:0}
+.h3-tb small{font:500 10px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#9fc3e8}
+.h3-tb b{font:700 clamp(22px,2.2vw,32px)/1 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#fff}
+.h3-tb .tb-stat:nth-child(2) b{color:#e5b86c}
+.h3-tb span{font:400 11.5px/1.4 "JetBrains Mono",ui-monospace,monospace;color:#cfe3fa}
+.h3-tb .tb-proj b{font-size:clamp(18px,1.6vw,24px);text-transform:uppercase;letter-spacing:.02em}
+.h3-tb .tb-meta{grid-template-columns:1fr 1fr;gap:6px 14px;align-content:center}
+.h3-tb .tb-meta span{display:grid;gap:2px;font-size:12px;color:#fff}
+@media(max-width:900px){.h3-tb{grid-template-columns:repeat(4,1fr);bottom:16px}.h3-tb .tb-proj{grid-column:1/-1;border-bottom:1px solid rgba(207,230,255,.45)}.h3-tb .tb-proj span{display:none}.h3-tb .tb-meta{display:none}.h3-tb .tb-stat:nth-child(2){border-left:0}}
+@media(max-width:560px){.h3-tb{grid-template-columns:1fr 1fr}.h3-tb>div{padding:9px 11px}.h3-tb .tb-stat:nth-child(4){border-left:0}.h3-tb .tb-stat:nth-child(2),.h3-tb .tb-stat:nth-child(3){border-bottom:1px solid rgba(207,230,255,.45)}.h3-tb span{font-size:10.5px}}

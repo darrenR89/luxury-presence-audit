@@ -11,6 +11,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { N8AOPass } from 'n8ao';
 import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
 
@@ -125,7 +127,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
         .replace('#include <project_vertex>', '#include <project_vertex>\nvScanW = (modelMatrix * vec4(transformed, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW; uniform float uScan;')
         .replace('void main() {', 'void main() {\n if (vScanW.y < uScan) discard;')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float lg = 1. - smoothstep(0., .6, vScanW.y - uScan); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.), lg * .7);');
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float lg = 1. - smoothstep(0., .6, vScanW.y - uScan); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.), lg * .7);\n float ink = fract(sin(dot(floor(gl_FragCoord.xy / 1.5), vec2(12.9898, 78.233))) * 43758.5453); gl_FragColor.a *= .45 + .55 * ink;');
     };
     m.customProgramCacheKey = () => 'scan-lines';
     return m;
@@ -575,7 +577,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     [0, 0, 22.4, [0, 1.63, 0], null],
     [0, 16, 31, [0, 1, -1.5], 42],
     [0, 52, 42, [0, .3, -3.8], 36],
-    [0, 89.5, 52, [0, 0, -4.6], 32]
+    [0, 89.5, 43, [0, 0, -3], 32]
   ];
   const tgt = new T.Vector3(), pos = new T.Vector3();
   const posCurve = new T.CatmullRomCurve3(PATH.map(() => new T.Vector3()), false, 'centripetal');
@@ -618,7 +620,27 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
   const ao = new N8AOPass(scene, camera, 1, 1);
   Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 1, intensity: 3, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 12, halfRes: innerWidth < 700, gammaCorrection: false, transparencyAware: true });
-  composer.addPass(ao); composer.addPass(new OutputPass());
+  // Drawn finish: paper grain and mottling over everything, a light pencil hatch in the shade.
+  // Stronger on the blueprint sheet.
+  const renderPass = new RenderPass(scene, camera); renderPass.enabled = false;
+  const grain = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, uRes: { value: new T.Vector2(1, 1) }, uPaper: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uRes; uniform float uPaper; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + 1.), f.x), f.y); }
+      void main(){
+        vec4 c = texture2D(tDiffuse, vUv); vec2 px = vUv * uRes;
+        float lum = dot(c.rgb, vec3(.2126, .7152, .0722));
+        float g = h(floor(px)) - .5, g2 = h(floor(px / 2.) + 7.) - .5;
+        float mott = vn(px / 120.) * .55 + vn(px / 28.) * .45 - .5;
+        float hatch = step(.6, fract((px.x + px.y) / 4.5)), shade = 1. - smoothstep(.02, .22, lum);
+        vec3 col = c.rgb;
+        col *= 1. + (g * .7 + g2 * .5) * mix(.3, .34, uPaper) + mott * mix(.14, .18, uPaper);
+        col *= 1. - hatch * shade * .28 * (1. - uPaper);
+        gl_FragColor = vec4(max(col, 0.), c.a);
+      }` });
+  composer.insertPass(renderPass, 0); composer.addPass(ao); composer.addPass(grain); composer.addPass(new OutputPass());
 
   // ---------- frame ----------
   let pTarget = 0, p = -1, last = -2;
@@ -662,7 +684,8 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     renderer.shadowMap.enabled = b < .95;
     cameraAt(p);
     // the solid model gets ambient occlusion; the blueprint is drawn plain
-    if (b < .001) composer.render(); else renderer.render(scene, camera);
+    renderPass.enabled = b >= .001; ao.enabled = b < .001; grain.uniforms.uPaper.value = smooth(.45, .7, p);
+    composer.render();
     cards.classList.toggle('on', n);
     // scroll pill: name the stage, light the dots
     const si = STAGES.findIndex(st => p < st[0]);
@@ -718,7 +741,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const w = stage.clientWidth, h = stage.clientHeight, pr = renderer.getPixelRatio();
     layoutPhoto(w, h);
     renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); camera.aspect = w / h;
-    bgU.uRes.value.set(w * pr, h * pr);
+    bgU.uRes.value.set(w * pr, h * pr); grain.uniforms.uRes.value.set(w * pr, h * pr);
     render(true);
     clearTimeout(maskT); maskT = setTimeout(buildMask, 150);
   }
