@@ -300,3 +300,6 @@ details.acc .a11y{margin-top:4px}
 @media(max-width:640px){.isl-wrap{gap:3px}.isl-div{display:none}.isl-wrap .who{padding:0 6px 0 10px;font-size:10.5px;letter-spacing:.02em}.isl{flex:1 1 auto;min-width:0;padding:0 10px 0 12px;font-size:13px}.isl-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}.isl-ico{display:none}.contact-btn{padding:0 12px}}
 @media(max-width:360px){.isl-wrap .who{display:none}}
 @media(prefers-reduced-motion:reduce){.isl-nm,.isl-trace .t{transition:none}}
+/* body copy runs the full width of its column */
+.intro,.close,.close p{max-width:none}
+.intro{text-wrap:pretty}
