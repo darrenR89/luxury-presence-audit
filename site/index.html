@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796332619">
-<link rel="stylesheet" href="styles.css?v=1796332619">
-<link rel="stylesheet" href="builder.css?v=1796332619">
-<link rel="stylesheet" href="hero.css?v=1796332619">
+<link rel="stylesheet" href="tokens.css?v=1796333130">
+<link rel="stylesheet" href="styles.css?v=1796333130">
+<link rel="stylesheet" href="builder.css?v=1796333130">
+<link rel="stylesheet" href="hero.css?v=1796333130">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -210,13 +210,13 @@
     <div class="spec">
       <div>
         <h3 style="color:#fff">Showing the work an AI did</h3>
-        <p style="color:rgba(255,255,255,.72);font-size:15px">Agents already have AI drafting posts, sorting contacts and fixing SEO for them. I'd give that work a single pattern, spec'd once and built natively in the dashboard and the app, in the AI purple the tokens already define.</p>
+        <p style="color:rgba(255,255,255,.72);font-size:15px">Agents already have AI drafting posts, running ads and sorting contacts for them. I'd give that work a single pattern, spec'd once and built natively in the dashboard and the app, in the AI purple the tokens already define.</p>
         <ol class="anat">
           <li><span>An AI colour role from the copilot tokens, replacing the gold button</span></li>
           <li><span>Progress while it works, with a way to stop it</span></li>
           <li><span>Nothing reaches a client until the agent approves it</span></li>
           <li><span>When it isn't sure, it says why and asks</span></li>
-          <li><span>Anything already applied can be undone</span></li>
+          <li><span>Anything already running can be paused or undone</span></li>
         </ol>
       </div>
       <div class="platform"><div class="plabel"><span>Dashboard</span><span>React</span></div>
@@ -225,7 +225,7 @@
           <div class="ai-row run"><div><b>Drafting social posts for 708 Hampton Dr</b><span class="ai-bar"><i style="width:66%"></i></span><span class="small mute">2 of 3 written</span></div><button class="ai-txt" type="button">Stop</button><i class="pin">2</i></div>
           <div class="ai-row"><div><b>3 posts ready</b><span class="small mute">Instagram, Facebook, LinkedIn</span></div><button class="ai-btn" type="button">Review</button><i class="pin">3</i></div>
           <div class="ai-row ask"><div><b>Is S. Chen the same person as Sarah Chen?</b><span class="small mute">Same phone number, different emails</span></div><div class="ai-pair"><button class="ai-btn" type="button">Merge</button><button class="ai-txt" type="button">Keep both</button></div><i class="pin">4</i></div>
-          <div class="ai-row"><div><b>23 SEO fixes applied</b><span class="small mute">Titles and image descriptions on 12 pages</span></div><button class="ai-txt" type="button">Undo</button><i class="pin">5</i></div>
+          <div class="ai-row"><div><b>Ad campaign live for 708 Hampton Dr</b><span class="small mute">$40 a day on Instagram and Facebook, launched after you approved it</span></div><button class="ai-txt" type="button">Pause</button><i class="pin">5</i></div>
         </div>
       </div>
       <div class="platform"><div class="plabel"><span>App</span><span>React Native</span></div>
@@ -234,7 +234,7 @@
           <div class="ai-group">
             <div class="ai-cell"><span class="ai-dot"></span><div><b>3 posts ready</b><span>Tap to review before posting</span></div><span class="ai-chev">›</span></div>
             <div class="ai-cell ask"><span class="ai-dot"></span><div><b>Check 1 contact</b><span>S. Chen or Sarah Chen?</span></div><span class="ai-chev">›</span></div>
-            <div class="ai-cell"><span class="ai-dot done"></span><div><b>23 SEO fixes applied</b><span>Undo</span></div><span class="ai-chev">›</span></div>
+            <div class="ai-cell"><span class="ai-dot done"></span><div><b>Ad campaign live</b><span>$40 a day · Pause</span></div><span class="ai-chev">›</span></div>
           </div>
           <div class="ai-toast"><span class="ai-spin"></span><span>Writing post 3 of 3</span><button type="button">Stop</button></div>
         </div></div>
@@ -313,7 +313,7 @@
       <div class="explain">
         <div class="lp-card"><h4>Tokens</h4><p class="small mute">Start from the existing <code>design-system-tokens</code> package. Keep the three tiers, remove the export leftovers, and add each agent's brand and dark mode as themes.</p></div>
         <div class="lp-card"><h4>Agent sites</h4><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (--global-*, --fontColor_*). New sites start on the shared tokens, and the 40,000 already live can switch over without a template being rebuilt.<code>--global-*</code>, <code>--fontColor_*</code>), so all 40,000 sites draw from one source before any template is rebuilt.</p></div>
-        <div class="lp-card"><h4>AI tools</h4><p class="small mute">A manifest of tokens, components and usage rules, served over MCP and linked to Figma Code Connect. Generated UI then uses real components and tokens.</p></div>
+        <div class="lp-card"><h4>AI tools</h4><p class="small mute">A manifest that tells AI tools which component to reach for, how pieces fit together (a listing card is photo, status, price, facts, address), and what's off limits, like raw colours. It's served over MCP and linked to Figma Code Connect, and what the tools build gets scored against the system.</p></div>
         <div class="lp-card"><h4>Component specs</h4><p class="small mute">Name, props, states, accessibility and behaviour are agreed up front, and web and native both build to them. A difference between platforms then has to be a choice someone made.</p></div>
         <div class="lp-card"><h4>Adoption</h4><p class="small mute">Count kit components against one-offs and raw values across the repos. That gives a starting number and a way to track progress.</p></div>
         <div class="lp-card"><h4>Checks</h4><p class="small mute">Lint and contrast checks run in review, which keeps teams on the system without a designer reading every pull request.</p></div>
@@ -374,16 +374,16 @@
     <div class="sec-head">
       <div><p class="num">03 · My first 90 days</p><h2>Where I'd start</h2></div>
       <div>
-        <p class="intro">By the end of the third month I'd hope to have a refreshed look that design and engineering have agreed on, and the mobile groundwork live in the app.</p>
+        <p class="intro">By the end of the third month I'd hope to have a new look and feel that design and engineering have signed on to, the mobile foundation live in the app, and numbers that show how much of each product runs on the system.</p>
       </div>
     </div>
     <div class="plan">
-      <div class="ph"><div class="bar"></div><span class="days">Days 1–30</span><h3>Listen and learn</h3><ul><li>Redo this audit from the inside, and ask teams why things were built as they were</li><li>Watch how agents use the AI features: what they check, and what they undo</li><li>Count how much of each product already uses the system</li></ul><span class="gate">◆ Goals set with the team</span></div>
-      <div class="ph"><div class="bar"></div><span class="days">Days 31–60</span><h3>Prototype</h3><ul><li>Tidy the tokens and prototype the brand layer</li><li>Write specs for the listing card and status badge</li><li>Pilot the AI manifest with one team</li></ul><span class="gate">◆ Direction prototyped</span></div>
-      <div class="ph"><div class="bar"></div><span class="days">Days 61–90</span><h3>Ship</h3><ul><li>Take the refreshed look to the teams and settle it together</li><li>Get the mobile groundwork into a screen people use</li><li>Switch on the checks and compare against the starting count</li></ul><span class="gate">◆ First mobile screen live</span></div>
+      <div class="ph"><div class="bar"></div><span class="days">Days 1–30</span><h3>Listen and learn</h3><ul><li>Go through every component and token from the inside, and ask why things were built as they were</li><li>Watch how agents use the AI features: what they check, and what they undo</li><li>Count how much of each product already runs on the system, and share that starting number</li><li>Pick the few changes worth making first</li></ul><span class="gate">◆ Goals agreed with design and engineering</span></div>
+      <div class="ph"><div class="bar"></div><span class="days">Days 31–60</span><h3>Prototype and test</h3><ul><li>Build two or three visual directions in code with real components, covering type, colour, density, motion and states, and put them in front of agents</li><li>Restructure the tokens around a brand layer, dark mode and rules AI tools can read</li><li>Pilot the AI manifest with one team and score what it builds</li></ul><span class="gate">◆ Direction and structure tested</span></div>
+      <div class="ph"><div class="bar"></div><span class="days">Days 61–90</span><h3>Ship</h3><ul><li>Bring the chosen direction to the teams and settle it together</li><li>Get the mobile foundation into a screen that ships</li><li>Switch on the checks, then report usage and quality against the starting numbers every month from here</li></ul><span class="gate">◆ First mobile screen live</span></div>
     </div>
     <div class="close" style="max-width:none">
-      <p>The tokens are already well built. What's harder is getting four products, their teams and the AI tools beside them to lean on the same decisions, and making that the easiest path. Done well, every agent gets a site that feels like theirs, backed by products that behave alike. That's the work I'd enjoy most.</p>
+      <p>The tokens are already well built. What's harder is getting four products, their teams and the AI tools beside them to lean on the same decisions, and making that the easiest path. Done well, every agent gets a site that feels like theirs, backed by products that behave alike. That's the work I'd enjoy most. This page is a small example of how I'd go about it: the 3D opening, the site builder and every component on it were built in code with AI coding tools, straight from your tokens.</p>
     </div>
   </div>
 </section>
@@ -448,7 +448,7 @@
     <details class="acc">
       <summary>How I did this, and sources</summary>
       <p class="small">On 2 December 2026 I looked at agent websites (Jade Mills, Carlin Wright, Aaron Kirman and SERHANT) in a browser, used home search as a signed-in client on Jade Mills' site, used the iOS app through iPhone Mirroring as the same client, and stepped through the public agent walkthrough frame by frame. I didn't have access to your Figma, repos or an agent account, and the design system packages are now private, so I haven't seen the component library itself. Contrast ratios are my own calculations.</p>
-      <p class="small">The page uses your token values (<code>tokens.css</code>). The components on it are my own, designed in your style. Screenshots are of public pages and my client account. The house in the opening photo is by Alejandra Cifre González on Unsplash, and the 3D model is my own reconstruction of it. Photos in the builder are from Unsplash, the map uses OpenStreetMap, and the agent and her listings are made up.</p>
+      <p class="small">The page uses your token values (<code>tokens.css</code>). The components on it are my own, designed in your style and built in code with AI coding tools (Claude Code). Screenshots are of public pages and my client account. The house in the opening photo is by Alejandra Cifre González on Unsplash, and the 3D model is my own reconstruction of it. Photos in the builder are from Unsplash, the map uses OpenStreetMap, and the agent and her listings are made up.</p>
       <div class="grid g3" style="margin-top:16px">
         <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/7c474bc5-b6a3-4ed7-8a90-eda4228df54d" target="_blank" rel="noopener">The role: Staff Product Designer, Design Systems</a>
         <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/c0adcc22-3482-4da5-aea3-ffc87121f3fe" target="_blank" rel="noopener">The stack: Sr. Mobile Engineer post</a>
@@ -463,8 +463,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796332619"></script>
-<script src="house3d.js?v=1796332619"></script>
-<script src="builder.js?v=1796332619"></script>
+<script src="island.js?v=1796333130"></script>
+<script src="house3d.js?v=1796333130"></script>
+<script src="builder.js?v=1796333130"></script>
 </body>
 </html>
