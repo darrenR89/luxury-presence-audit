@@ -619,7 +619,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // ---------- post: ambient occlusion (soft contact shadows in corners and under things) ----------
   const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
   const ao = new N8AOPass(scene, camera, 1, 1);
-  Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 1, intensity: 3, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 12, halfRes: innerWidth < 700, gammaCorrection: false, transparencyAware: true });
+  Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 1, intensity: 3, aoSamples: 12, denoiseSamples: 8, denoiseRadius: 12, halfRes: true, gammaCorrection: false, transparencyAware: true });
   // Drawn finish: paper grain and mottling over everything, a light pencil hatch in the shade.
   // Stronger on the blueprint sheet.
   const renderPass = new RenderPass(scene, camera); renderPass.enabled = false;
@@ -763,13 +763,24 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     if (reduce) { sec.classList.add('still'); p = 0; resize(); loader.done(); return; }
     addEventListener('scroll', readScroll, { passive: true });
     readScroll(); p = pTarget; resize();
+    warmUp().then(() => {
     if (document.fonts) document.fonts.ready.then(() => setTimeout(buildMask, 50));
+    p = pTarget; render(true);
     requestAnimationFrame(() => { loader.set(100); loader.done(); lenis && lenis.start(); });
     (function loop() {
       requestAnimationFrame(loop);
       const d = pTarget - p;
       if (Math.abs(d) > .0003) { p += d * .14; render(); }
     })();
+    });
   };
+  // Draw every stage once behind the loader so shaders, textures and shadow maps are ready
+  // before the first scroll (otherwise each new stage stutters the first time it appears).
+  async function warmUp() {
+    const frame = () => new Promise(r => requestAnimationFrame(r));
+    try { if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) {}
+    const stops = [0, .04, .07, .1, .13, .17, .22, .3, .4, .48, .56, .64, .74, .86, .95, 1];
+    for (let i = 0; i < stops.length; i++) { p = stops[i]; render(true); loader.set(76 + (i + 1) / stops.length * 22); await frame(); }
+  }
   Promise.all([photoReady, envReady]).then(start);
 })();

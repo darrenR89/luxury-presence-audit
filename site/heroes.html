@@ -16,13 +16,28 @@
   <p class="ld-label">Building the house <span class="ld-pct">0%</span></p>
 </div>
 <script>
-  // Page loader: the hero script reports progress; it always clears after a few seconds regardless.
+  // Page loader. The count climbs at a varying pace to a random point between 55% and 85%,
+  // then follows the real progress reported by the hero script. Always clears after a few seconds.
   (function () {
-    var root = document.documentElement, el = document.getElementById('loader'), pct = el.querySelector('.ld-pct'), shown = 0, gone = false;
+    var root = document.documentElement, el = document.getElementById('loader'), pct = el.querySelector('.ld-pct');
+    var R = 55 + Math.random() * 30, real = 0, shown = 0, t0 = performance.now(), finishing = false, gone = false, last = t0, mult = 1, nextChange = 0;
     root.classList.add('is-loading');
+    function tick(now) {
+      if (gone) return;
+      var dt = Math.min(64, now - last) / 1000; last = now;
+      // the pace drifts at random, with the odd short stall, so it reads like real loading
+      if (now > nextChange) { mult = Math.random() < .15 ? .06 : .35 + Math.random() * 1.4; nextChange = now + 140 + Math.random() * 460; }
+      var target = finishing ? 100 : (shown >= R - .01 ? Math.max(R, real) : R);
+      var speed = finishing ? 140 : (shown < R ? R / 1.8 * mult : 45 * mult);   // % per second
+      shown = Math.min(target, shown + speed * dt);
+      pct.textContent = Math.floor(shown) + '%';
+      if (finishing && shown >= 100) { gone = true; setTimeout(function () { el.classList.add('done'); root.classList.remove('is-loading'); }, 200); return; }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
     window.__loader = {
-      set: function (v) { shown = Math.max(shown, v); pct.textContent = Math.round(shown) + '%'; },
-      done: function () { if (gone) return; gone = true; this.set(100); setTimeout(function () { el.classList.add('done'); root.classList.remove('is-loading'); }, 250); }
+      set: function (v) { real = Math.max(real, v); },
+      done: function () { finishing = true; }
     };
     setTimeout(function () { window.__loader.done(); }, 9000);
   })();
@@ -82,7 +97,7 @@
   </div>
 </section>
 
-<script src="island.js?v=1796315468"></script>
+<script src="island.js?v=1796316313"></script>
 <script src="house3d.js"></script>
 </body>
 </html>
