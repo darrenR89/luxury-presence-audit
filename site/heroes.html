@@ -23,7 +23,7 @@
     var R = 55 + Math.random() * 30, real = 0, shown = 0, t0 = performance.now(), finishing = false, gone = false, last = t0, mult = 1, nextChange = 0;
     root.classList.add('is-loading');
     function tick(now) {
-      var dt = Math.min(64, now - last) / 1000; last = now;
+      var dt = Math.min(250, now - last) / 1000; last = now;
       // the pace drifts at random, with the odd short stall, so it reads like real loading
       if (now > nextChange) { mult = Math.random() < .15 ? .06 : .35 + Math.random() * 1.4; nextChange = now + 140 + Math.random() * 460; }
       var target = finishing ? 100 : (shown >= R - .01 ? Math.max(R, real) : R);
@@ -97,7 +97,7 @@
   </div>
 </section>
 
-<script src="island.js?v=1796316374"></script>
+<script src="island.js?v=1796316436"></script>
 <script src="house3d.js"></script>
 </body>
 </html>
