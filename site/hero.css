@@ -68,7 +68,7 @@
 
 /* ---------- photo to 3D ---------- */
 /* The photo sits just under the 3D canvas; the canvas covers it part by part as the house rebuilds. */
-.h3-photo{background-repeat:no-repeat;background-color:#1d1c1a}
+.h3-photo{background-repeat:no-repeat}
 /* The photo's surroundings, cut into tiles that fall away behind the model */
 .h3-tiles{overflow:hidden}
 .h3-tiles i{position:absolute;background-repeat:no-repeat;transform-origin:50% 50%;backface-visibility:hidden;--g:0}
