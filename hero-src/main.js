@@ -377,6 +377,18 @@ import Lenis from 'lenis';
   const discGeo = new T.BufferGeometry(); discGeo.setAttribute('position', new T.Float32BufferAttribute(discPts, 3));
   const discLines = new T.LineSegments(discGeo, patchLines(new T.LineBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 1, depthWrite: false })));
   scene.add(discLines);
+  // Hard landscaping and furniture (pool, deck, paths, loungers, planters) are drawn as lines too.
+  // The lines live outside the yard group so they stay after the yard itself is cut away.
+  const yardLines = new T.Group(); scene.add(yardLines);
+  const yardLineMat = patchLines(new T.LineBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 1, depthWrite: false }));
+  yard.updateMatrixWorld(true);
+  yard.traverse(o => {
+    if (!o.isMesh || poolInside.includes(o)) return;
+    const g = o.geometry, m = [].concat(o.material)[0];
+    if (!(g.type === 'BoxGeometry' || g.type === 'PlaneGeometry') || m === M.hedge || m === M.palm || m.isMeshBasicMaterial) return; // no palm fronds or hedges
+    if (g.type === 'PlaneGeometry' && g.parameters.width > 100) return;
+    const l = new T.LineSegments(new T.EdgesGeometry(g, 25), yardLineMat); l.applyMatrix4(o.matrixWorld); yardLines.add(l);
+  });
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = .01; scene.add(grid);
   // Every face material, house and yard, is cut by the scan.
   const faceMats = new Set();
@@ -431,6 +443,7 @@ import Lenis from 'lenis';
     lines.forEach(l => { const o = l.userData.ext ? 1 - e : 1; l.material.opacity = o; l.visible = o > .001 && b > .001; });
     grid.material.opacity = b * .5; grid.visible = b > .001;
     const dOp = 1 - smooth(.38, .56, p); discLines.material.opacity = dOp; discLines.visible = dOp > .001 && b > .001;
+    yardLineMat.opacity = dOp; yardLines.visible = discLines.visible;
     renderer.shadowMap.enabled = b < .95;
     cameraAt(p);
     renderer.render(scene, camera);
