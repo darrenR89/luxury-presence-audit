@@ -12,17 +12,17 @@
   renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.outputEncoding = T.sRGBEncoding;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
-  scene.fog = new T.Fog(0xd9c7ae, 160, 620);
+  scene.fog = new T.Fog(0xcddcec, 160, 620);
   const camera = new T.PerspectiveCamera(32, 1, 0.5, 900);
   // Image-based light from a golden-hour sky, so glass, water and paint pick up reflections.
   {
     const skyScene = new T.Scene();
     const skyMat = new T.ShaderMaterial({ side: T.BackSide, uniforms: {}, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-      fragmentShader: 'varying vec3 v; void main(){ float h = v.y; vec3 top = vec3(.30,.47,.78); vec3 hor = vec3(1.,.80,.58); vec3 gnd = vec3(.28,.30,.22); vec3 c = h > 0. ? mix(hor, top, pow(h, .55)) : mix(hor, gnd, pow(-h, .4)); vec3 sd = normalize(vec3(-.7,.45,.55)); c += vec3(1.,.75,.45) * pow(max(dot(v, sd), 0.), 64.) * 6.; gl_FragColor = vec4(c,1.); }' });
+      fragmentShader: 'varying vec3 v; void main(){ float h = v.y; vec3 top = vec3(.22,.45,.85); vec3 hor = vec3(.86,.92,.98); vec3 gnd = vec3(.30,.33,.26); vec3 c = h > 0. ? mix(hor, top, pow(h, .55)) : mix(hor, gnd, pow(-h, .4)); vec3 sd = normalize(vec3(-.5,.75,.45)); c += vec3(1.,.97,.9) * pow(max(dot(v, sd), 0.), 96.) * 8.; gl_FragColor = vec4(c,1.); }' });
     skyScene.add(new T.Mesh(new T.SphereGeometry(10, 32, 16), skyMat));
     const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(skyScene, .02).texture; pm.dispose();
   }
@@ -38,12 +38,13 @@
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (let i = 0; i < n; i++) { const v = (Math.random() - .5) * vary; g.fillStyle = `rgba(${v > 0 ? 255 : 0},${v > 0 ? 255 : 0},${v > 0 ? 255 : 0},${Math.abs(v)})`; g.fillRect(Math.random() * w, Math.random() * h, size, size); }
   };
-  const grassT = tex(256, 256, (g, w, h) => {
-    noise(g, w, h, '#47702e', .14, 9000, 2);
+  const grassT = tex(512, 512, (g, w, h) => {
+    noise(g, w, h, '#4c6f33', .1, 30000, 2);
+    for (let i = 0; i < 40; i++) { const x = Math.random() * w, y = Math.random() * h, r = 30 + Math.random() * 70, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${Math.random() > .5 ? '90,120,50' : '40,70,30'},.18)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
     for (let i = 0; i < 2600; i++) { g.strokeStyle = `rgba(${Math.random() > .5 ? '120,170,70' : '40,80,25'},.35)`; const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - .5) * 2, y - 3 - Math.random() * 3); g.stroke(); }
     // mowing stripes
-    for (let x = 0; x < w; x += 64) { g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(x, 0, 32, h); }
-  }, 22, 22);
+    for (let x = 0; x < w; x += 128) { g.fillStyle = 'rgba(255,255,255,.03)'; g.fillRect(x, 0, 64, h); }
+  }, 16, 16);
   const woodT = tex(512, 256, (g, w, h) => {
     for (let x = 0; x < w; x += 16) {
       const l = 34 + Math.random() * 12; g.fillStyle = `hsl(26,${38 + Math.random() * 10}%,${l}%)`; g.fillRect(x, 0, 15, h);
@@ -82,15 +83,15 @@
     glow: new T.MeshStandardMaterial({ color: 0x111111, emissive: 0xffffff, emissiveMap: roomT, emissiveIntensity: .9, roughness: .05, metalness: .6 }),
     frame: new T.MeshStandardMaterial({ color: 0x1c1c1c, roughness: .5, metalness: .4 }),
     found: new T.MeshStandardMaterial({ color: 0xbdb5a8, roughness: .95 }),
-    grass: new T.MeshStandardMaterial({ map: grassT, roughness: 1, color: 0xb9c9a4, envMapIntensity: .35 }),
-    hedge: new T.MeshStandardMaterial({ color: 0x2f5a25, roughness: 1 }),
-    leaf: new T.MeshStandardMaterial({ color: 0x3b6b2a, roughness: .95 }),
+    grass: new T.MeshStandardMaterial({ map: grassT, roughness: 1, color: 0xaab89a, envMapIntensity: .3 }),
+    hedge: new T.MeshStandardMaterial({ color: 0x1f3815, roughness: 1 }),
+    leaf: new T.MeshStandardMaterial({ color: 0x24401a, roughness: 1 }),
     leaf2: new T.MeshStandardMaterial({ color: 0x4f7f34, roughness: .95 }),
     palm: new T.MeshStandardMaterial({ color: 0x4a6e2c, roughness: .9, side: T.DoubleSide }),
     trunk: new T.MeshStandardMaterial({ color: 0x7a6449, roughness: 1 }),
     deck: new T.MeshStandardMaterial({ map: deckT, roughness: .85 }),
     pave: new T.MeshStandardMaterial({ map: pavT, roughness: .9, color: 0xc9c0b2 }),
-    water: new T.MeshStandardMaterial({ map: waterT, roughness: .03, metalness: .3, envMapIntensity: 1.2, emissive: 0x0b4f6b, emissiveIntensity: .2 }),
+    water: new T.MeshStandardMaterial({ map: waterT, color: 0x9be3f2, roughness: .02, metalness: .1, envMapIntensity: 1.3, transparent: true, opacity: .78 }),
     white: new T.MeshStandardMaterial({ color: 0xffffff, roughness: .6 }),
     cushion: new T.MeshStandardMaterial({ color: 0xece4d6, roughness: 1 })
   };
@@ -133,19 +134,65 @@
   box(5.2, 2.6, .06, M.frame, 11.4, 1.9, 3.22, house, false);
   for (let i = 0; i < 6; i++) box(5.1, .03, .08, M.glass, 11.4, .8 + i * .42, 3.27, house, false);
   box(7, .3, 9, M.slab, 11.4, 4.05, -.9);
+  // soffit downlights under the overhang
+  const dl = new T.MeshBasicMaterial({ color: 0xfff1d6 });
+  for (let i = 0; i < 7; i++) { const d = new T.Mesh(new T.CircleGeometry(.09, 12), dl); d.rotation.x = Math.PI / 2; d.position.set(-6.6 + i * 2.2, 3.79, 5.7); house.add(d); }
+  // lit ceiling inside, seen through the glass
+  box(15.4, .05, 9.4, new T.MeshStandardMaterial({ color: 0x3a3029, emissive: 0xffd9a8, emissiveIntensity: .25 }), 0, 3.75, 0, house, false);
+  // parapet on the upper roof, glass balustrade on the garage roof terrace
+  const balG = new T.MeshStandardMaterial({ color: 0xbfd8e6, roughness: .05, metalness: .2, transparent: true, opacity: .35 });
+  box(6.8, 1, .04, balG, 11.4, 4.7, 3.5, house, false); box(.04, 1, 8.6, balG, 14.75, 4.7, -.9, house, false);
+  box(6.8, .05, .08, M.frame, 11.4, 5.22, 3.5, house, false); box(.08, .05, 8.6, M.frame, 14.75, 5.22, -.9, house, false);
+  const potM = new T.MeshStandardMaterial({ color: 0x3b3b3b, roughness: .7 });
   // entry steps
   for (let i = 0; i < 3; i++) box(3.2, .18, .7, M.stone, 3, .09 + i * .18 * 0 + .09 * i, 7.2 - i * .7, house);
 
   // Yard: lawn, terrace, pool, loungers, hedges, trees and palms.
   const ground = new T.Mesh(new T.PlaneGeometry(400, 400), M.grass); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; yard.add(ground);
   const terrace = new T.Mesh(new T.PlaneGeometry(26, 6), M.pave); terrace.rotation.x = -Math.PI / 2; terrace.position.set(2, .02, 9); terrace.receiveShadow = true; yard.add(terrace);
-  box(15, .18, 7.6, M.stone, -2.5, .09, 15.6, yard);              // pool coping
-  const pool = new T.Mesh(new T.PlaneGeometry(13.4, 6), M.water); pool.rotation.x = -Math.PI / 2; pool.position.set(-2.5, .19, 15.6); yard.add(pool);
+  const tileT = tex(128, 128, (g, w, h) => { g.fillStyle = '#9fd6e2'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 8, 4);
+  const tile = new T.MeshStandardMaterial({ map: tileT, roughness: .4 });
+  const wall = tile.clone(); wall.side = T.BackSide;
+  const basin = new T.Mesh(new T.BoxGeometry(13.4, 1.6, 6), [wall, wall, new T.MeshBasicMaterial({ visible: false }), wall, wall, wall]); basin.position.set(-2.5, -.6, 15.6); yard.add(basin);
+  const pool = new T.Mesh(new T.PlaneGeometry(13.4, 6), M.water); pool.rotation.x = -Math.PI / 2; pool.position.set(-2.5, .1, 15.6); yard.add(pool);
+  const coping = (w, d, x, z) => box(w, .12, d, M.stone, x, .16, z, yard);
+  coping(15, .8, -2.5, 12.2); coping(15, .8, -2.5, 19); coping(.8, 6, -9.6, 15.6); coping(.8, 6, 4.6, 15.6);
+  for (let i = 0; i < 3; i++) box(2.2, .1, .5, tile, -8.2 + 0 * i, -.15 - i * .3, 13 + i * .5, yard, false);   // pool steps
+  const lamp = new T.PointLight(0x7fe8ff, .5, 8); lamp.position.set(-2.5, -.4, 15.6); yard.add(lamp);
   const deck = new T.Mesh(new T.PlaneGeometry(7, 8), M.deck); deck.rotation.x = -Math.PI / 2; deck.position.set(9, .03, 15.6); deck.receiveShadow = true; yard.add(deck);
   for (let i = 0; i < 3; i++) { const l = new T.Group(); l.position.set(7.4 + i * 1.6, 0, 15.2); yard.add(l); box(1, .35, 2.2, M.white, 0, .3, 0, l); box(.9, .14, 2, M.cushion, 0, .54, 0, l); const back = box(.9, .1, .9, M.cushion, 0, .85, -.8, l); back.rotation.x = .9; }
   const driveway = new T.Mesh(new T.PlaneGeometry(7, 30), M.pave); driveway.rotation.x = -Math.PI / 2; driveway.position.set(11.4, .02, 18); driveway.receiveShadow = true; yard.add(driveway);
-  [[-17, 2, 34, 1.3], [26, 2, 34, 1.3]].forEach(([x, z, len, h]) => { const vert = x !== -2.5; box(vert ? 1.4 : len, h, vert ? len : 1.4, M.hedge, x, h / 2, z, yard); });
-  // A lumpy sphere reads as foliage rather than a polygon.
+  const hedgeRow = (x, z, len, h) => {
+    box(1.3, h, len, M.hedge, x, h / 2, z, yard);
+    for (let i = -len / 2 + 1.2; i < len / 2; i += 2.2) { const m = new T.Mesh(crowns[0], M.foliage); m.scale.set(.32, h / 4.4, .5); m.position.set(x, h / 2 + .1, z + i); m.rotation.y = Math.random() * 6; m.receiveShadow = true; m.castShadow = true; yard.add(m); }
+  };
+  const leafT = tex(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    for (let i = 0; i < 160; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 110, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r;
+      g.save(); g.translate(x, y); g.rotate(Math.random() * Math.PI * 2);
+      g.fillStyle = `hsl(${85 + Math.random() * 25},${30 + Math.random() * 25}%,${20 + Math.random() * 22}%)`;
+      g.beginPath(); g.ellipse(0, 0, 9 + Math.random() * 6, 4 + Math.random() * 2, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    }
+  });
+  leafT.wrapS = leafT.wrapT = T.ClampToEdgeWrapping;
+  M.foliage = new T.MeshStandardMaterial({ map: leafT, alphaTest: .4, alphaToCoverage: true, side: T.DoubleSide, roughness: .95, envMapIntensity: .5 });
+  // Many small cards in a volume; each card's normal points away from the centre, so the crown shades like a whole.
+  const foliage = (n, sx, sy, sz, card = 1.6) => {
+    const pos = [], nor = [], uv = [], idx = [], q = new T.Quaternion(), e = new T.Euler(), c = new T.Vector3(), o = new T.Vector3();
+    for (let i = 0; i < n; i++) {
+      do { c.set(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1); } while (c.lengthSq() > 1);
+      const nrm = c.clone().normalize(); c.set(c.x * sx, c.y * sy, c.z * sz);
+      q.setFromEuler(e.set(Math.random() * 6.3, Math.random() * 6.3, Math.random() * 6.3));
+      const b = pos.length / 3, sz2 = card * (.7 + Math.random() * .6);
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([u, v]) => { o.set(u * sz2 / 2, v * sz2 / 2, 0).applyQuaternion(q).add(c); pos.push(o.x, o.y, o.z); nor.push(nrm.x, nrm.y + .3, nrm.z); uv.push((u + 1) / 2, (v + 1) / 2); });
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+    }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    geo.attributes.normal.array.forEach((_, i, a) => { if (i % 3 === 0) { const l = Math.hypot(a[i], a[i + 1], a[i + 2]); a[i] /= l; a[i + 1] /= l; a[i + 2] /= l; } });
+    return geo;
+  };
+  const crowns = [foliage(260, 2.6, 2.1, 2.6), foliage(220, 2.2, 2.4, 2.2), foliage(300, 3, 2, 2.8)];
   const leafy = r => {
     const geo = new T.SphereGeometry(r, 28, 18), pos = geo.attributes.position, v = new T.Vector3(), k = Math.random() * 10;
     for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const u = v.clone().normalize(); const n = 1 + .16 * Math.sin(u.x * 5 + k) * Math.cos(u.z * 4.3 + k) + .08 * Math.sin(u.y * 11 + u.x * 7 + k); v.multiplyScalar(n); pos.setXYZ(i, v.x, v.y, v.z); }
@@ -154,7 +201,9 @@
   const tree = (x, z, s = 1) => {
     const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); yard.add(g);
     const tr = new T.Mesh(new T.CylinderGeometry(.18, .28, 3, 8), M.trunk); tr.position.y = 1.5; tr.castShadow = true; g.add(tr);
-    for (let i = 0; i < 9; i++) { const m = new T.Mesh(leafy(1.1 + Math.random() * .8), Math.random() > .5 ? M.leaf : M.leaf2); m.position.set((Math.random() - .5) * 2.6, 3.4 + Math.random() * 2, (Math.random() - .5) * 2.6); m.castShadow = true; m.receiveShadow = true; g.add(m); }
+    const core = new T.Mesh(leafy(1.7), M.leaf); core.position.y = 4.4; core.castShadow = true; g.add(core);   // dark core fills gaps
+    for (let i = 0; i < 3; i++) { const m = new T.Mesh(crowns[(Math.random() * 3) | 0], M.foliage); m.position.set((Math.random() - .5) * 1.6, 4.2 + Math.random() * 1.2, (Math.random() - .5) * 1.6); m.rotation.y = Math.random() * 6; m.castShadow = true; m.receiveShadow = true; g.add(m); }
+    const br = new T.Mesh(new T.CylinderGeometry(.06, .1, 1.8, 6), M.trunk); br.position.set(.4, 3.3, 0); br.rotation.z = -.7; g.add(br);
   };
   const frondT = tex(512, 128, (g, w, h) => {
     g.clearRect(0, 0, w, h); g.strokeStyle = '#3f5f22'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
@@ -168,10 +217,12 @@
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) + 2.3, y = pos.getY(i); pos.setXYZ(i, x, .55 * x - .16 * x * x, y); }
     geo.rotateX(-Math.PI / 2 * 0); geo.computeVertexNormals(); return geo;
   })();
+  const barkT = tex(64, 256, (g, w, h) => { g.fillStyle = '#7d6a52'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 7) { g.fillStyle = `rgba(40,30,20,${.25 + Math.random() * .2})`; g.fillRect(0, y, w, 2); g.fillStyle = 'rgba(255,240,220,.08)'; g.fillRect(0, y + 2, w, 2); } }, 4, 6);
+  M.bark = new T.MeshStandardMaterial({ map: barkT, roughness: 1 });
   const palm = (x, z, h = 11, lean = .25) => {
     const g = new T.Group(); g.position.set(x, 0, z); yard.add(g);
     const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push(new T.Vector3(Math.sin(t * 1.4) * lean * h * .3, t * h, 0)); }
-    const curve = new T.CatmullRomCurve3(pts), trunk = new T.Mesh(new T.TubeGeometry(curve, 24, .22, 8), M.trunk); trunk.castShadow = true; g.add(trunk);
+    const curve = new T.CatmullRomCurve3(pts), trunk = new T.Mesh(new T.TubeGeometry(curve, 24, .22, 10), M.bark); trunk.castShadow = true; g.add(trunk);
     const top = curve.getPoint(1);
     for (let i = 0; i < 14; i++) {
       const f = new T.Mesh(frondGeo, M.palm);
@@ -180,6 +231,9 @@
     }
     g.rotation.y = Math.random() * Math.PI * 2;
   };
+  hedgeRow(-17, 2, 34, 1.4); hedgeRow(26, 2, 34, 1.4);
+  // planters by the entry
+  [[1, 7.6], [5, 7.6], [-7.6, 7.2]].forEach(([x, z]) => { box(.9, .9, .9, potM, x, .45, z, yard); const m = new T.Mesh(crowns[1], M.foliage); m.scale.setScalar(.32); m.position.set(x, 1.6, z); m.castShadow = true; yard.add(m); });
   palm(-12, 4, 12, .3); palm(-11, -6, 14, .2); palm(17, 6, 11, .35); palm(16, -8, 13, .25); palm(-13.5, 14, 10, .4);
   tree(-17, -14, 1.3); tree(6, -13, 1.4); tree(-4, -14, 1.2); tree(22, -12, 1.5); tree(-20, 10, 1.2); tree(25, 16, 1.3);
 
@@ -187,13 +241,17 @@
   for (let i = 0; i < 9; i++) { const a = -1.2 + i * .45, r = 270 + Math.random() * 60; const hill = new T.Mesh(new T.SphereGeometry(1, 24, 12), hillMat); hill.scale.set(70 + Math.random() * 50, 14 + Math.random() * 16, 40); hill.position.set(Math.sin(a) * r, -4, -Math.cos(a) * r); yard.add(hill); }
   // Background trees only behind the house, never between it and the camera.
   for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, r = 45 + Math.random() * 40; if (Math.cos(a) < .25) continue; tree(Math.sin(a) * r, -Math.cos(a) * r * .9, 1.4 + Math.random()); }
+  const aoT = tex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); const gr = g.createRadialGradient(64, 64, 10, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(.7, 'rgba(0,0,0,.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  aoT.wrapS = aoT.wrapT = T.ClampToEdgeWrapping;
+  const ao = (w, d, x, z, o = .55) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: aoT, transparent: true, opacity: o, depthWrite: false, color: 0x000000 })); m.rotation.x = -Math.PI / 2; m.position.set(x, .035, z); m.renderOrder = 1; yard.add(m); };
+  ao(24, 17, 0, .4, .45); ao(10, 13, 11.4, -.9, .4); ao(10, 4, 9.4, 15.6, .25);
   // ---------- light ----------
-  const hemi = new T.HemisphereLight(0xcfe0ff, 0x5b6b3c, .75); scene.add(hemi);
-  const sun = new T.DirectionalLight(0xffd3a0, 2.4); sun.position.set(-34, 26, 26); sun.target.position.set(0, 0, 2);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+  const hemi = new T.HemisphereLight(0xdbe8ff, 0x6f7a55, .6); scene.add(hemi);
+  const sun = new T.DirectionalLight(0xfff3e2, 2.7); sun.position.set(-30, 46, 30); sun.target.position.set(0, 0, 2);
+  sun.castShadow = true; sun.shadow.mapSize.set(innerWidth > 800 ? 4096 : 2048, innerWidth > 800 ? 4096 : 2048); sun.shadow.radius = 3; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 30, bottom: -30, near: 5, far: 120 });
   scene.add(sun, sun.target);
-  const fill = new T.DirectionalLight(0x9fb8ff, .35); fill.position.set(30, 18, -20); scene.add(fill);
+  const fill = new T.DirectionalLight(0xbcd2ff, .3); fill.position.set(30, 18, -20); scene.add(fill);
 
   // ---------- blueprint layer ----------
   // Every house part gets a line drawing of its edges; the foundation is drawn in gold.
@@ -206,7 +264,7 @@
   });
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = .01; scene.add(grid);
   const fade = [];   // materials that fade out, with their starting state
-  const reg = (root, kind) => root.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (!fade.some(f => f.m === m)) fade.push({ m, kind, op: 1 }); }); });
+  const reg = (root, kind) => root.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => { if (!fade.some(f => f.m === m)) fade.push({ m, kind, op: m.opacity, tr: m.transparent, dw: m.depthWrite }); }); });
   reg(yard, 'yard'); reg(house, 'house');
 
   // ---------- notes pinned to the house ----------
@@ -247,9 +305,9 @@
     stage.style.setProperty('--p', p.toFixed(3)); stage.style.setProperty('--b', b.toFixed(3));
     fade.forEach(f => {
       const o = f.kind === 'yard' ? 1 - y : lerp(1, .07, b);
-      const tr = o < .999;
+      const tr = f.tr || o < .999; // keep materials that were see-through from the start that way
       if (f.m.transparent !== tr) { f.m.transparent = tr; f.m.needsUpdate = true; }
-      f.m.opacity = o; f.m.depthWrite = o > .5;
+      f.m.opacity = f.op * o; f.m.depthWrite = f.dw && o > .5;
     });
     yard.visible = y < .999;
     lines.forEach(l => { l.material.opacity = b; l.visible = b > .001; });
