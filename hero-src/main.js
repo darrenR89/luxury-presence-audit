@@ -409,7 +409,7 @@ import Lenis from 'lenis';
 
   // Every face material is cut by the scan. A plain white "clay" material stands in for all of
   // them during the first stage of the rebuild.
-  const clay = new T.MeshStandardMaterial({ color: 0xf1eee8, roughness: .85 });
+  const clay = new T.MeshStandardMaterial({ color: 0xd8d4cc, roughness: .9 });
   const faceMats = new Set(), clayable = [];
   [house, yard, extras].forEach(root => root.traverse(o => {
     if (!o.isMesh) return;
@@ -434,7 +434,7 @@ import Lenis from 'lenis';
   const KEYS = [ // p, azimuth°, elevation°, distance, target [x,y,z], field of view
     [.36, 24, 18, 74, [0, 0, 3], 32],          // the whole model on its plinth
     [.5, 8, 12, 36, [0, 2.4, -2], 34],          // closing in while the scan runs
-    [1, 0, 89.5, 44, [0, 0, -5.2], 32]          // straight down: the floor plan
+    [1, 0, 89.5, 52, [0, 0, -4.6], 32]          // straight down: the floor plan
   ];
   const tgt = new T.Vector3(), pos = new T.Vector3(), mPos = new T.Vector3(), mTgt = new T.Vector3();
   function keyAt(p) {
