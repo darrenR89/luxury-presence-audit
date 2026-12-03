@@ -458,8 +458,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   { // a soft pool of studio light on the floor, with a contact shadow under the plinth
     const poolT = tex(512, 512, (g, w, h) => {
       g.clearRect(0, 0, w, h); const c = w / 2, rr = c * (R / 80);
-      let gr = g.createRadialGradient(c, c, 0, c, c, c); gr.addColorStop(0, 'rgba(255,244,226,.30)'); gr.addColorStop(.45, 'rgba(255,244,226,.16)'); gr.addColorStop(1, 'rgba(255,244,226,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-      gr = g.createRadialGradient(c, c, rr * .9, c, c, rr * 1.25); gr.addColorStop(0, 'rgba(0,0,0,.7)'); gr.addColorStop(.25, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      let gr = g.createRadialGradient(c, c, rr * .9, c, c, rr * 1.25); gr.addColorStop(0, 'rgba(0,0,0,.7)'); gr.addColorStop(.25, 'rgba(0,0,0,.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     });
     poolT.wrapS = poolT.wrapT = T.ClampToEdgeWrapping;
     floorM = new T.MeshBasicMaterial({ map: poolT, transparent: true, depthWrite: false, toneMapped: false });
