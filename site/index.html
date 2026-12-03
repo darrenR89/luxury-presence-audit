@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796331093">
-<link rel="stylesheet" href="styles.css?v=1796331093">
-<link rel="stylesheet" href="builder.css?v=1796331093">
-<link rel="stylesheet" href="hero.css?v=1796331093">
+<link rel="stylesheet" href="tokens.css?v=1796331702">
+<link rel="stylesheet" href="styles.css?v=1796331702">
+<link rel="stylesheet" href="builder.css?v=1796331702">
+<link rel="stylesheet" href="hero.css?v=1796331702">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -208,32 +208,34 @@
 
     <div class="spec">
       <div>
-        <h3 style="color:#fff">A card on both platforms</h3>
-        <p style="color:rgba(255,255,255,.72);font-size:15px">A listing card I designed with their tokens. The parts and text match, and the layout follows each platform.</p>
+        <h3 style="color:#fff">Showing the work an AI did</h3>
+        <p style="color:rgba(255,255,255,.72);font-size:15px">Agents already have AI drafting posts, sorting contacts and fixing SEO for them. I'd give that work a single pattern, spec'd once and built natively in the dashboard and the app, in the AI purple the tokens already define.</p>
         <ol class="anat">
-          <li><span>Photo and status</span></li>
-          <li><span>Labelled like and share buttons</span></li>
-          <li><span>Price</span></li>
-          <li><span>Facts from <code>formatFacts()</code>: "3 bd · 3 ba · 2,860 sqft"</span></li>
-          <li><span>Address from <code>formatAddress()</code></span></li>
-          <li><span>Main action, app only</span></li>
+          <li><span>An AI colour role from the copilot tokens, replacing the gold button</span></li>
+          <li><span>Progress while it works, with a way to stop it</span></li>
+          <li><span>Nothing reaches a client until the agent approves it</span></li>
+          <li><span>When it isn't sure, it says why and asks</span></li>
+          <li><span>Anything already applied can be undone</span></li>
         </ol>
       </div>
-      <div class="platform"><div class="plabel"><span>Web</span><span>Base UI + Tailwind</span></div>
-        <article class="lp-listing">
-          <div class="media"><div class="house"></div><span class="lp-badge lp-badge--onmedia"><i></i>Active</span>
-            <div class="acts"><button class="icon-btn" aria-label="Like 708 Hampton Dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg></button><button class="icon-btn" aria-label="Share 708 Hampton Dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div></div>
-          <div><div class="price">$2,799,999</div><div class="facts">3 bd · 3 ba · 2,860 sqft</div><div class="addr">708 Hampton Dr, Venice, CA 90291</div></div>
-        </article>
+      <div class="platform"><div class="plabel"><span>Dashboard</span><span>React + styled-components</span></div>
+        <div class="ai-feed">
+          <div class="ai-head"><span class="ai-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Done for you<i class="pin">1</i></span><span class="small mute">Today</span></div>
+          <div class="ai-row run"><div><b>Drafting social posts for 708 Hampton Dr</b><span class="ai-bar"><i style="width:66%"></i></span><span class="small mute">2 of 3 written</span></div><button class="ai-txt" type="button">Stop</button><i class="pin">2</i></div>
+          <div class="ai-row"><div><b>3 posts ready</b><span class="small mute">Instagram, Facebook, LinkedIn</span></div><button class="ai-btn" type="button">Review</button><i class="pin">3</i></div>
+          <div class="ai-row ask"><div><b>Is S. Chen the same person as Sarah Chen?</b><span class="small mute">Same phone number, different emails</span></div><div class="ai-pair"><button class="ai-btn" type="button">Merge</button><button class="ai-txt" type="button">Keep both</button></div><i class="pin">4</i></div>
+          <div class="ai-row"><div><b>23 SEO fixes applied</b><span class="small mute">Titles and image descriptions on 12 pages</span></div><button class="ai-txt" type="button">Undo</button><i class="pin">5</i></div>
+        </div>
       </div>
       <div class="platform"><div class="plabel"><span>App</span><span>React Native</span></div>
-        <div class="phone"><div class="scr">
-          <article class="lp-listing native">
-            <div class="media"><div class="house"></div><span class="lp-badge lp-badge--onmedia"><i></i>Active</span>
-              <div class="acts"><button class="icon-btn" aria-label="Like 708 Hampton Dr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg></button></div></div>
-            <div><div class="price">$2,799,999</div><div class="facts">3 bd · 3 ba · 2,860 sqft</div><div class="addr">708 Hampton Dr, Venice, CA 90291</div></div>
-            <div class="cta-row"><a class="lp-btn lp-btn--tonal" href="#approach">Share</a><a class="lp-btn lp-btn--fill" href="#approach">Ask your agent</a></div>
-          </article>
+        <div class="phone"><div class="scr ai-scr">
+          <div class="ai-ntop"><span class="ai-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Done for you</span></div>
+          <div class="ai-group">
+            <div class="ai-cell"><span class="ai-dot"></span><div><b>3 posts ready</b><span>Tap to review before posting</span></div><span class="ai-chev">›</span></div>
+            <div class="ai-cell ask"><span class="ai-dot"></span><div><b>Check 1 contact</b><span>S. Chen or Sarah Chen?</span></div><span class="ai-chev">›</span></div>
+            <div class="ai-cell"><span class="ai-dot done"></span><div><b>23 SEO fixes applied</b><span>Undo</span></div><span class="ai-chev">›</span></div>
+          </div>
+          <div class="ai-toast"><span class="ai-spin"></span><span>Writing post 3 of 3</span><button type="button">Stop</button></div>
         </div></div>
       </div>
     </div>
@@ -243,10 +245,7 @@
       <div class="grid g3">
         <div class="lp-card"><h4>Status</h4><div class="words"><span class="lp-badge lp-badge--success"><i></i>Active</span><span class="lp-badge lp-badge--warning"><i></i>Pending</span><span class="lp-badge lp-badge--neutral"><i></i>Sold</span><span class="lp-badge lp-badge--info"><i></i>Coming soon</span><span class="lp-badge lp-badge--ai"><i></i>Suggested</span></div><p class="small mute" style="margin-top:12px">Covers listings, websites, campaigns and leads.</p></div>
         <div class="lp-card"><h4>Empty states</h4><div class="lp-empty"><div class="ill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg></div><b style="font-size:15px">No collaborations yet</b><p class="small mute" style="margin:4px 0 12px">Invite your agent to share homes, notes and searches.</p><a class="lp-btn lp-btn--fill" href="#approach">Invite your agent</a></div></div>
-        <div class="lp-ai"><span class="lp-badge lp-badge--ai"><i></i>Done for you</span><h4 style="margin:12px 0 4px">Ready for your review</h4>
-          <div class="row"><span class="small">3 social posts drafted</span><a class="lp-btn lp-btn--tonal" style="height:32px" href="#approach">Review</a></div>
-          <div class="row"><span class="small">2 contacts re-sorted</span><a class="lp-btn lp-btn--tonal" style="height:32px" href="#approach">Review</a></div>
-          <div class="row"><span class="small mute">23 SEO fixes applied</span><span class="lp-badge lp-badge--success">Done</span></div></div>
+        <div class="lp-card"><h4>Formatting</h4><table class="fmt"><tr><td><code>2860</code></td><td>2,860 sqft</td></tr><tr><td><code>beds: 3, baths: 3</code></td><td>3 bd · 3 ba</td></tr><tr><td><code>"--"</code></td><td>Not listed</td></tr><tr><td><code>VENICE</code></td><td>Venice</td></tr></table><p class="small mute" style="margin:10px 0 0">One set of helpers, called by the web, the app and agent sites.</p></div>
       </div>
     </details>
   </div>
@@ -257,7 +256,7 @@
     <div class="sec-head">
       <div><p class="num">2.2 · The infrastructure</p><h2>Where the system lives</h2></div>
       <div>
-        <p class="intro">Their token package already turns JSON into CSS and JavaScript. I'd build on that so every product reads from it, the older agent sites included, and so AI tools get the same rules people do.</p>
+        <p class="intro">Your token package already turns JSON into CSS and JavaScript. I'd build on it until every product reads from it, older agent sites included, with AI tools working from the same rules as the people around them.</p>
       </div>
     </div>
     <div class="infra">
@@ -419,7 +418,7 @@
 
     <details class="acc">
       <summary>The token system, as shipped</summary>
-      <p class="small">The home-search app sends about 1,000 CSS variables with every page. They look exported from Figma Variables, with Material 3 style names. This page uses their values.</p>
+      <p class="small">The home-search app sends about 1,000 CSS variables with every page. They look like an export from Figma Variables, with Material 3 style names. This page uses your values.</p>
       <div class="tiers">
         <div class="tier"><div class="lbl">Base</div><code>--color-brand-accent-50</code><code>--color-functional-red-70</code><code>--color-neutral-opacity-black-40</code><code>--color-copilot-40</code></div>
         <div class="tier"><div class="lbl">Semantic</div><code>--system-surface-surface</code><code>--system-on-surface-on-surface-variant</code><code>--system-functional-alert-alert-container</code><code>--state-hover-04</code></div>
@@ -437,14 +436,14 @@
         <div class="cx"><div class="sample" style="color:#e5b86c">Featured</div><div class="meta"><code>brand-accent-accent</code><span class="lp-badge lp-badge--alert">1.8:1</span></div></div>
         <div class="cx"><div class="sample" style="color:#6d4e36">Featured</div><div class="meta"><code>on-accent-variant</code><span class="lp-badge lp-badge--success">7.5:1</span></div></div>
       </div>
-      <p class="small mute" style="margin-top:12px">Contrast on white, worked out from the shipped values. The fix for the gold is already in their palette: <code>on-accent-variant</code>.</p>
+      <p class="small mute" style="margin-top:12px">Contrast on white, worked out from the shipped values. The fix for the gold is already in your palette: <code>on-accent-variant</code>.</p>
       <p class="small" style="margin-top:16px"><b>Leftovers to clean up:</b> number-only tokens (<code>--12</code>, <code>--r24</code>, <code>--number-negative--8</code>), shadcn names next to the real ones (<code>--border</code>, <code>--muted</code>, <code>--sidebar-primary</code>), fixed sizes in components (<code>text-[34px]</code>) and a placeholder font called <code>'ABC'</code>.</p>
     </details>
 
     <details class="acc">
       <summary>How I did this, and sources</summary>
-      <p class="small">On 2 December 2026 I looked at agent websites (Jade Mills, Carlin Wright, Aaron Kirman and SERHANT) in a browser, used home search as a signed-in client on Jade Mills' site, used the iOS app through iPhone Mirroring as the same client, and stepped through the public agent walkthrough frame by frame. I didn't have access to their Figma, repos or an agent account, and the design system packages are now private, so I haven't seen the component library itself. Contrast ratios are my own calculations.</p>
-      <p class="small">The page uses Luxury Presence's token values (<code>tokens.css</code>). The components on it are my own, designed in their style. Screenshots are of public pages and my client account. The house in the opening photo is by Alejandra Cifre González on Unsplash, and the 3D model is my own reconstruction of it. Photos in the builder are from Unsplash, the map uses OpenStreetMap, and the agent and her listings are made up.</p>
+      <p class="small">On 2 December 2026 I looked at agent websites (Jade Mills, Carlin Wright, Aaron Kirman and SERHANT) in a browser, used home search as a signed-in client on Jade Mills' site, used the iOS app through iPhone Mirroring as the same client, and stepped through the public agent walkthrough frame by frame. I didn't have access to your Figma, repos or an agent account, and the design system packages are now private, so I haven't seen the component library itself. Contrast ratios are my own calculations.</p>
+      <p class="small">The page uses your token values (<code>tokens.css</code>). The components on it are my own, designed in your style. Screenshots are of public pages and my client account. The house in the opening photo is by Alejandra Cifre González on Unsplash, and the 3D model is my own reconstruction of it. Photos in the builder are from Unsplash, the map uses OpenStreetMap, and the agent and her listings are made up.</p>
       <div class="grid g3" style="margin-top:16px">
         <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/7c474bc5-b6a3-4ed7-8a90-eda4228df54d">The role: Staff Product Designer, Design Systems</a>
         <a class="lp-card small" href="https://jobs.lever.co/luxurypresence/c0adcc22-3482-4da5-aea3-ffc87121f3fe">The stack: Sr. Mobile Engineer post</a>
@@ -459,8 +458,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796331093"></script>
-<script src="house3d.js?v=1796331093"></script>
-<script src="builder.js?v=1796331093"></script>
+<script src="island.js?v=1796331702"></script>
+<script src="house3d.js?v=1796331702"></script>
+<script src="builder.js?v=1796331702"></script>
 </body>
 </html>
