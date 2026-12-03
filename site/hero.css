@@ -13,7 +13,8 @@
 .h3-top{position:relative;z-index:3}
 .h3-copy{position:relative;z-index:2;pointer-events:none;opacity:clamp(0,calc(1 - (var(--p) - .06) * 6),1);transform:translateY(calc(max(0, var(--p) - .06) * -160px))}
 .h3-copy{text-align:center}
-.h3-copy>*{max-width:620px;margin-left:auto;margin-right:auto}
+.h3-copy>*{max-width:620px}
+.h3 .h3-copy>*{margin-left:auto !important;margin-right:auto !important}
 .h3-copy h1{max-width:760px}
 .h3-copy .eyebrow{margin-top:40px}
 .h3-copy h1{font-size:clamp(42px,5.4vw,78px);text-shadow:0 2px 30px rgba(0,0,0,.35)}
