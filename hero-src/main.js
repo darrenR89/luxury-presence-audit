@@ -251,18 +251,19 @@ import Lenis from 'lenis';
   // Yard: lawn, terrace, pool, loungers, hedges, trees and palms.
   const R = 27;
   const ground = new T.Mesh(new T.CircleGeometry(R, 128), M.grass); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; yard.add(ground);
-  const plinthM = new T.MeshStandardMaterial({ color: 0x1e1c1a, roughness: .9, envMapIntensity: .4 });
+  const plinthM = new T.MeshStandardMaterial({ color: 0x1e1c1a, roughness: .9, envMapIntensity: .4, side: T.DoubleSide }); // inside shows as the scan cuts down
   const plinth = new T.Mesh(new T.CylinderGeometry(R, R * .985, 2.4, 128, 1, true), plinthM); plinth.position.y = -1.2; plinth.receiveShadow = true; yard.add(plinth);
   const lip = new T.Mesh(new T.TorusGeometry(R, .12, 8, 160), new T.MeshStandardMaterial({ color: 0xe5b86c, roughness: .35, metalness: .6 })); lip.rotation.x = Math.PI / 2; lip.position.y = .02; yard.add(lip);
   const terrace = new T.Mesh(new T.PlaneGeometry(26, 6), M.pave); terrace.rotation.x = -Math.PI / 2; terrace.position.set(2, .02, 9); terrace.receiveShadow = true; yard.add(terrace);
   const tileT = tex(128, 128, (g, w, h) => { g.fillStyle = '#9fd6e2'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i <= w; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 8, 4);
   const tile = new T.MeshStandardMaterial({ map: tileT, roughness: .4 });
   const wall = tile.clone(); wall.side = T.BackSide;
-  const basin = new T.Mesh(new T.BoxGeometry(13.4, 1.6, 6), [wall, wall, new T.MeshBasicMaterial({ visible: false }), wall, wall, wall]); basin.position.set(-2.5, -.6, 15.6); yard.add(basin);
+  const basin = new T.Mesh(new T.BoxGeometry(13.4, 1.6, 6), [wall, wall, new T.MeshBasicMaterial({ visible: false }), new T.MeshStandardMaterial({ color: 0x1e1c1a, roughness: .9, side: T.BackSide }), wall, wall]); basin.position.set(-2.5, -.6, 15.6); yard.add(basin);
   const pool = new T.Mesh(new T.PlaneGeometry(13.4, 6), M.water); pool.rotation.x = -Math.PI / 2; pool.position.set(-2.5, .1, 15.6); yard.add(pool);
   const coping = (w, d, x, z) => box(w, .12, d, M.stone, x, .16, z, yard);
   coping(15, .8, -2.5, 12.2); coping(15, .8, -2.5, 19); coping(.8, 6, -9.6, 15.6); coping(.8, 6, 4.6, 15.6);
-  for (let i = 0; i < 3; i++) box(2.2, .1, .5, tile, -8.2 + 0 * i, -.15 - i * .3, 13 + i * .5, yard, false);   // pool steps
+  const poolInside = [basin];
+  for (let i = 0; i < 3; i++) poolInside.push(box(2.2, .1, .5, tile, -8.2, -.15 - i * .3, 13 + i * .5, yard, false));   // pool steps
   const lamp = new T.PointLight(0x7fe8ff, 6, 9, 2); lamp.position.set(-2.5, -.4, 15.6); yard.add(lamp);
   const deck = new T.Mesh(new T.PlaneGeometry(7, 8), M.deck); deck.rotation.x = -Math.PI / 2; deck.position.set(9, .03, 15.6); deck.receiveShadow = true; yard.add(deck);
   for (let i = 0; i < 3; i++) { const l = new T.Group(); l.position.set(7.4 + i * 1.6, 0, 15.2); yard.add(l); box(1, .35, 2.2, M.white, 0, .3, 0, l); box(.9, .14, 2, M.cushion, 0, .54, 0, l); const back = box(.9, .1, .9, M.cushion, 0, .85, -.8, l); back.rotation.x = .9; }
@@ -417,7 +418,8 @@ import Lenis from 'lenis';
 
     stage.style.setProperty('--p', p.toFixed(3)); stage.style.setProperty('--b', b.toFixed(3));
     bgU.uB.value = smooth(.15, .45, p);
-    yard.visible = scanU.value > .1; // once the lawn is cut away, nothing below it (pool walls, steps) should show
+    yard.visible = scanU.value > -2.6; // the scan carries on down through the plinth, like cutting through a model
+    poolInside.forEach(m => { m.visible = scanU.value > .12; }); // the pool's insides never show once the water is cut
     lines.forEach(l => { const o = l.userData.ext ? 1 - e : 1; l.material.opacity = o; l.visible = o > .001 && b > .001; });
     grid.material.opacity = b * .5; grid.visible = b > .001;
     renderer.shadowMap.enabled = b < .95;
