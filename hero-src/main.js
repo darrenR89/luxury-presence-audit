@@ -503,7 +503,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // dimension lines around the podium, like a drawing: overall width and depth
   const dimMat = new T.LineBasicMaterial({ color: 0xe5b86c, transparent: true, opacity: 0, depthTest: false });
   const dims = (() => {
-    const pts = [], seg = (a, b) => pts.push(...a, ...b), X0 = -9.45, X1 = 9.45, Z0 = -10.75, Z1 = .45, Y = -.9, zW = Z0 - 2.2, xD = X0 - 2.2;
+    const pts = [], seg = (a, b) => pts.push(...a, ...b), X0 = -9.45, X1 = 9.45, Z0 = -10.75, Z1 = .45, Y = -.9, zW = Z0 - 1.8, xD = X0 - 1.2;
     seg([X0, Y, Z0 - .4], [X0, Y, zW - .6]); seg([X1, Y, Z0 - .4], [X1, Y, zW - .6]); seg([X0, Y, zW], [X1, Y, zW]);
     seg([X0 - .4, Y, zW + .4], [X0 + .4, Y, zW - .4]); seg([X1 - .4, Y, zW + .4], [X1 + .4, Y, zW - .4]);
     seg([X0 - .4, Y, Z0], [xD - .6, Y, Z0]); seg([X0 - .4, Y, Z1], [xD - .6, Y, Z1]); seg([xD, Y, Z0], [xD, Y, Z1]);
