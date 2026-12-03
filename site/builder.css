@@ -37,7 +37,17 @@
 #bld-tokens span{text-align:right;white-space:nowrap}
 #bld-tokens li.chg{animation:bchg 2.4s ease-in-out 2}
 @keyframes bchg{0%,100%{background:transparent}50%{background:var(--color-brand-accent-20)}}
-#bld-guard{display:grid;gap:6px;font-size:13px;margin-top:10px;padding-top:10px;border-top:1px solid var(--system-border-solid-subtle)}
+#bld-guard{display:grid;gap:6px;font-size:13px}
+.bld-h-rule{margin-top:14px;padding-top:12px;border-top:1px solid var(--system-border-solid-subtle)}
+/* Tokens tucked into an accordion so the panel stays short; the summary says how many changed */
+.bld-tok{margin-top:14px;border-top:1px solid var(--system-border-solid-subtle);padding-top:12px}
+.bld-tok>summary{cursor:pointer;list-style:none;margin:0;align-items:center}
+.bld-tok>summary::-webkit-details-marker{display:none}
+.bld-tok>summary::after{content:"+";font-size:16px;font-weight:400;letter-spacing:0;line-height:1;margin-left:8px;transition:transform .2s}
+.bld-tok[open]>summary::after{transform:rotate(45deg)}
+.bld-tok>summary em{margin-left:auto}
+.bld-tok>summary:focus-visible{outline:2px solid #000;outline-offset:3px;border-radius:4px}
+.bld-tok[open] #bld-tokens{margin-top:8px}
 #bld-guard div{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .bld-stage{background:repeating-conic-gradient(#f4f4f4 0 25%,#fafafa 0 50%) 0 0/22px 22px;padding:22px;display:flex;justify-content:center;align-items:flex-start;min-width:0}
 

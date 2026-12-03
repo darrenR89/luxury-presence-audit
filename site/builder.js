@@ -322,6 +322,8 @@
       const v = t[k], isColor = v.startsWith('#'), chg = lastTokens[k] !== undefined && lastTokens[k] !== v;
       return `<li class="${chg ? 'chg' : ''}"><code>${k.replace('--brand-', '')}</code>${isColor ? `<i style="background:${v}"></i>` : '<i class="none"></i>'}<span>${isColor ? v : v.split(',')[0].replace(/'/g, '')}</span></li>`;
     }).join('');
+    const changed = SHOWN.filter(k => lastTokens[k] !== undefined && lastTokens[k] !== t[k]).length;
+    $('#bld-tok-count').textContent = `${SHOWN.length} generated${changed ? ` · ${changed} changed` : ''}`;
     const s = STYLES[state.style], acc = t['--brand-accent'];
     const r1 = ratio(acc, s.surface), r2 = ratio(t['--brand-accent-text'], s.surface), r3 = ratio(t['--brand-on-primary'], s.primary);
     const b = (v, ok) => `<span class="lp-badge ${ok ? 'lp-badge--success' : 'lp-badge--alert'}">${v.toFixed(1)}:1</span>`;
