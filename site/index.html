@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796329732">
-<link rel="stylesheet" href="styles.css?v=1796329732">
-<link rel="stylesheet" href="builder.css?v=1796329732">
-<link rel="stylesheet" href="hero.css?v=1796329732">
+<link rel="stylesheet" href="tokens.css?v=1796329866">
+<link rel="stylesheet" href="styles.css?v=1796329866">
+<link rel="stylesheet" href="builder.css?v=1796329866">
+<link rel="stylesheet" href="hero.css?v=1796329866">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -79,7 +79,7 @@
       <div class="h3-shade" aria-hidden="true"></div>
       <div class="h3-grain" aria-hidden="true"></div>
       <div class="wrap h3-copy"><p class="eyebrow">Darren Russell · Staff Product Designer, Design Systems</p><h1>Luxury Presence, from the <em>outside in</em></h1><p class="lede">What follows is how I'd approach my first 90 days at Luxury Presence: building a design system from the ground up that people and AI can both use, whatever the product or stack.</p>
-        <p class="lede lede-2">For the agents and brokerages who rely on it, that means more freedom to make each brand their own, and a far more consistent experience across every product they and their clients use.</p><a class="h3-more" href="#found">Learn more<span class="h3-chevs" aria-hidden="true"><i></i><i></i><i></i></span></a></div>
+        <p class="lede lede-2">For the agents and brokerages who rely on it, that means more freedom to make each brand their own, and a far more consistent experience across every Luxury Presence product offering.</p><a class="h3-more" href="#found">Learn more<span class="h3-chevs" aria-hidden="true"><i></i><i></i><i></i></span></a></div>
       <div class="h3-draft" aria-hidden="true"><div class="h3-sheet"><div class="zn t"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="zn b"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="zn l"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div><div class="zn r"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div></div><span class="h3-coord" id="h3-coord"></span><span class="h3-dim" id="h3-dw">18.9 m</span><span class="h3-dim v" id="h3-dd">11.2 m</span></div>
       <ol class="h3-rooms" aria-label="The floor plan: four products on one foundation">
         <li data-x="-6.2" data-z="-6.6"><b>Agent websites</b><span>jQuery + Handlebars</span></li>
@@ -110,7 +110,7 @@
     <div class="sec-head">
       <div><p class="num">01 · What I found</p><h2>The same features, built a little differently each time</h2></div>
       <div>
-        <p class="intro">Without access to Figma or the code, I worked with what anyone can reach: home search as a client on Jade Mills' site, the iOS app on my phone, and the agent dashboard through a public training video. Web and iOS share a look and an account, but most pieces are rebuilt on each side.</p>
+        <p class="intro">Without access to Figma or the code, I used what any agent's client can reach: home search on Jade Mills' site, the iOS app on my phone, and the agent dashboard through a public training video. The products share a look and an account, but most pieces are rebuilt on each side.</p>
       </div>
     </div>
 
@@ -118,7 +118,7 @@
       <figure><div class="frame"><img src="img/web-liked-card.jpg" alt="A liked home on the web"></div><figcaption><span class="lp-badge lp-badge--neutral">Web</span> No border, "2,860 sqft"</figcaption></figure>
       <figure><div class="frame"><img src="img/ios-likes-card.jpg" alt="The same home in the iOS app"></div><figcaption><span class="lp-badge lp-badge--neutral">iOS</span> Border and shadow, "2860 sqft"</figcaption></figure>
       <div class="take"><h3>One home, two cards</h3><p class="small">The listing card is the component people see most. The web has three versions and iOS a fourth, and beds and baths are written three different ways.</p>
-        <div class="align"><b>What I'd suggest</b>A shared spec for the card and a shared formatter for its facts. Each platform still builds the card itself.</div></div>
+        <div class="align"><b>What I'd suggest</b>A common card spec and a single formatter for its facts, with each platform still building the card itself.</div></div>
     </div>
 
     <div class="cmp">
@@ -163,14 +163,14 @@
       <table class="drift">
         <thead><tr><th>Area</th><th>What I saw</th><th>What I'd suggest</th></tr></thead>
         <tbody>
-          <tr><td>Words</td><td>Save, like, liked, likes, saved listings. My Search, My Home Search, Saved. Home value vs My Homes. Collaboration vs Collaborations.</td><td>A shared vocabulary for interface text</td></tr>
+          <tr><td>Words</td><td>Save, like, liked, likes, saved listings. My Search, My Home Search, Saved. Home value vs My Homes. Collaboration vs Collaborations.</td><td>A vocabulary list for interface text</td></tr>
           <tr><td>Formatting</td><td>"2,860" vs "2860". Four ways to write beds and baths. "--" vs "– –". MLS casing ("VENICE") passed straight through.</td><td>Formatting helpers every product calls, for prices, facts, dates, empty values and addresses</td></tr>
-          <tr><td>Status</td><td>A green "Active" pill, a dot with "Live", a grey "Lead" chip, an "Active" label over photos.</td><td>Status values on semantic tokens, shown through a shared badge</td></tr>
+          <tr><td>Status</td><td>A green "Active" pill, a dot with "Live", a grey "Lead" chip, an "Active" label over photos.</td><td>Status values on semantic tokens behind a common badge</td></tr>
           <tr><td>Cards</td><td>Three on the web, a fourth on iOS. The share button moves.</td><td>A card spec both platforms build to</td></tr>
           <tr><td>Main action</td><td>"Request a tour" on the web, "Share" on iOS.</td><td>A written rule for each context</td></tr>
           <tr><td>Maps</td><td>iOS and agent MLS open on the whole continent.</td><td>Open on the agent's market</td></tr>
           <tr><td>Empty states</td><td>Web saved searches offers "Start a search". Web likes and the iOS Collaboration and Updates screens offer nothing.</td><td>Offer a next step whenever there is one</td></tr>
-          <tr><td>Agent app</td><td>Three toolbar styles and three status styles across Contacts, Websites and Agents.</td><td>A shared table toolbar</td></tr>
+          <tr><td>Agent app</td><td>Three toolbar styles and three status styles across Contacts, Websites and Agents.</td><td>A table toolbar every view reuses</td></tr>
           <tr><td>AI colour</td><td>The tokens have a purple palette for the AI assistant. The agent app's AI button is gold.</td><td>Give AI its own colour role</td></tr>
         </tbody>
       </table>
@@ -194,7 +194,7 @@
     <div class="sec-head">
       <div><p class="num">02 · How I'd approach it</p><h2>Make each decision once, and let each platform build to it</h2></div>
       <div>
-        <p class="intro">A single codebase for web and native would slow teams down and lose the native feel. I'd rather share the decisions and let each platform build its components to them. Most of the judgement is in knowing when a pattern should match the web and when it should follow iOS conventions.</p>
+        <p class="intro">A single codebase for web and native would slow teams down and lose the native feel. Sharing the decisions instead lets each platform build components its own way while agents and their clients see the same behaviour everywhere. The judgement is in knowing when a pattern should match the web and when it should follow iOS.</p>
       </div>
     </div>
 
@@ -239,7 +239,7 @@
     </div>
 
     <details class="acc acc--dark">
-      <summary>Other pieces worth sharing</summary>
+      <summary>More of the same idea</summary>
       <div class="grid g3">
         <div class="lp-card"><h4>Status</h4><div class="words"><span class="lp-badge lp-badge--success"><i></i>Active</span><span class="lp-badge lp-badge--warning"><i></i>Pending</span><span class="lp-badge lp-badge--neutral"><i></i>Sold</span><span class="lp-badge lp-badge--info"><i></i>Coming soon</span><span class="lp-badge lp-badge--ai"><i></i>Suggested</span></div><p class="small mute" style="margin-top:12px">Covers listings, websites, campaigns and leads.</p></div>
         <div class="lp-card"><h4>Empty states</h4><div class="lp-empty"><div class="ill"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg></div><b style="font-size:15px">No collaborations yet</b><p class="small mute" style="margin:4px 0 12px">Invite your agent to share homes, notes and searches.</p><a class="lp-btn lp-btn--fill" href="#approach">Invite your agent</a></div></div>
@@ -308,11 +308,11 @@
       <summary>How each part works</summary>
       <div class="explain">
         <div class="lp-card"><h4>Tokens</h4><p class="small mute">Start from the existing <code>design-system-tokens</code> package. Keep the three tiers, remove the export leftovers, and add each agent's brand and dark mode as themes.</p></div>
-        <div class="lp-card"><h4>Older agent sites</h4><p class="small mute">Theme CSS maps tokens onto the variables the sites already use (<code>--global-*</code>, <code>--fontColor_*</code>), so all 40,000 sites draw from one source before any template is rebuilt.</p></div>
-        <div class="lp-card"><h4>AI tools</h4><p class="small mute">A manifest of tokens, components and usage rules, served over MCP and linked to Figma Code Connect, so generated UI uses real components and tokens.</p></div>
+        <div class="lp-card"><h4>Older agent sites</h4><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (--global-*, --fontColor_*). All 40,000 sites can draw from one source before any template is rebuilt.<code>--global-*</code>, <code>--fontColor_*</code>), so all 40,000 sites draw from one source before any template is rebuilt.</p></div>
+        <div class="lp-card"><h4>AI tools</h4><p class="small mute">A manifest of tokens, components and usage rules, served over MCP and linked to Figma Code Connect. Generated UI then uses real components and tokens.</p></div>
         <div class="lp-card"><h4>Component specs</h4><p class="small mute">Name, props, states, accessibility and behaviour are agreed up front, and web and native both build to them. A difference between platforms then has to be a choice someone made.</p></div>
-        <div class="lp-card"><h4>Adoption</h4><p class="small mute">Count kit components against one-offs and raw values across the repos, so there's a number to start from and something to track.</p></div>
-        <div class="lp-card"><h4>Checks</h4><p class="small mute">Lint and contrast checks run in review, so staying on the system doesn't depend on a designer reading every pull request.</p></div>
+        <div class="lp-card"><h4>Adoption</h4><p class="small mute">Count kit components against one-offs and raw values across the repos. That gives a starting number and a way to track progress.</p></div>
+        <div class="lp-card"><h4>Checks</h4><p class="small mute">Lint and contrast checks run in review, which keeps teams on the system without a designer reading every pull request.</p></div>
       </div>
     </details>
   </div>
@@ -379,7 +379,7 @@
       <div class="ph"><div class="bar"></div><span class="days">Days 61–90</span><h3>Ship</h3><ul><li>Take the refreshed look to the teams and settle it together</li><li>Get the mobile groundwork into a screen people use</li><li>Switch on the checks and compare against the starting count</li></ul><span class="gate">◆ First mobile screen live</span></div>
     </div>
     <div class="close" style="max-width:none">
-      <p>The tokens are already well built. What's harder is getting four products, their teams and the AI tools working beside them to lean on the same decisions, and making that the easiest path for everyone. That's the part of the job I'd enjoy most.</p>
+      <p>The tokens are already well built. What's harder is getting four products, their teams and the AI tools beside them to lean on the same decisions, and making that the easiest path. Done well, every agent gets a site that feels like theirs, backed by products that behave alike. That's the work I'd enjoy most.</p>
     </div>
   </div>
 </section>
@@ -455,12 +455,12 @@
       </div>
     </details>
 
-    <p class="foot">An independent audit by Darren Russell, for an application. Not affiliated with or endorsed by Luxury Presence. <a href="https://github.com/darrenR89/luxury-presence-audit">Source on GitHub</a>.</p>
+    <p class="foot">An independent proposal by Darren Russell, for an application. Not affiliated with or endorsed by Luxury Presence.<a href="https://github.com/darrenR89/luxury-presence-audit">Source on GitHub</a>.</p>
   </div>
 </footer>
 
-<script src="island.js?v=1796329732"></script>
-<script src="house3d.js?v=1796329732"></script>
-<script src="builder.js?v=1796329732"></script>
+<script src="island.js?v=1796329866"></script>
+<script src="house3d.js?v=1796329866"></script>
+<script src="builder.js?v=1796329866"></script>
 </body>
 </html>
