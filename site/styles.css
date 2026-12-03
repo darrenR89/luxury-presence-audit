@@ -270,3 +270,33 @@ details.acc .a11y{margin-top:4px}
 /* Closing paragraph spans the full content width */
 .close{max-width:none}
 .close p{max-width:none;text-wrap:pretty}
+
+/* ---------- floating island header (same idea as darren-russell.com) ---------- */
+.isl-rail{position:fixed;top:max(10px,env(safe-area-inset-top));left:0;right:0;z-index:60;display:flex;justify-content:center;pointer-events:none}
+.isl-wrap{pointer-events:auto;position:relative;display:flex;align-items:center;gap:6px;padding:4px;border-radius:99px;background:rgba(14,17,24,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 26px -12px rgba(229,184,108,.9),0 12px 30px -14px rgba(0,0,0,.6);color:#f4f1ea;font-family:Inter,system-ui,sans-serif;max-width:calc(100vw - 16px);box-sizing:border-box}
+.isl-trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.isl-trace rect{fill:none}.isl-trace .b{stroke:rgba(244,241,234,.14)}.isl-trace .t{stroke:url(#islg);stroke-width:1.5;stroke-linecap:round;transition:stroke-dashoffset .15s linear}
+.isl-wrap .who{position:relative;display:flex;align-items:center;height:30px;padding:0 12px 0 14px;font:500 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#f4f1ea;text-decoration:none}
+.isl-div{position:relative;width:1px;height:18px;background:rgba(244,241,234,.28);flex:none}
+.isl{position:relative;display:flex;align-items:center;gap:14px;height:30px;padding:0 12px 0 14px;border:0;border-radius:99px;background:rgba(255,255,255,.06);color:inherit;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.isl:hover{background:rgba(255,255,255,.1)}
+.isl:focus-visible,.isl-ico:focus-visible,.contact-btn:focus-visible,.isl-wrap .who:focus-visible{outline:2px solid #e5b86c;outline-offset:2px}
+.isl-nm{display:inline-block;min-width:150px;text-align:left;transition:opacity .2s ease,transform .2s ease}
+.isl-nm.swap{opacity:0;transform:translateY(6px)}
+.isl small{font:500 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;color:#a7a196}
+.isl-chev{width:12px;height:12px;color:#a7a196;transition:transform .2s ease}
+.isl[aria-expanded="true"] .isl-chev{transform:rotate(180deg)}
+.isl-menu{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);min-width:290px;display:grid;gap:2px;padding:6px;border-radius:14px;background:#11141c;border:1px solid #2a2f3b;box-shadow:0 24px 60px -20px rgba(0,0,0,.8),0 0 40px -20px rgba(229,184,108,.5)}
+.isl-menu[hidden]{display:none}
+.isl-menu a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;font-size:14px;font-weight:500;color:#f4f1ea;text-decoration:none}
+.isl-menu a b{font:500 11px "JetBrains Mono",ui-monospace,monospace;color:#a7a196}
+.isl-menu a:hover,.isl-menu a.cur{background:rgba(255,255,255,.07)}
+.isl-menu a.cur b{color:#e5b86c}
+.isl-ico{position:relative;display:flex;align-items:center;height:30px;padding:0 9px;border-radius:99px;color:#a7a196}
+.isl-ico svg{width:15px;height:15px}.isl-ico:hover{color:#fff;background:rgba(255,255,255,.06)}
+.contact-btn{position:relative;display:flex;align-items:center;height:30px;padding:0 16px;border-radius:99px;background:linear-gradient(90deg,#e5b86c,#f2d49b);color:#16130d;font:600 12.5px Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-shadow:0 0 18px -4px rgba(229,184,108,.7)}
+.contact-btn:hover{filter:brightness(1.06)}
+@media(max-width:760px){.isl small{display:none}.isl-nm{min-width:0}.isl{gap:8px}}
+@media(max-width:640px){.isl-wrap{gap:3px}.isl-div{display:none}.isl-wrap .who{padding:0 6px 0 10px;font-size:10.5px;letter-spacing:.02em}.isl{flex:1 1 auto;min-width:0;padding:0 10px 0 12px;font-size:13px}.isl-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}.isl-ico{display:none}.contact-btn{padding:0 12px}}
+@media(max-width:360px){.isl-wrap .who{display:none}}
+@media(prefers-reduced-motion:reduce){.isl-nm,.isl-trace .t{transition:none}}

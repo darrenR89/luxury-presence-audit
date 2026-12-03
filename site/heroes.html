@@ -30,6 +30,18 @@
 
 <!-- Hero prototype: a rendered house in its yard. Scrolling turns the house, the yard fades,
      and the house becomes a blueprint of the design system. -->
+<header class="isl-rail">
+  <div class="isl-wrap" id="isl-wrap">
+    <svg class="isl-trace" aria-hidden="true"><defs><linearGradient id="islg" x1="0" x2="1"><stop offset="0" stop-color="#e5b86c"/><stop offset="1" stop-color="#9fd0ff"/></linearGradient></defs><rect class="b" x=".5" y=".5" rx="18.5"/><rect class="t" id="isl-t" x=".5" y=".5" rx="18.5"/></svg>
+    <a class="who" href="#h3">Darren Russell</a><i class="isl-div" aria-hidden="true"></i>
+    <button class="isl" id="isl" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="isl-menu"><span class="isl-nm" id="isl-nm">Overview</span><small id="isl-n">00 / 05</small><svg class="isl-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <nav class="isl-menu" id="isl-menu" aria-label="Sections" hidden><a href="#h3"><b>00</b>Overview</a><a href="#found"><b>01</b>What I found</a><a href="#approach"><b>02</b>How I'd approach it</a><a href="#infra"><b>03</b>The infrastructure</a><a href="#recipes"><b>04</b>Brand recipes</a><a href="#plan"><b>05</b>My first 90 days</a></nav>
+    <i class="isl-div" aria-hidden="true"></i>
+    <a class="isl-ico" href="https://www.linkedin.com/in/darren-russell-design" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4V9.75Z"/></svg></a>
+    <a class="isl-ico" href="https://github.com/darrenR89" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
+    <a class="contact-btn" href="mailto:darren@darren-russell.com">Reach out</a>
+  </div>
+</header>
 <header class="hero h3" id="h3">
   <div class="h3-track">
     <div class="h3-stage">
@@ -38,9 +50,6 @@
       <div class="h3-photo" role="img" aria-label="A modern white house with wood-framed upper terraces, stone planters and a pool, photographed square-on"></div>
       <canvas class="h3-canvas" aria-hidden="true"></canvas>
       <div class="h3-shade" aria-hidden="true"></div>
-      <div class="wrap h3-top">
-        <nav class="topbar" aria-label="About me"><b>Darren Russell · Product Designer &amp; Design Engineer</b><a href="https://www.linkedin.com/in/darren-russell-design">LinkedIn</a><a href="https://github.com/darrenR89">GitHub</a><a href="mailto:darren@darren-russell.com">darren@darren-russell.com</a></nav>
-      </div>
       <div class="wrap h3-copy">
         <p class="eyebrow">Design system audit · Staff Product Designer, Design Systems</p>
         <h1>Luxury Presence, from the <em>outside in</em></h1>
@@ -73,6 +82,7 @@
   </div>
 </section>
 
+<script src="island.js?v=1796308752"></script>
 <script src="house3d.js"></script>
 </body>
 </html>
