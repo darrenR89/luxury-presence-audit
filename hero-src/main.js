@@ -7,6 +7,7 @@
 // Source for site/house3d.js. Build with: npm install && npm run build
 import * as T from 'three';
 import Lenis from 'lenis';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
@@ -236,11 +237,31 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
 
   // ---------- builders ----------
   const house = new T.Group(), yard = new T.Group(), extras = new T.Group(); scene.add(house, yard, extras);
+  // Solid parts get slightly rounded edges so they catch a highlight like real render and timber;
+  // the blueprint still draws the plain box outline.
   const box = (w, h, d, mat, x, y, z, parent = house, shadow = true) => {
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
+    const r = Math.min(.035, Math.min(w, h, d) * .45), soft = r > .006 && !mat.transparent && mat !== M.glass;
+    const m = new T.Mesh(soft ? new RoundedBoxGeometry(w, h, d, 2, r) : new T.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
+    if (soft) m.userData.lineGeo = new T.BoxGeometry(w, h, d);
     m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
   };
   const ext = m => { m.userData.ext = true; return m; };  // drops out of the blueprint for the plan
+  const quiet = m => { m.userData.noLines = true; return m; }; // detail too fine for the blueprint
+  // Aluminium shutter: a frame, a dark back and angled slats that catch the light.
+  const slatM = new T.MeshStandardMaterial({ color: 0x34383c, roughness: .4, metalness: .5 });
+  const shutter = (w, h, x, y, z, parent = house) => {
+    const g = new T.Group(); g.position.set(x, y, z); parent.add(g);
+    box(w, h, .03, darkM, 0, 0, -.03, g, false);
+    for (const sx of [-1, 1]) box(.06, h, .08, M.frame, sx * (w / 2 - .03), 0, 0, g);
+    for (const sy of [-1, 1]) box(w, .06, .08, M.frame, 0, sy * (h / 2 - .03), 0, g);
+    for (let yy = -h / 2 + .1; yy < h / 2 - .06; yy += .085) { const sl = quiet(box(w - .1, .075, .012, slatM, 0, yy, .01, g, false)); sl.rotation.x = .5; sl.castShadow = true; }
+    return g;
+  };
+  // Black window frame around a pane
+  const frameRect = (cx, cy, z, w, h, t = .07, d = .1, parent = house) => {
+    box(w + t, t, d, M.frame, cx, cy + h / 2, z, parent, false); box(w + t, t, d, M.frame, cx, cy - h / 2, z, parent, false);
+    for (const sx of [-1, 1]) box(t, h, d, M.frame, cx + sx * w / 2, cy, z, parent, false);
+  };
 
   // ---------- the house, measured off the photo (metres; x across the front, z towards the pool) ----------
   // Podium and floor: the foundation, drawn in gold in the blueprint.
@@ -251,7 +272,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   for (const sx of [-1, 1]) {
     box(.3, 3.4, 10.2, M.stucco, sx * 8.65, 1.7, -5.1);                         // wing side wall
     box(4.3, 3.4, .3, M.stucco, sx * 6.65, 1.7, -.15);                          // wing front wall
-    box(1.7, 2.74, .06, louvre, sx * 6.85, 1.37, .03, house, false);             // louvred door
+    shutter(1.7, 2.74, sx * 6.85, 1.37, .06);                                      // louvred door
     box(.16, .26, .1, darkM, sx * 8.2, 2.3, .06, house, false);                  // wall light
     box(4.4, .37, 10.2, M.slab, sx * 6.65, 3.385, -5.1);                        // wing first-floor slab
     // upper wing: a terrace behind a glass balustrade, framed by a wood portal
@@ -259,7 +280,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     box(.37, 4.03, .9, M.wood, sx * 8.63, 5.585, -.25);
     box(4.0, 1.2, .04, balG, sx * 6.5, 4.17, -.05, house, false);
     ext(box(4.3, 3.2, .3, M.stucco, sx * 6.65, 5.17, -1.75));
-    box(1.5, 2.12, .06, louvre, sx * 6.18, 4.77, -1.58, house, false);
+    shutter(1.5, 2.12, sx * 6.18, 4.77, -1.55);
     box(.14, .22, .1, darkM, sx * 7.4, 5.86, -1.55, house, false);
     ext(box(.3, 3.2, 8.5, M.stucco, sx * 8.65, 5.17, -5.85));
     ext(box(4.3, .26, 9.3, M.slab, sx * 6.65, 6.64, -5.55));
@@ -270,12 +291,14 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // Centre: glass on both floors, a dark canopy with a wood soffit between them
   box(6.9, 2.3, .06, M.glass, 0, 1.35, -.6, house, false);
   box(2.7, 2.2, .07, M.glow, -.15, 1.3, -.62, house, false);
-  for (const x of [-2.15, 1.25]) box(.08, 2.4, .12, M.frame, x, 1.3, -.56, house, false);
+  for (const x of [-2.15, 1.25]) box(.08, 2.3, .12, M.frame, x, 1.35, -.56, house, false);
+  frameRect(0, 1.35, -.56, 6.9, 2.3);
+  for (const sx of [-1, 1]) { box(.55, 2.3, .05, darkM, sx * 3.15, 1.35, -.55, house, false); box(.05, 2.3, .1, M.frame, sx * 2.87, 1.35, -.55, house, false); } // narrow side doors
   box(7, .85, .3, M.stucco, 0, 2.92, -.6);                                       // wall between the lower glass and the canopy
   box(9.4, .57, 2.2, darkM, 0, 3.625, .1);
   box(9.2, .06, 2.1, M.wood, 0, 3.31, .1, house, false);
   box(6.6, 1.63, .06, M.glass, 0, 4.725, -.3, house, false);
-  box(.08, 1.7, .1, M.frame, -2.1, 4.72, -.26, house, false);
+  box(.08, 1.63, .1, M.frame, -1.1, 4.725, -.26, house, false); frameRect(0, 4.725, -.26, 6.6, 1.63);
   box(6.6, .04, .04, M.frame, 0, 4.15, -.2, house, false);
   ext(box(7, 1.1, .3, M.stucco, 0, 6.09, -.45));
   ext(box(7, .26, 9.8, M.slab, 0, 6.5, -5.3));
@@ -311,7 +334,12 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     box(5, .95, 1, rubble, sx * 6.8, -.525, 3.7, yard);                           // stone planters
     box(4.7, .06, .7, soil, sx * 6.8, -.04, 3.7, yard, false);
     const pl = new T.Mesh(new T.SphereGeometry(1, 16, 8), M.leaf); pl.scale.set(2.2, .25, .3); pl.position.set(sx * 6.8, .05, 3.7); yard.add(pl);
-    box(.3, .45, .3, darkM, sx * 4.7, .2, 3.7, yard); box(.2, .3, .2, lampGlow, sx * 4.7, .22, 3.7, yard, false); // lanterns
+    for (const lx of [sx * 4.7, sx * 9.2]) {                                      // black cage lanterns
+      const L = new T.Group(); L.position.set(lx, 0, lx === sx * 4.7 ? 3.7 : 2.6); yard.add(L);
+      box(.34, .04, .34, darkM, 0, .02, 0, L); box(.38, .05, .38, darkM, 0, .5, 0, L); box(.16, .06, .16, darkM, 0, .55, 0, L);
+      for (const a of [-1, 1]) for (const b of [-1, 1]) quiet(box(.025, .46, .025, darkM, a * .155, .26, b * .155, L));
+      quiet(box(.29, .44, .29, balG, 0, .26, 0, L, false)); box(.1, .18, .1, lampGlow, 0, .16, 0, L, false);
+    }
     box(.08, 1.1, .08, darkM, sx * 9.7, -.45, 4.1, yard); box(.3, .4, .3, darkM, sx * 9.7, .25, 4.1, yard);
   }
   box(26, .2, 3.9, sand, 0, -1.1, 5.75, yard);                                    // pool deck
@@ -398,6 +426,9 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     for (let i = -len / 2 + 1.2; i < len / 2; i += 2.2) { const m = new T.Mesh(crowns[0], M.foliage); m.scale.set(.32, h / 4.4, .5); m.position.set(0, h / 2 + .1, i); m.rotation.y = Math.random() * 6; m.castShadow = true; g.add(m); }
   };
   // the bush in the front of the photo stays from the start; everything else grows in
+  for (const sx of [-1, 1]) for (let i = -2; i <= 2; i++) {                      // low planting in the stone planters
+    const m = new T.Mesh(crowns[(i + 5) % 3], M.foliage); m.scale.set(.38, .09, .13); m.position.set(sx * 6.8 + i * .9 + (Math.random() - .5) * .3, .08, 3.7); m.rotation.y = Math.random() * 6; m.castShadow = true; yard.add(m);
+  }
   const shrub = new T.Group(); shrub.position.set(0, -1, 19.3); yard.add(shrub);
   for (let i = -5; i <= 5; i++) { const m = new T.Mesh(crowns[i % 3 === 0 ? 2 : 1], M.foliage); m.scale.set(.55, .32, .3); m.position.set(i * 1.9 + (Math.random() - .5), .55 + Math.random() * .2, (Math.random() - .5) * .5); m.rotation.y = Math.random() * 6; m.castShadow = true; shrub.add(m); }
   hedgeRow(-15.5, -2, 14, 1.4); hedgeRow(15.5, -2, 14, 1.4);
@@ -417,10 +448,10 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // ---------- blueprint layer ----------
   const lines = [];
   house.traverse(o => {
-    if (!o.isMesh) return;
+    if (!o.isMesh || o.userData.noLines) return;
     const part = o.userData.part;
     const mat = patchLines(new T.LineBasicMaterial({ color: part === 'base' ? 0xe5b86c : 0xcfe6ff, transparent: true, opacity: 1, depthWrite: false }));
-    const l = new T.LineSegments(new T.EdgesGeometry(o.geometry, 25), mat); o.add(l); lines.push(l);
+    const l = new T.LineSegments(new T.EdgesGeometry(o.userData.lineGeo || o.geometry, 25), mat); o.add(l); lines.push(l);
     l.userData.ext = !!o.userData.ext || o.position.y > 3.6 || (o.parent === house && o.position.y > 3.6);
   });
   // The lawn and plinth: rings and ribs.
@@ -436,7 +467,8 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   yard.updateMatrixWorld(true);
   yard.traverse(o => {
     if (!o.isMesh || poolInside.includes(o) || o.parent === shrub) return;
-    const g = o.geometry, m = [].concat(o.material)[0];
+    if (o.userData.noLines) return;
+    const g = o.userData.lineGeo || o.geometry, m = [].concat(o.material)[0];
     if (!(g.type === 'BoxGeometry' || g.type === 'PlaneGeometry') || m.isMeshBasicMaterial) return;
     const l = new T.LineSegments(new T.EdgesGeometry(g, 25), yardLineMat); l.applyMatrix4(o.matrixWorld); yardLines.add(l);
   });
@@ -455,8 +487,8 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const swap = m => { if (!P.clones.has(m)) { const k = m.clone(); k.userData = { rev: P.u }; P.clones.set(m, k); } return P.clones.get(m); };
     o.material = Array.isArray(o.material) ? o.material.map(swap) : swap(o.material);
     const m0 = [].concat(o.material)[0];
-    if (!m0.alphaTest && !m0.isMeshBasicMaterial) {
-      const eg = new T.EdgesGeometry(o.geometry, 25).applyMatrix4(o.matrixWorld), a = eg.attributes.position.array;
+    if (!m0.alphaTest && !m0.isMeshBasicMaterial && !o.userData.noLines) {
+      const eg = new T.EdgesGeometry(o.userData.lineGeo || o.geometry, 25).applyMatrix4(o.matrixWorld), a = eg.attributes.position.array;
       for (let i = 0; i < a.length; i++) P.pts.push(a[i]);
     }
   }); });
