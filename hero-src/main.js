@@ -369,6 +369,14 @@ import Lenis from 'lenis';
     if (o.parent === house && o.position.y > 3.6) ext = true;  // slabs, ceilings, roof terraces
     l.userData.ext = ext;
   });
+  // The lawn and plinth get a wireframe too: rings at the top and base, a few rings across the
+  // lawn and ribs down the side. It appears as the scan passes, then fades before the plan.
+  const discPts = [], ring = (r, y, n = 128) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, b2 = (i + 1) / n * Math.PI * 2; discPts.push(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(b2) * r, y, Math.sin(b2) * r); } };
+  ring(R, .02); ring(R * .985, -2.4); ring(R * .66, .02, 96); ring(R * .33, .02, 64);
+  for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2; discPts.push(Math.cos(a) * R, .02, Math.sin(a) * R, Math.cos(a) * R * .985, -2.4, Math.sin(a) * R * .985); }
+  const discGeo = new T.BufferGeometry(); discGeo.setAttribute('position', new T.Float32BufferAttribute(discPts, 3));
+  const discLines = new T.LineSegments(discGeo, patchLines(new T.LineBasicMaterial({ color: 0xcfe6ff, transparent: true, opacity: 1, depthWrite: false })));
+  scene.add(discLines);
   const grid = new T.GridHelper(120, 60, 0x9fd0ff, 0x4f86c6); grid.material.transparent = true; grid.material.opacity = 0; grid.position.y = .01; scene.add(grid);
   // Every face material, house and yard, is cut by the scan.
   const faceMats = new Set();
@@ -422,6 +430,7 @@ import Lenis from 'lenis';
     poolInside.forEach(m => { m.visible = scanU.value > .12; }); // the pool's insides never show once the water is cut
     lines.forEach(l => { const o = l.userData.ext ? 1 - e : 1; l.material.opacity = o; l.visible = o > .001 && b > .001; });
     grid.material.opacity = b * .5; grid.visible = b > .001;
+    const dOp = 1 - smooth(.38, .56, p); discLines.material.opacity = dOp; discLines.visible = dOp > .001 && b > .001;
     renderer.shadowMap.enabled = b < .95;
     cameraAt(p);
     renderer.render(scene, camera);
