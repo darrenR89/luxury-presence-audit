@@ -1,18 +1,9 @@
 // House to blueprint: the hero of the audit page.
 // A modern house on a lawn plinth, modelled, textured and lit in the browser with three.js.
 // Scrolling walks the camera up to the house; a scan line sweeps down and turns it into a
-// blueprint, the camera goes through the front door and rises to a floor plan.
+// blueprint, the camera rises to a floor plan.
 // Source for site/house3d.js. Build with: npm install && npm run build
 import * as T from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
-import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
-import { HorizontalTiltShiftShader } from 'three/examples/jsm/shaders/HorizontalTiltShiftShader.js';
-import { VerticalTiltShiftShader } from 'three/examples/jsm/shaders/VerticalTiltShiftShader.js';
 import Lenis from 'lenis';
 
 (() => {
@@ -31,17 +22,23 @@ import Lenis from 'lenis';
   }
 
   // ---------- renderer, scene, camera ----------
-  const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(desktop ? 1.75 : 2, devicePixelRatio || 1));
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1;
+  renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(32, 1, 0.5, 900);
-  // Studio lighting from a modelled room: soft key, rim and fill, and believable reflections.
-  { const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .55; pm.dispose(); }
+  // Soft neutral light for reflections: a grey gradient with a small highlight where the sun is.
+  {
+    const skyScene = new T.Scene();
+    const skyMat = new T.ShaderMaterial({ side: T.BackSide, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader: 'varying vec3 v; void main(){ float h = v.y; vec3 top = vec3(.62,.64,.68); vec3 hor = vec3(.82,.82,.80); vec3 gnd = vec3(.16,.16,.15); vec3 c = h > 0. ? mix(hor, top, pow(h, .55)) : mix(hor, gnd, pow(-h, .4)); vec3 sd = normalize(vec3(-.5,.75,.45)); c += vec3(1.,.97,.9) * pow(max(dot(v, sd), 0.), 96.) * 8.; gl_FragColor = vec4(c,1.); }' });
+    skyScene.add(new T.Mesh(new T.SphereGeometry(10, 32, 16), skyMat));
+    const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(skyScene, .02).texture; pm.dispose();
+  }
 
   // Backdrop drawn in the scene: a warm studio glow that becomes blueprint paper.
   const bgU = { uB: { value: 0 }, uRes: { value: new T.Vector2(1, 1) } };
@@ -58,6 +55,7 @@ import Lenis from 'lenis';
         g = max(g, max(line(gl_FragCoord.y, 24.) * .07, line(gl_FragCoord.y, 120.) * .16));
         vec3 paper = lin(vec3(.055,.227,.455)) + lin(vec3(.63,.8,1.)) * g;
         gl_FragColor = vec4(mix(studio, paper, uB), 1.);
+        #include <colorspace_fragment>
       }` }));
   bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
 
@@ -71,7 +69,7 @@ import Lenis from 'lenis';
         .replace('#include <project_vertex>', '#include <project_vertex>\nvScanW = (modelMatrix * vec4(transformed, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW; uniform float uScan;')
         .replace('void main() {', 'void main() {\n if (vScanW.y > uScan) discard;')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float sg = 1. - smoothstep(0., .22, uScan - vScanW.y); gl_FragColor.rgb += vec3(.45,.75,1.) * sg * 1.1;');
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float sg = 1. - smoothstep(0., .12, uScan - vScanW.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.75,.9,1.), sg * .85);');
     };
     m.customProgramCacheKey = () => 'scan-faces';
     return m;
@@ -83,7 +81,7 @@ import Lenis from 'lenis';
         .replace('#include <project_vertex>', '#include <project_vertex>\nvScanW = (modelMatrix * vec4(transformed, 1.)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vScanW; uniform float uScan;')
         .replace('void main() {', 'void main() {\n if (vScanW.y < uScan) discard;')
-        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float lg = 1. - smoothstep(0., .8, vScanW.y - uScan); gl_FragColor.rgb += vec3(.6,.85,1.) * lg * .9;');
+        .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float lg = 1. - smoothstep(0., .6, vScanW.y - uScan); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.), lg * .7);');
     };
     m.customProgramCacheKey = () => 'scan-lines';
     return m;
@@ -137,18 +135,10 @@ import Lenis from 'lenis';
     g.strokeStyle = 'rgba(90,75,55,.45)'; g.lineWidth = 2; for (let y = 0; y < h; y += 64) for (let x = (y / 64) % 2 * 64; x < w; x += 128) g.strokeRect(x, y, 128, 64);
   }, 3, 3);
   const pavT = tex(256, 256, (g, w, h) => { noise(g, w, h, '#cfc8bd', .07, 7000, 2); g.strokeStyle = 'rgba(80,70,60,.4)'; g.lineWidth = 2; for (let i = 0; i <= w; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, 6, 6);
-  const waterT = tex(256, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#46bddc'); gr.addColorStop(1, '#1f86b0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }, 1, 1);
-  // Ripples: a tiling height field of crossing waves, turned into relief and scrolled over time.
-  const rippleH = tex(256, 256, (g, w, h) => {
-    const im = g.createImageData(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const u = x / w * Math.PI * 2, v = y / h * Math.PI * 2;
-      const hgt = Math.sin(u * 3 + v * 2) * .35 + Math.sin(u * 5 - v * 4 + 1.3) * .25 + Math.sin(u * 9 + v * 7 + 2.1) * .15 + Math.sin(-u * 2 + v * 11 + .7) * .12;
-      const c = (hgt * .5 + .5) * 255, i = (y * w + x) * 4; im.data[i] = im.data[i + 1] = im.data[i + 2] = c; im.data[i + 3] = 255;
-    }
-    g.putImageData(im, 0, 0);
-  }, 3, 1.4);
-  const waterN = reliefOf(rippleH, 3);
+  const waterT = tex(256, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#3fb6d8'); gr.addColorStop(1, '#1f86b0'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) { g.strokeStyle = `rgba(220,250,255,${.04 + Math.random() * .07})`; g.lineWidth = .8 + Math.random(); g.beginPath(); const x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); g.bezierCurveTo(x + 8, y - 6, x + 16, y + 6, x + 26, y); g.stroke(); }
+  }, 2, 1);
 
   const roomT = tex(128, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f6c98a'); gr.addColorStop(.55, '#d9995a'); gr.addColorStop(1, '#5c3d24'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -158,24 +148,24 @@ import Lenis from 'lenis';
   });
   // ---------- materials ----------
   const M = {
-    stucco: new T.MeshStandardMaterial({ map: stuccoT, normalMap: reliefOf(stuccoT, 3), normalScale: new T.Vector2(.5, .5), roughness: .9 }),
-    slab: new T.MeshStandardMaterial({ color: 0xf3f0ea, roughness: .78, normalMap: reliefOf(stuccoT, 2), normalScale: new T.Vector2(.3, .3) }),
-    wood: new T.MeshStandardMaterial({ map: woodT, normalMap: reliefOf(woodT, 3), roughness: .62 }),
-    stone: new T.MeshStandardMaterial({ map: stoneT, normalMap: reliefOf(stoneT, 4), roughness: .88 }),
-    glass: new T.MeshPhysicalMaterial({ color: 0x1b2730, roughness: .03, metalness: .2, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 2.2, reflectivity: .9 }),
-    glow: new T.MeshPhysicalMaterial({ color: 0x0d0d0d, emissive: 0xffffff, emissiveMap: roomT, emissiveIntensity: 1.4, roughness: .03, clearcoat: 1 }),
-    frame: new T.MeshStandardMaterial({ color: 0x1c1c1c, roughness: .4, metalness: .7 }),
-    found: new T.MeshStandardMaterial({ color: 0xbdb5a8, roughness: .95, normalMap: reliefOf(stoneT, 2) }),
-    grass: new T.MeshStandardMaterial({ map: grassT, normalMap: reliefOf(grassT, 2.5), roughness: 1, color: 0xaab89a, envMapIntensity: .4 }),
+    stucco: new T.MeshStandardMaterial({ map: stuccoT, color: 0xffffff, roughness: .92 }),
+    slab: new T.MeshStandardMaterial({ color: 0xf6f3ee, roughness: .8 }),
+    wood: new T.MeshStandardMaterial({ map: woodT, roughness: .75 }),
+    stone: new T.MeshStandardMaterial({ map: stoneT, roughness: .9 }),
+    glass: new T.MeshStandardMaterial({ color: 0x1d2a33, roughness: .04, metalness: .9, envMapIntensity: 1.4 }),
+    glow: new T.MeshStandardMaterial({ color: 0x111111, emissive: 0xffffff, emissiveMap: roomT, emissiveIntensity: .9, roughness: .05, metalness: .6 }),
+    frame: new T.MeshStandardMaterial({ color: 0x1c1c1c, roughness: .5, metalness: .4 }),
+    found: new T.MeshStandardMaterial({ color: 0xbdb5a8, roughness: .95 }),
+    grass: new T.MeshStandardMaterial({ map: grassT, roughness: 1, color: 0xaab89a, envMapIntensity: .3 }),
     hedge: new T.MeshStandardMaterial({ color: 0x1f3815, roughness: 1 }),
     leaf: new T.MeshStandardMaterial({ color: 0x24401a, roughness: 1 }),
     leaf2: new T.MeshStandardMaterial({ color: 0x4f7f34, roughness: .95 }),
     palm: new T.MeshStandardMaterial({ color: 0x4a6e2c, roughness: .9, side: T.DoubleSide }),
     trunk: new T.MeshStandardMaterial({ color: 0x7a6449, roughness: 1 }),
-    deck: new T.MeshStandardMaterial({ map: deckT, normalMap: reliefOf(deckT, 3), roughness: .7 }),
-    pave: new T.MeshStandardMaterial({ map: pavT, normalMap: reliefOf(pavT, 3), roughness: .85, color: 0xc9c0b2 }),
-    water: new T.MeshPhysicalMaterial({ map: waterT, normalMap: waterN, normalScale: new T.Vector2(.35, .35), color: 0xbdeefa, roughness: .02, metalness: 0, clearcoat: 1, envMapIntensity: 1.6, transparent: true, opacity: .82 }),
-    white: new T.MeshStandardMaterial({ color: 0xffffff, roughness: .45 }),
+    deck: new T.MeshStandardMaterial({ map: deckT, roughness: .85 }),
+    pave: new T.MeshStandardMaterial({ map: pavT, roughness: .9, color: 0xc9c0b2 }),
+    water: new T.MeshStandardMaterial({ map: waterT, color: 0x9be3f2, roughness: .02, metalness: .1, envMapIntensity: 1.3, transparent: true, opacity: .78 }),
+    white: new T.MeshStandardMaterial({ color: 0xffffff, roughness: .6 }),
     cushion: new T.MeshStandardMaterial({ color: 0xece4d6, roughness: 1 })
   };
 
@@ -358,13 +348,13 @@ import Lenis from 'lenis';
   aoT.wrapS = aoT.wrapT = T.ClampToEdgeWrapping;
   const ao = (w, d, x, z, o = .55) => { const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: aoT, transparent: true, opacity: o, depthWrite: false, color: 0x000000 })); m.rotation.x = -Math.PI / 2; m.position.set(x, .035, z); m.renderOrder = 1; yard.add(m); };
   ao(24, 17, 0, .4, .45); ao(10, 13, 11.4, -.9, .4); ao(10, 4, 9.4, 15.6, .25);
-  // ---------- light (physical units) ----------
-  const hemi = new T.HemisphereLight(0xdbe8ff, 0x6f7a55, .35); scene.add(hemi);
-  const sun = new T.DirectionalLight(0xfff1de, 2.6); sun.position.set(-30, 46, 30); sun.target.position.set(0, 0, 2);
-  sun.castShadow = true; sun.shadow.mapSize.set(desktop ? 4096 : 2048, desktop ? 4096 : 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+  // ---------- light ----------
+  const hemi = new T.HemisphereLight(0xdbe8ff, 0x6f7a55, .6 * Math.PI); scene.add(hemi);
+  const sun = new T.DirectionalLight(0xfff3e2, 2.7 * Math.PI); sun.position.set(-30, 46, 30); sun.target.position.set(0, 0, 2);
+  sun.castShadow = true; sun.shadow.mapSize.set(desktop ? 4096 : 2048, desktop ? 4096 : 2048); sun.shadow.radius = 3; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 28, bottom: -28, near: 5, far: 120 });
   scene.add(sun, sun.target);
-  const rim = new T.DirectionalLight(0xbcd2ff, .6); rim.position.set(30, 18, -24); scene.add(rim);
+  const fill = new T.DirectionalLight(0xbcd2ff, .3 * Math.PI); fill.position.set(30, 18, -20); scene.add(fill);
 
   // ---------- blueprint layer ----------
   // Every house part gets a line drawing of its edges; the door and foundation are drawn in gold.
@@ -384,23 +374,6 @@ import Lenis from 'lenis';
   [house, yard].forEach(root => root.traverse(o => { if (o.isMesh) [].concat(o.material).forEach(m => faceMats.add(m)); }));
   faceMats.forEach(patchFaces);
 
-  // ---------- post-processing ----------
-  const rt = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 });
-  const composer = new EffectComposer(renderer, rt);
-  composer.addPass(new RenderPass(scene, camera));
-  let gtao = null;
-  if (desktop) { // soft contact shadows in corners and under overhangs
-    gtao = new GTAOPass(scene, camera, 1, 1);
-    gtao.updateGtaoMaterial({ radius: .6, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 });
-    gtao.blendIntensity = .9; composer.addPass(gtao);
-  }
-  const bloom = new UnrealBloomPass(new T.Vector2(1, 1), .4, .55, .82); composer.addPass(bloom);
-  // Tilt-shift: the top and bottom of the frame go soft, so the model reads as a miniature.
-  const tiltH = new ShaderPass(HorizontalTiltShiftShader), tiltV = new ShaderPass(VerticalTiltShiftShader);
-  tiltH.uniforms.r.value = tiltV.uniforms.r.value = .56;
-  composer.addPass(tiltH); composer.addPass(tiltV);
-  composer.addPass(new OutputPass());
-
   // ---------- stat cards, shown around the drawing at the end ----------
   const cards = document.querySelector('.h3-cards');
   const roomsEl = document.querySelector('.h3-rooms');
@@ -408,14 +381,11 @@ import Lenis from 'lenis';
   // ---------- camera path ----------
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const lerp = (a, b, t) => a + (b - a) * t;
-  // The camera starts on the whole model and walks up to the front door. While it's there the
-  // model turns into a blueprint, then it steps back square-on: a centred, one-point drawing.
-  // Camera: the whole model, up the path to the front door, through it, and into the middle of
-  // the living room, where it settles into a centred, one-point view of the interior.
+  // Camera: the whole model, then in towards the house while the scan turns it into a blueprint,
+  // then straight up into a top-down floor plan.
   const KEYS = [ // p, azimuth°, elevation°, distance, target [x,y,z], screen shift, field of view
     [0, 30, 15, 76, [1.5, 1.5, 2], .85, 32],
-    [.34, 6, 5, 20, [3, 2, 5], 0, 34],
-    [.55, 0, 2, 6.5, [3, 1.9, -1], 0, 46],
+    [.4, 8, 12, 32, [2.6, 2.4, 2], 0, 34],
     [1, 0, 89.5, 49, [3.4, 0, .6], 0, 32]   // straight down: the floor plan
   ];
   const tgt = new T.Vector3();
@@ -442,22 +412,17 @@ import Lenis from 'lenis';
     if (!force && Math.abs(p - last) < .0004) return;
     last = p;
     // the scan sweeps from above the trees down to the ground as the camera closes in
-    const b = smooth(.1, .38, p), n = p > .86, e = smooth(.5, .74, p);
+    const b = smooth(.08, .36, p), n = p > .86, e = smooth(.42, .72, p);
     scanU.value = lerp(17, -3, b);
-    doorPivot.rotation.y = -1.45 * smooth(.3, .46, p);
+
     stage.style.setProperty('--p', p.toFixed(3)); stage.style.setProperty('--b', b.toFixed(3));
     bgU.uB.value = smooth(.15, .45, p);
-    yard.visible = b < .999;
+    yard.visible = scanU.value > .1; // once the lawn is cut away, nothing below it (pool walls, steps) should show
     lines.forEach(l => { const o = l.userData.ext ? 1 - e : 1; l.material.opacity = o; l.visible = o > .001 && b > .001; });
     grid.material.opacity = b * .5; grid.visible = b > .001;
     renderer.shadowMap.enabled = b < .95;
-    if (gtao) gtao.enabled = b < .9;
-    const tilt = 1 - smooth(.02, .3, p);              // miniature blur only while we see the whole model
-    tiltH.enabled = tiltV.enabled = tilt > .01;
-    tiltH.uniforms.h.value = tilt * 2.2 / innerWidth; tiltV.uniforms.v.value = tilt * 2.2 / innerHeight;
-    const bl = smooth(.38, .55, p); bloom.strength = lerp(.28, .38, bl); bloom.threshold = lerp(.96, .62, bl); bloom.radius = lerp(.55, .35, bl);
     cameraAt(p);
-    composer.render();
+    renderer.render(scene, camera);
     cards.classList.toggle('on', n);
     const W = canvas.clientWidth, H = canvas.clientHeight;
     rooms.forEach(r => { r.v.set(r.x, .6, r.z).project(camera); r.el.style.transform = `translate(${Math.round((r.v.x * .5 + .5) * W)}px,${Math.round((-r.v.y * .5 + .5) * H)}px) translate(-50%,-50%)`; });
@@ -465,7 +430,7 @@ import Lenis from 'lenis';
   }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight, pr = renderer.getPixelRatio();
-    renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     bgU.uRes.value.set(w * pr, h * pr);
     render(true);
   }
@@ -484,9 +449,6 @@ import Lenis from 'lenis';
     requestAnimationFrame(loop);
     const d = pTarget - p;
     if (Math.abs(d) > .0004) { p += d * .14; render(); }
-    else if (inView && p < .3 && now - lastWater > 33 && !window.__h3.freeze) { // the pool ripples while the yard is on screen
-      lastWater = now; const t = (now - waterT0) / 1000; waterN.offset.set(t * .012, t * .007); render(true);
-    }
   })(0);
   window.__h3 = { set: v => { pTarget = p = v; render(true); }, freeze: false }; // for screenshots
 })();
