@@ -82,7 +82,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   var envReady = new Promise(res => {
     new EXRLoader().load(skyHDR, t => {
       const pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose();
-      scene.environmentRotation.y = 2.2; res();
+      scene.environmentRotation.y = 2.2; scene.environmentIntensity = .6; res();
     }, undefined, () => res());
     setTimeout(res, 6000);
   });
@@ -469,12 +469,12 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   loader.set(55);
 
   // ---------- light ----------
-  const hemi = new T.HemisphereLight(0xdbe8ff, 0x6f7a55, .6 * Math.PI); scene.add(hemi);
-  const sun = new T.DirectionalLight(0xfff3e2, 2.7 * Math.PI); sun.position.set(-26, 44, 34); sun.target.position.set(0, 0, 3);
+  const hemi = new T.HemisphereLight(0xdbe8ff, 0x4a5238, .28 * Math.PI); scene.add(hemi);
+  const sun = new T.DirectionalLight(0xfff3e2, 3.5 * Math.PI); sun.position.set(-26, 44, 34); sun.target.position.set(0, 0, 3);
   sun.castShadow = true; sun.shadow.mapSize.set(innerWidth > 800 ? 4096 : 2048, innerWidth > 800 ? 4096 : 2048); sun.shadow.radius = 3; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 5, far: 130 });
   scene.add(sun, sun.target);
-  const fill = new T.DirectionalLight(0xbcd2ff, .3 * Math.PI); fill.position.set(30, 18, -20); scene.add(fill);
+  const fill = new T.DirectionalLight(0xbcd2ff, .1 * Math.PI); fill.position.set(30, 18, -20); scene.add(fill);
 
   // ---------- blueprint layer ----------
   const lines = [];
@@ -619,7 +619,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   // ---------- post: ambient occlusion (soft contact shadows in corners and under things) ----------
   const composer = new EffectComposer(renderer, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
   const ao = new N8AOPass(scene, camera, 1, 1);
-  Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 1, intensity: 3, aoSamples: 12, denoiseSamples: 8, denoiseRadius: 12, halfRes: true, gammaCorrection: false, transparencyAware: true });
+  Object.assign(ao.configuration, { aoRadius: 1.8, distanceFalloff: 1, intensity: 4.5, aoSamples: 12, denoiseSamples: 8, denoiseRadius: 12, halfRes: true, gammaCorrection: false, transparencyAware: true });
   // Drawn finish: paper grain and mottling over everything, a light pencil hatch in the shade.
   // Stronger on the blueprint sheet.
   const renderPass = new RenderPass(scene, camera); renderPass.enabled = false;
@@ -645,6 +645,8 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
         float st = step(1. - mix(.01, .3, amt * amt), h(floor(px) + 3.1));
         col *= 1. - st * mix(.45, .38, uPaper);
         col *= 1. - hatch * shade * .28 * (1. - uPaper) * (.4 + amt);
+        // more contrast in the model's shading: lift the lights, deepen the shade
+        float L = dot(col, vec3(.2126, .7152, .0722)); col *= mix(1., mix(.72, 1.12, smoothstep(.06, .7, L)), 1. - uPaper);
         gl_FragColor = vec4(max(col, 0.), c.a);
       }` });
   composer.insertPass(renderPass, 0); composer.addPass(ao); composer.addPass(grain); composer.addPass(new OutputPass());
