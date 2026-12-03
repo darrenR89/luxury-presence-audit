@@ -5,3 +5,11 @@ A light design system audit of Luxury Presence for the Staff Product Designer, D
 The page is static HTML in `site/`. `site/tokens.css` holds token values found in Luxury Presence's shipped home-search app; the components are new, designed for this page. Screenshots are of public pages and a client account, for commentary.
 
 An independent audit, not affiliated with or endorsed by Luxury Presence.
+
+## Hero
+
+The 3D hero (`site/house3d.js`) is built from `hero-src/main.js` with three.js and Lenis:
+
+```
+cd hero-src && npm install && npm run build
+```

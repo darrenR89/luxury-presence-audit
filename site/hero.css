@@ -60,3 +60,5 @@
 }
 .h3.still .h3-track{height:auto}.h3.still .h3-stage{position:relative}.h3.still .h3-scroll{display:none}
 @media(prefers-reduced-motion:reduce){.h3-scroll::after{animation:none}}
+/* The backdrop is now drawn in the 3D scene itself */
+.h3-sky,.h3-blue{display:none}

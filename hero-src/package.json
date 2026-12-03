@@ -1,0 +1,8 @@
+{
+  "name": "lp-audit-hero",
+  "private": true,
+  "description": "Source for site/house3d.js: the 3D house hero. Build with npm run build.",
+  "scripts": { "build": "esbuild main.js --bundle --minify --format=iife --target=es2020 --outfile=../site/house3d.js --legal-comments=eof" },
+  "dependencies": { "three": "0.170.0", "lenis": "1.1.18" },
+  "devDependencies": { "esbuild": "0.24.0" }
+}
