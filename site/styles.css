@@ -346,3 +346,8 @@ details.acc .a11y{margin-top:4px}
 
 :where(a,button,summary,select,input,textarea,[tabindex]):focus-visible{outline:2px solid #111;outline-offset:2px}
 :where(.infra,#bld-canvas):focus-visible{outline-offset:-2px}
+
+.intro90{padding:110px 24px 0;text-align:center}
+.intro90 p{max-width:880px;margin:0 auto;font:500 clamp(22px,2.3vw,30px)/1.45 var(--font-body);letter-spacing:-.01em;text-wrap:balance;color:var(--system-on-surface-on-surface)}
+.intro90+.sec{border-top:0}
+@media(max-width:700px){.intro90{padding-top:72px}.intro90 p{font-size:20px}}
