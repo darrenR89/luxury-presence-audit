@@ -33,6 +33,15 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     lenis.stop();                                   // until the loader has gone
     window.__lenis = lenis;
   }
+  // "Learn more" plays the rebuild on the way down instead of jumping past it.
+  { const more = document.querySelector('.h3-more');
+    if (more && lenis) more.addEventListener('click', e => {
+      const dest = document.getElementById('intro'); if (!dest) return;
+      e.preventDefault(); e.stopPropagation();
+      const y = dest.getBoundingClientRect().top + scrollY - 24;
+      lenis.start();
+      lenis.scrollTo(y, { duration: 4.2, easing: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 });
+    }, true); }
 
   // ---------- the photo ----------
   // Shown full-bleed at first. The 3D camera is matched to the lens that took it, so the model
