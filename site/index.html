@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796393871">
-<link rel="stylesheet" href="styles.css?v=1796393871">
-<link rel="stylesheet" href="builder.css?v=1796393871">
-<link rel="stylesheet" href="hero.css?v=1796393871">
+<link rel="stylesheet" href="tokens.css?v=1796394187">
+<link rel="stylesheet" href="styles.css?v=1796394187">
+<link rel="stylesheet" href="builder.css?v=1796394187">
+<link rel="stylesheet" href="hero.css?v=1796394187">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -263,18 +263,19 @@
       </div>
     </div>
     <div class="infra" role="region" tabindex="0" aria-label="Infrastructure diagram, scrolls sideways">
-      <svg viewBox="0 0 1100 760" role="img" aria-labelledby="infra-t infra-d">
+      <svg viewBox="0 0 1100 810" role="img" aria-labelledby="infra-t infra-d">
         <title id="infra-t">Proposed design system infrastructure</title>
-        <desc id="infra-d">Figma variables, agent brand recipes and team decisions feed shared packages: tokens, words, formatters and component specs. A build step publishes a web kit, a native kit, theme CSS for older sites and an AI manifest. These power home search and the agent dashboard, the iOS and Android app, 40,000 agent sites, and designers and AI tools. Checks run on every pull request.</desc>
+        <desc id="infra-d">Figma variables, agent brand recipes and team decisions feed shared packages: tokens, words, formatters and component specs. A build step publishes a web kit, a native kit and theme CSS for agent sites, which power home search and the agent dashboard, the iOS and Android app, and 40,000 agent sites. An AI manifest, published from the same build, sits across all three kits and tells designers, engineers and AI tools how to build with each one. Checks run on every pull request.</desc>
         <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9c9c9c"/></marker></defs>
         <g font-family="Inter,sans-serif">
           <g font-size="12" font-weight="600" letter-spacing="1.6" fill="#595959">
             <text x="0" y="72">SOURCE</text><text x="0" y="90" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7a7a7a">where decisions start</text>
             <text x="0" y="202">SHARED ONCE</text><text x="0" y="220" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7a7a7a">used by every product</text>
             <text x="0" y="344">BUILD</text><text x="0" y="362" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7a7a7a">published as packages</text>
-            <text x="0" y="448">PER PLATFORM</text><text x="0" y="466" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7a7a7a">built for each platform,</text><text x="0" y="482" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7b3fd6">and one for AI tools</text>
-            <text x="0" y="578">PRODUCTS</text><text x="0" y="596" font-size="12.5" font-weight="600" letter-spacing="0" fill="#000">what ships to people</text>
-            <text x="0" y="700">CHECKS</text><text x="0" y="718" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7a7a7a">keep it all honest</text>
+            <text x="0" y="440">PER PLATFORM</text><text x="0" y="458" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7a7a7a">built for each platform</text>
+            <text x="0" y="526" fill="#7b3fd6">AI MANIFEST</text><text x="0" y="544" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7b3fd6">how to build with each kit</text>
+            <text x="0" y="630">PRODUCTS</text><text x="0" y="648" font-size="12.5" font-weight="600" letter-spacing="0" fill="#000">what ships to people</text>
+            <text x="0" y="750">CHECKS</text><text x="0" y="768" font-size="12.5" font-weight="400" letter-spacing="0" fill="#7a7a7a">keep it all honest</text>
           </g>
           <g><rect x="170" y="44" width="270" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16"/><text x="305" y="72" text-anchor="middle" font-size="16" font-weight="600">Figma variables</text><text x="305" y="93" text-anchor="middle" font-size="13" fill="#595959">Where design decides</text></g>
           <g><rect x="470" y="44" width="270" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16"/><text x="605" y="72" text-anchor="middle" font-size="16" font-weight="600">Agent brand recipes</text><text x="605" y="93" text-anchor="middle" font-size="13" fill="#595959">Colour, type, shape, motion</text></g>
@@ -291,22 +292,28 @@
           <path d="M615 278V318" stroke="#9c9c9c" stroke-width="1.5" fill="none" marker-end="url(#ah)"/>
           <rect x="170" y="322" width="890" height="52" rx="14" fill="#fef9ec" stroke="#e5b86c"/>
           <text x="615" y="353" text-anchor="middle" font-size="15" font-weight="600">Build and publish <tspan font-weight="400" fill="#595959">· Style Dictionary · npm packages · changelog</tspan></text>
-          <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M280 376V418" marker-end="url(#ah)"/><path d="M500 376V418" marker-end="url(#ah)"/><path d="M720 376V418" marker-end="url(#ah)"/><path d="M950 376V418" marker-end="url(#ah)"/></g>
-          <g><rect x="170" y="422" width="220" height="76" rx="14" fill="#000"/><text x="280" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Web kit</text><text x="280" y="476" text-anchor="middle" font-size="13" fill="#c4c4c4">Base UI · Tailwind theme</text></g>
-          <g><rect x="400" y="422" width="200" height="76" rx="14" fill="#000"/><text x="500" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Native kit</text><text x="500" y="476" text-anchor="middle" font-size="13" fill="#c4c4c4">React Native · Expo</text></g>
-          <g><rect x="620" y="422" width="200" height="76" rx="14" fill="#000"/><text x="720" y="452" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Theme CSS</text><text x="720" y="476" text-anchor="middle" font-size="13" fill="#c4c4c4">For agent sites</text></g>
-          <g><rect x="840" y="422" width="220" height="76" rx="14" fill="#faf7ff" stroke="#9c4dff"/><text x="950" y="452" text-anchor="middle" font-size="16" font-weight="600">AI manifest</text><text x="950" y="476" text-anchor="middle" font-size="13" fill="#5b00aa">Docs · MCP server</text></g>
-          <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M280 500V546" marker-end="url(#ah)"/><path d="M500 500V546" marker-end="url(#ah)"/><path d="M720 500V546" marker-end="url(#ah)"/><path d="M950 500V546" marker-end="url(#ah)"/></g>
+          <defs><marker id="ahp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9c4dff"/></marker></defs>
+          <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M311.5 376V410" marker-end="url(#ah)"/><path d="M615.0 376V410" marker-end="url(#ah)"/><path d="M918.5 376V410" marker-end="url(#ah)"/></g>
+          <g><rect x="170" y="414" width="283" height="68" rx="14" fill="#000"/><text x="311.5" y="442" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Web kit</text><text x="311.5" y="465" text-anchor="middle" font-size="13" fill="#c4c4c4">Base UI · Tailwind theme</text></g>
+          <g><rect x="473" y="414" width="284" height="68" rx="14" fill="#000"/><text x="615.0" y="442" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Native kit</text><text x="615.0" y="465" text-anchor="middle" font-size="13" fill="#c4c4c4">React Native · Expo</text></g>
+          <g><rect x="777" y="414" width="283" height="68" rx="14" fill="#000"/><text x="918.5" y="442" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">Theme CSS</text><text x="918.5" y="465" text-anchor="middle" font-size="13" fill="#c4c4c4">For agent sites</text></g>
+          <g stroke="#9c9c9c" stroke-width="1.5" fill="none"><path d="M311.5 484V596" marker-end="url(#ah)"/><path d="M615.0 484V596" marker-end="url(#ah)"/><path d="M918.5 484V596" marker-end="url(#ah)"/></g>
+          <rect x="170" y="506" width="890" height="60" rx="14" fill="#faf7ff" stroke="#9c4dff"/>
+          <circle cx="311.5" cy="506" r="4" fill="#9c4dff"/>
+          <circle cx="615.0" cy="506" r="4" fill="#9c4dff"/>
+          <circle cx="918.5" cy="506" r="4" fill="#9c4dff"/>
+          <text x="615" y="531" text-anchor="middle" font-size="15" font-weight="600">AI manifest <tspan font-weight="400" fill="#5b00aa">· Docs · MCP server · Code Connect</tspan></text>
+          <text x="615" y="552" text-anchor="middle" font-size="12.5" fill="#595959">Designers, engineers and AI tools build with every kit from the same rules</text>
+          <path d="M1060 348H1082V536H1064" stroke="#9c4dff" stroke-width="1.5" fill="none" marker-end="url(#ahp)"/>
           <g font-size="14" font-weight="600">
-            <rect x="170" y="550" width="220" height="72" rx="14" fill="#f5f5f5"/><text x="280" y="580" text-anchor="middle">Home search</text><text x="280" y="602" text-anchor="middle">+ agent dashboard</text>
-            <rect x="400" y="550" width="200" height="72" rx="14" fill="#f5f5f5"/><text x="500" y="580" text-anchor="middle">iOS + Android</text><text x="500" y="602" text-anchor="middle" font-weight="400" fill="#595959">client and agent app</text>
-            <rect x="620" y="550" width="200" height="72" rx="14" fill="#f5f5f5"/><text x="720" y="580" text-anchor="middle">40,000+ agent sites</text><text x="720" y="602" text-anchor="middle" font-weight="400" fill="#595959">new and existing</text>
-            <rect x="840" y="550" width="220" height="72" rx="14" fill="#f5f5f5"/><text x="950" y="580" text-anchor="middle">Designers + AI tools</text><text x="950" y="602" text-anchor="middle" font-weight="400" fill="#595959">build UI that fits</text>
+          <rect x="170" y="600" width="283" height="72" rx="14" fill="#f5f5f5"/><text x="311.5" y="630" text-anchor="middle">Home search</text><text x="311.5" y="654" text-anchor="middle">+ agent dashboard</text>
+          <rect x="473" y="600" width="284" height="72" rx="14" fill="#f5f5f5"/><text x="615.0" y="630" text-anchor="middle">iOS + Android</text><text x="615.0" y="654" text-anchor="middle" font-weight="400" fill="#595959">client and agent app</text>
+          <rect x="777" y="600" width="283" height="72" rx="14" fill="#f5f5f5"/><text x="918.5" y="630" text-anchor="middle">40,000+ agent sites</text><text x="918.5" y="654" text-anchor="middle" font-weight="400" fill="#595959">new and existing</text>
           </g>
-          <rect x="170" y="676" width="890" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16" stroke-dasharray="5 5"/>
-          <text x="615" y="704" text-anchor="middle" font-size="15" font-weight="600">On every pull request, in every repo</text>
-          <text x="615" y="726" text-anchor="middle" font-size="13" fill="#595959">No raw hex or one-off sizes · token pairs pass contrast · axe · visual diff · adoption measured</text>
-          <path d="M615 624V672" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/>
+          <rect x="170" y="726" width="890" height="64" rx="14" fill="#fff" stroke="#000" stroke-opacity=".16" stroke-dasharray="5 5"/>
+          <text x="615" y="754" text-anchor="middle" font-size="15" font-weight="600">On every pull request, in every repo</text>
+          <text x="615" y="776" text-anchor="middle" font-size="13" fill="#595959">No raw hex or one-off sizes · token pairs pass contrast · axe · visual diff · adoption measured</text>
+          <path d="M615 674V722" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/>
         </g>
       </svg>
     </div>
@@ -465,8 +472,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796393871"></script>
-<script src="house3d.js?v=1796393871"></script>
-<script src="builder.js?v=1796393871"></script>
+<script src="island.js?v=1796394187"></script>
+<script src="house3d.js?v=1796394187"></script>
+<script src="builder.js?v=1796394187"></script>
 </body>
 </html>
