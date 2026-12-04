@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero options · Darren Russell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b0b;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif}
+a{color:#f2d49b;text-decoration:none}a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.tag{position:absolute;top:14px;left:14px;z-index:5;font:600 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;background:#e5b86c;color:#000;padding:6px 10px;border-radius:8px}
+.opt{position:relative;min-height:min(100vh,940px);display:flex;align-items:center;justify-content:center;padding:72px 24px 48px;overflow:hidden;border-bottom:6px solid #000}
+.opt::before{content:"";position:absolute;inset:0;background:url(https://images.unsplash.com/photo-1602343168117-bb8ffe3e2e9f?auto=format&w=2000&q=80) center 46%/cover}
+.opt::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(0,0,0,.5),rgba(0,0,0,.18) 70%,rgba(0,0,0,.05))}
+.in{position:relative;z-index:2;width:100%;max-width:1120px;margin:0 auto;text-align:center}
+.eyebrow{font:600 clamp(11px,1vw,14px) "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#f2d49b;margin:0 0 14px;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+h1{font-size:clamp(36px,min(6.6vw,9.5vh),100px);line-height:1.02;letter-spacing:-.02em;margin:0 auto;max-width:1100px;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+h1 em{font-style:normal;color:#e5b86c}
+.lede{font-size:clamp(15.5px,min(1.5vw,2.3vh),21px);line-height:1.5;color:rgba(255,255,255,.9);max-width:760px;margin:18px auto 0;text-shadow:0 1px 14px rgba(0,0,0,.7)}
+.more{display:inline-block;margin-top:26px;font:600 12px "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#f2d49b}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:#e5b86c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lk{display:flex;flex-wrap:wrap;gap:6px 16px;font:600 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase}
+.glass{background:rgba(12,12,12,.42);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.16)}
+
+/* A: one glass panel, three columns */
+.A .why{display:grid;grid-template-columns:repeat(3,1fr);margin-top:28px;border-radius:20px;overflow:hidden;text-align:left}
+.A .why>div{padding:22px 24px 20px;display:flex;flex-direction:column}
+.A .why>div+div{border-left:1px solid rgba(255,255,255,.14)}
+.A .why svg{margin-bottom:12px}
+.A .why p{margin:0 0 14px;font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.8)}
+.A .why b{color:#fff}.A .lk{margin-top:auto}
+
+/* B: no panel, airy columns along a hairline */
+.B .why{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:40px auto 0;padding-top:26px;border-top:1px solid rgba(255,255,255,.3);max-width:1000px;text-align:left}
+.B .why svg{margin-bottom:12px;width:26px;height:26px}
+.B .why h3{margin:0 0 6px;font-size:17px}
+.B .why p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.85);text-shadow:0 1px 12px rgba(0,0,0,.8)}
+
+/* C: proof stats */
+.C .stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:30px}
+.C .stat{border-radius:16px;padding:16px 20px;text-align:left;min-width:240px;max-width:300px;display:flex;flex-direction:column;gap:4px}
+.C .stat strong{font-size:34px;line-height:1;letter-spacing:-.02em;color:#e5b86c}
+.C .stat span{font-size:14px;line-height:1.4;color:rgba(255,255,255,.88)}
+.C .stat .lk{margin-top:8px}
+
+/* D: numbered cards mapped to the role */
+.D .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px;text-align:left}
+.D .card{border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;background:rgba(18,14,6,.5);border-color:rgba(229,184,108,.35)}
+.D .num{font:600 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#e5b86c;margin-bottom:10px}
+.D .card h3{margin:0 0 6px;font-size:17px}
+.D .card p{margin:0 0 14px;font-size:14px;line-height:1.5;color:rgba(255,255,255,.8)}
+.D .lk{margin-top:auto}
+
+/* E: split, headline left and checklist right */
+.E .in{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;text-align:left}
+.E h1{font-size:clamp(36px,min(5vw,8.5vh),80px)}
+.E .lede{margin-left:0}
+.E .list{border-radius:20px;padding:8px 0}
+.E .row{display:grid;grid-template-columns:22px 1fr;gap:4px 14px;padding:16px 22px}
+.E .row+.row{border-top:1px solid rgba(255,255,255,.12)}
+.E .row svg{grid-row:span 3;margin-top:2px}
+.E .row h3{margin:0;font-size:16px}
+.E .row p{margin:0;font-size:14px;line-height:1.45;color:rgba(255,255,255,.8)}
+.E .row .lk{margin-top:6px}
+
+@media(max-width:860px){
+  .opt{align-items:flex-start;padding-top:64px}
+  .A .why,.B .why,.D .cards{grid-template-columns:1fr}
+  .A .why>div+div{border-left:0;border-top:1px solid rgba(255,255,255,.14)}
+  .A .why>div{padding:14px 16px}.A .why p{font-size:13.5px;margin-bottom:8px}
+  .B .why{gap:18px}.D .cards{gap:10px}.D .card{padding:14px 16px}
+  .C .stat{min-width:0;max-width:none;width:100%}.C .stat strong{font-size:28px}
+  .E .in{grid-template-columns:1fr;gap:20px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="layers" viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></symbol>
+  <symbol id="code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5"/><path d="m16 7 5 5-5 5"/><path d="m13.5 4-3 16"/></symbol>
+  <symbol id="gem" viewBox="0 0 24 24"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18"/><path d="m9 3-1.5 6L12 21l4.5-12L15 3"/></symbol>
+</svg>
+
+<!-- A -->
+<section class="opt A"><span class="tag">Option A · one glass panel, full sentences</span><div class="in">
+  <p class="eyebrow">Darren Russell · Staff Product Designer, Design Systems</p>
+  <h1>Luxury Presence, from the <em>outside in</em></h1>
+  <p class="lede">This is how I'd spend my first 90 days building you a design system that people and AI can both use on any product or stack, giving agents more freedom with their brand and a far more consistent experience across every Luxury Presence product. Here's why I'm the person to build it.</p>
+  <div class="why glass">
+    <div><svg class="i"><use href="#layers"/></svg><p><b>I've rebuilt a system across products.</b> At RCX Sports I rebuilt the design system behind the customer apps and staff tools, 311 tokens in all, with the reason for every call written down so the team could check it.</p><span class="lk"><a href="https://www.darren-russell.com/" target="_blank" rel="noopener">RCX case study ↗</a></span></div>
+    <div><svg class="i"><use href="#code"/></svg><p><b>I work in code every day.</b> React and Claude Code, from token themes down to accessible components. In November I shipped Paddles In, a full-stack PayPal app, on my own in seven days.</p><span class="lk"><a href="https://getpaddlesin.com/play" target="_blank" rel="noopener">Paddles In ↗</a><a href="https://www.darren-russell.com/#hackathons" target="_blank" rel="noopener">Hackathons ↗</a><a href="https://github.com/darrenR89" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+    <div><svg class="i"><use href="#gem"/></svg><p><b>I hold the work to a high bar.</b> I built this page with Claude Code, straight from your tokens, including the 3D opening and the site builder. It passes axe accessibility checks on desktop and phone, and I'd hold every product to that.</p><span class="lk"><a href="https://github.com/darrenR89/luxury-presence-audit" target="_blank" rel="noopener">Page source ↗</a></span></div>
+  </div>
+  <a class="more" href="#">Learn more ↓</a>
+</div></section>
+
+<!-- B -->
+<section class="opt B"><span class="tag">Option B · no panel, short lines on a hairline</span><div class="in">
+  <p class="eyebrow">Darren Russell · Staff Product Designer, Design Systems</p>
+  <h1>Luxury Presence, from the <em>outside in</em></h1>
+  <p class="lede">How I'd spend my first 90 days building you a design system that people and AI can both use on any product or stack, so agents get more freedom with their brand and every Luxury Presence product feels like one.</p>
+  <div class="why">
+    <div><svg class="i"><use href="#layers"/></svg><h3>I've rebuilt a system before</h3><p>At RCX Sports, across customer apps and staff tools, with every decision written down.</p><span class="lk"><a href="https://www.darren-russell.com/" target="_blank" rel="noopener">RCX case study ↗</a></span></div>
+    <div><svg class="i"><use href="#code"/></svg><h3>I work in code every day</h3><p>I shipped Paddles In, a full-stack PayPal app, on my own in seven days.</p><span class="lk"><a href="https://getpaddlesin.com/play" target="_blank" rel="noopener">Paddles In ↗</a><a href="https://github.com/darrenR89" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+    <div><svg class="i"><use href="#gem"/></svg><h3>I built this page to a high bar</h3><p>With Claude Code, from your tokens, and clean on axe accessibility checks.</p><span class="lk"><a href="https://github.com/darrenR89/luxury-presence-audit" target="_blank" rel="noopener">Page source ↗</a></span></div>
+  </div>
+  <a class="more" href="#">Learn more ↓</a>
+</div></section>
+
+<!-- C -->
+<section class="opt C"><span class="tag">Option C · proof as numbers</span><div class="in">
+  <p class="eyebrow">Darren Russell · Staff Product Designer, Design Systems</p>
+  <h1>Luxury Presence, from the <em>outside in</em></h1>
+  <p class="lede">How I'd spend my first 90 days building you a design system that people and AI can both use on any product or stack. I've done this before, and I do it in code.</p>
+  <div class="stats">
+    <div class="stat glass"><strong>311</strong><span>tokens rebuilt across RCX Sports' customer apps and staff tools</span><span class="lk"><a href="https://www.darren-russell.com/" target="_blank" rel="noopener">RCX case study ↗</a></span></div>
+    <div class="stat glass"><strong>7 days</strong><span>to ship Paddles In, a full-stack PayPal app, on my own</span><span class="lk"><a href="https://getpaddlesin.com/play" target="_blank" rel="noopener">Paddles In ↗</a><a href="https://github.com/darrenR89" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+    <div class="stat glass"><strong>0</strong><span>axe accessibility issues on this page, built with Claude Code from your tokens</span><span class="lk"><a href="https://github.com/darrenR89/luxury-presence-audit" target="_blank" rel="noopener">Page source ↗</a></span></div>
+  </div>
+  <a class="more" href="#">Learn more ↓</a>
+</div></section>
+
+<!-- D -->
+<section class="opt D"><span class="tag">Option D · numbered cards that follow the role</span><div class="in">
+  <p class="eyebrow">Darren Russell · Staff Product Designer, Design Systems</p>
+  <h1>Luxury Presence, from the <em>outside in</em></h1>
+  <p class="lede">This is how I'd spend my first 90 days building you a design system that people and AI can both use on any product or stack, giving agents more freedom with their brand and a far more consistent experience across every Luxury Presence product.</p>
+  <div class="cards">
+    <div class="card glass"><span class="num">01 · System change</span><h3>I've rebuilt a system across products</h3><p>At RCX Sports I rebuilt the design system behind the customer apps and staff tools, with the reason for every call written down so the team could check it.</p><span class="lk"><a href="https://www.darren-russell.com/" target="_blank" rel="noopener">RCX case study ↗</a></span></div>
+    <div class="card glass"><span class="num">02 · Close to code</span><h3>I work in code every day</h3><p>React and Claude Code, from token themes to accessible components. I shipped Paddles In, a full-stack PayPal app, on my own in seven days.</p><span class="lk"><a href="https://getpaddlesin.com/play" target="_blank" rel="noopener">Paddles In ↗</a><a href="https://www.darren-russell.com/#hackathons" target="_blank" rel="noopener">Hackathons ↗</a><a href="https://github.com/darrenR89" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+    <div class="card glass"><span class="num">03 · Craft</span><h3>I built this page to the bar I'd hold</h3><p>Made with Claude Code from your tokens, including the 3D opening and the site builder, and clean on axe accessibility checks on desktop and phone.</p><span class="lk"><a href="https://github.com/darrenR89/luxury-presence-audit" target="_blank" rel="noopener">Page source ↗</a></span></div>
+  </div>
+  <a class="more" href="#">Learn more ↓</a>
+</div></section>
+
+<!-- E -->
+<section class="opt E"><span class="tag">Option E · split, headline left and proof right</span><div class="in">
+  <div>
+    <p class="eyebrow">Darren Russell · Staff Product Designer, Design Systems</p>
+    <h1>Luxury Presence, from the <em>outside in</em></h1>
+    <p class="lede">This is how I'd spend my first 90 days building you a design system that people and AI can both use on any product or stack, giving agents more freedom with their brand and a far more consistent experience across every Luxury Presence product.</p>
+    <a class="more" href="#">Learn more ↓</a>
+  </div>
+  <div class="list glass">
+    <div class="row"><svg class="i"><use href="#layers"/></svg><h3>I've rebuilt a system across products</h3><p>At RCX Sports, across customer apps and staff tools, with every decision written down.</p><span class="lk"><a href="https://www.darren-russell.com/" target="_blank" rel="noopener">RCX case study ↗</a></span></div>
+    <div class="row"><svg class="i"><use href="#code"/></svg><h3>I work in code every day</h3><p>I shipped Paddles In, a full-stack PayPal app, on my own in seven days.</p><span class="lk"><a href="https://getpaddlesin.com/play" target="_blank" rel="noopener">Paddles In ↗</a><a href="https://github.com/darrenR89" target="_blank" rel="noopener">GitHub ↗</a></span></div>
+    <div class="row"><svg class="i"><use href="#gem"/></svg><h3>I built this page to a high bar</h3><p>With Claude Code from your tokens, 3D opening included, and clean on axe checks.</p><span class="lk"><a href="https://github.com/darrenR89/luxury-presence-audit" target="_blank" rel="noopener">Page source ↗</a></span></div>
+  </div>
+</div></section>
+</body>
+</html>
