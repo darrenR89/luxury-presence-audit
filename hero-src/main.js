@@ -629,8 +629,9 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     let shift = 0; const e = smooth(.7, 1, u);
     if (e > 0) {
       if (!band) measureBand();
-      camera.clearViewOffset(); camera.updateProjectionMatrix();
+      camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
       shift = ((band.top + band.bottom) / 2 - planCentreY(H)) * e;
+      if (!isFinite(shift)) shift = 0; shift = Math.max(-H / 3, Math.min(H / 3, shift));
     }
     camera.setViewOffset(W, H, offX * (1 - m), offY * (1 - m) - shift, W, H);
     camera.updateProjectionMatrix();
