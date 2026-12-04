@@ -167,3 +167,4 @@ html.is-loading,html.is-loading body{overflow:hidden}
 }
 .h3-copy h1{font-size:clamp(40px,min(7.4vw,10.5vh),112px)}.h3-copy .lede{font-size:clamp(16px,min(1.6vw,2.4vh),23px)}
 @media(max-width:900px){.h3-copy h1{font-size:clamp(34px,min(10vw,6.2vh),60px)}.h3-copy .lede{font-size:14.5px;line-height:1.45}.h3-copy .eyebrow{font-size:11px}}
+@media(max-width:900px){.h3-copy .eyebrow{display:none}}
