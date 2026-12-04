@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796393058">
-<link rel="stylesheet" href="styles.css?v=1796393058">
-<link rel="stylesheet" href="builder.css?v=1796393058">
-<link rel="stylesheet" href="hero.css?v=1796393058">
+<link rel="stylesheet" href="tokens.css?v=1796393237">
+<link rel="stylesheet" href="styles.css?v=1796393237">
+<link rel="stylesheet" href="builder.css?v=1796393237">
+<link rel="stylesheet" href="hero.css?v=1796393237">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -112,7 +112,7 @@
     <div class="sec-head">
       <div><p class="num">01 · A first look</p><h2>The same features, built a little differently each time</h2></div>
       <div>
-        <p class="intro">Without access to your Figma files or code, I pieced together the design system as best I could from what I could reach. That meant home search on Jade Mills' site, the iOS app, and the agent dashboard through a public training video. The products share a look and an account, but most pieces are rebuilt on each side.</p>
+        <p class="intro">Without access to your Figma files or code, I pieced together the design system as best I could from what I could reach. That meant home search on Jade Mills' site, the iOS app, and the agent dashboard through a public training video. The products look alike and share one account, though most pieces have been rebuilt separately in each.</p>
       </div>
     </div>
 
@@ -141,7 +141,7 @@
 
 
     <h3 class="subhead">Accessibility</h3>
-    <p class="intro">The forms are solid. Most of what I found traces back to page structure and a few colour tokens, which the system can fix in one place.</p>
+    <p class="intro">The forms are in good shape. Most of what I found traces back to page structure and a few colour tokens, which the system can fix in one place.</p>
     <div class="a11y-strip">
       <div><b>3</b><span>text colours under AA</span></div>
       <div><b>18</b><span>map pins with no name</span></div>
@@ -197,7 +197,7 @@
     <div class="sec-head">
       <div><p class="num">02 · The approach</p><h2>Make each decision once, and let each platform build to it</h2></div>
       <div>
-        <p class="intro">A single codebase for web and native would slow teams down and lose the native feel. I'd share the decisions and let each platform build its own way, so agents and their clients get the same behaviour everywhere. Some patterns should match the web and some should follow iOS, and deciding which is most of the work.</p>
+        <p class="intro">Putting web and native on one codebase would slow teams down and lose the native feel. I'd rather share the decisions and let each platform build in its own way, which still gives agents and their clients the same behaviour everywhere. Some patterns should match the web and some should follow iOS, and working out which is most of the job.</p>
       </div>
     </div>
 
@@ -316,9 +316,9 @@
         <div class="lp-card"><h3 class="h4">Tokens</h3><p class="small mute">Start from the existing <code>design-system-tokens</code> package. Keep the three tiers, remove the export leftovers, and add each agent's brand and dark mode as themes.</p></div>
         <div class="lp-card"><h3 class="h4">Agent sites</h3><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (<code>--global-*</code>, <code>--fontColor_*</code>). New sites start on the shared tokens, and the 40,000 already live switch over without a template rebuild.</p></div>
         <div class="lp-card"><h3 class="h4">AI tools</h3><p class="small mute">Tells AI tools which component to use, how pieces fit together (a listing card is photo, status, price, facts, address) and what's off limits, like raw colours. Served over MCP, linked to Figma Code Connect, with output scored against the system.</p></div>
-        <div class="lp-card"><h3 class="h4">Component specs</h3><p class="small mute">Name, props, states, accessibility and behaviour are agreed up front, and web and native both build to them. A difference between platforms then has to be a choice someone made.</p></div>
-        <div class="lp-card"><h3 class="h4">Adoption</h3><p class="small mute">Count kit components against one-offs and raw values across the repos. That gives a starting number and a way to track progress.</p></div>
-        <div class="lp-card"><h3 class="h4">Checks</h3><p class="small mute">Lint and contrast checks run in review, which keeps teams on the system without a designer reading every pull request.</p></div>
+        <div class="lp-card"><h3 class="h4">Component specs</h3><p class="small mute">Name, props, states, accessibility and behaviour are agreed up front, and web and native both build to them. That way, when web and native differ, it's because someone decided they should.</p></div>
+        <div class="lp-card"><h3 class="h4">Adoption</h3><p class="small mute">Count kit components against one-offs and raw values across the repos, to get a starting number to track progress against.</p></div>
+        <div class="lp-card"><h3 class="h4">Checks</h3><p class="small mute">Lint and contrast checks run during code review, so teams can stay on the system without a designer looking at every pull request.</p></div>
       </div>
     </details>
   </div>
@@ -329,7 +329,7 @@
     <div class="sec-head">
       <div><p class="num">04 · Brand recipes</p><h2>A stronger base lets agent sites go further</h2></div>
       <div>
-        <p class="intro">Each agent's site should look like that agent, and a refresh can't break sites already live. It works much like a Shopify theme. A brand is a few inputs and the system works out the rest. Below you can switch the style, change the accent, try a section layout, and rearrange or swap sections.</p>
+        <p class="intro">Each agent's site should look like that agent, and a refresh can't break sites already live. It works much like a Shopify theme, where a brand is set with a few inputs and the system works out the rest. Below you can switch the style, change the accent, try a section layout, and rearrange or swap sections.</p>
       </div>
     </div>
     <div class="bld" id="builder">
@@ -362,9 +362,9 @@
       <summary>How the recipes work</summary>
       <div class="grid g2">
         <div class="lp-card"><h4>A handful of inputs</h4><p class="small mute">Colours, a font pair, corner shape, image style, motion and density. The system builds the full palette and readable text colours from those, which would have caught the 1.8:1 gold.</p></div>
-        <div class="lp-card"><h4>More to vary than colour</h4><p class="small mute">Today two sites mostly differ by colour and font. Shape, type scale, motion and image treatment as tokens let two agents on the same base look nothing alike.</p></div>
+        <div class="lp-card"><h4>More to vary than colour</h4><p class="small mute">Right now two sites mostly differ by colour and font. Turning shape, type scale, motion and image treatment into tokens gives agents on the same base a lot more room to look different.</p></div>
         <div class="lp-card"><h4>Sections with variants</h4><p class="small mute">The 250+ designs Luxury Presence advertises become sections (hero, listings, stats, press), each with a few layouts and settings. Designers put pages together from them without copying code.</p></div>
-        <div class="lp-card"><h4>The brand follows the client</h4><p class="small mute">The same recipe themes home search and the branded app. Fully custom builds still get a way out, but they use tokens and pass the same checks.</p></div>
+        <div class="lp-card"><h4>The brand follows the client</h4><p class="small mute">The same recipe themes home search and the branded app. Fully custom builds are still possible, as long as they use tokens and pass the same checks.</p></div>
       </div>
     </details>
   </div>
@@ -385,7 +385,7 @@
       <div class="ph"><div class="bar"></div><span class="days">Days 61–90</span><h3>Ship</h3><ul><li>Bring the chosen direction to the teams and settle it together</li><li>Get the mobile foundation into a screen that ships</li><li>Switch on the checks, then report usage and quality against the starting numbers every month from here</li></ul><span class="gate">◆ First mobile screen live</span></div>
     </div>
     <div class="close" style="max-width:none">
-      <p>The tokens are already well built. Getting four products, their teams and their AI tools to lean on the same decisions is the bigger job, along with making that the easiest way to work. If it works, every agent gets a site that feels like theirs, on products that behave alike. I built this page the way I'd work there, in code with AI tools and straight from your tokens, including the 3D opening and the site builder.</p>
+      <p>The tokens are already in good shape. The bigger job is getting four products, their teams and their AI tools to lean on the same decisions, and making that the easiest way to work. If that comes together, agents get sites that feel like their own and products that work the same way. I built this page the way I'd work there, in code with AI tools and straight from your tokens, including the 3D opening and the site builder.</p>
     </div>
   </div>
 </section>
@@ -401,7 +401,7 @@
       <div class="grid g4">
         <article class="prod">
           <div class="shot"><img src="img/site-jade-hero.jpg" alt="Jade Mills Estates homepage"></div>
-          <div class="body"><h3>Agent websites</h3><p class="small mute">40,000+ branded sites. Each looks bespoke, but they share one set of sections underneath.</p>
+          <div class="body"><h3>Agent websites</h3><p class="small mute">40,000+ branded sites. Each one looks custom, though they're all built from the same set of sections.</p>
             <div class="stackline"><span class="tag">jQuery</span><span class="tag">Handlebars</span><span class="tag">~64 CSS vars</span></div></div>
         </article>
         <article class="prod">
@@ -465,8 +465,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796393058"></script>
-<script src="house3d.js?v=1796393058"></script>
-<script src="builder.js?v=1796393058"></script>
+<script src="island.js?v=1796393237"></script>
+<script src="house3d.js?v=1796393237"></script>
+<script src="builder.js?v=1796393237"></script>
 </body>
 </html>
