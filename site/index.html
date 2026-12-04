@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796333585">
-<link rel="stylesheet" href="styles.css?v=1796333585">
-<link rel="stylesheet" href="builder.css?v=1796333585">
-<link rel="stylesheet" href="hero.css?v=1796333585">
+<link rel="stylesheet" href="tokens.css?v=1796364339">
+<link rel="stylesheet" href="styles.css?v=1796364339">
+<link rel="stylesheet" href="builder.css?v=1796364339">
+<link rel="stylesheet" href="hero.css?v=1796364339">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -78,22 +78,24 @@
       <canvas class="h3-canvas" aria-hidden="true"></canvas>
       <div class="h3-shade" aria-hidden="true"></div>
       <div class="h3-grain" aria-hidden="true"></div>
-      <div class="wrap h3-copy"><p class="eyebrow">Darren Russell · Staff Product Designer, Design Systems</p><h1>Luxury Presence, from the <em>outside in</em></h1><p class="lede">What follows is how I'd approach my first 90 days at Luxury Presence: building a design system from the ground up that people and AI can both use, whatever the product or stack.</p>
+      <div class="wrap h3-copy"><p class="eyebrow">Darren Russell · Staff Product Designer, Design Systems</p><h1>Luxury Presence, from the <em>outside in</em></h1><p class="lede">What follows is how I'd approach my first 90 days at Luxury Presence: building a design system from the ground up that people and AI can both use, on any product or stack.</p>
         <p class="lede lede-2">For the agents and brokerages who rely on it, that means more freedom to make each brand their own, and a far more consistent experience across every Luxury Presence product offering.</p><a class="h3-more" href="#found">Learn more<span class="h3-chevs" aria-hidden="true"><i></i><i></i><i></i></span></a></div>
-      <div class="h3-draft" aria-hidden="true"><div class="h3-sheet"><div class="zn t"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="zn b"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="zn l"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div><div class="zn r"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div></div><span class="h3-coord" id="h3-coord"></span><span class="h3-dim" id="h3-dw">18.9 m</span><span class="h3-dim v" id="h3-dd">11.2 m</span></div>
+      <div class="h3-draft" aria-hidden="true"><div class="h3-sheet"><div class="zn t"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="zn b"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="zn l"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div><div class="zn r"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div></div><span class="h3-coord" id="h3-coord"></span><div class="h3-notes"><small>General notes</small><ol><li>All colour comes from tokens. No raw values.</li><li>Every text and background pair passes contrast.</li><li>A listing card is photo, status, price, facts, address.</li><li>AI work shows in the AI colour and waits for approval.</li><li>An agent's brand changes the inputs, never the components.</li></ol></div><span class="h3-dim" id="h3-dw">18.9 m</span><span class="h3-dim v" id="h3-dd">11.2 m</span></div>
       <ol class="h3-rooms" aria-label="The floor plan: four products on one foundation">
-        <li data-x="-6.2" data-z="-6.6"><b>Agent websites</b><span>jQuery + Handlebars</span></li>
-        <li data-x=".8" data-z="-8.9"><b>Home search</b><span>Next.js + Tailwind</span></li>
-        <li data-x="0" data-z="-1.6"><b>iOS app</b><span>React Native</span></li>
-        <li data-x="6.2" data-z="-6.6"><b>Agent dashboard</b><span>React + styled-components</span></li>
-        <li class="base" data-x="0" data-z="1.2"><b>Foundation</b><span>~1,000 tokens, shared by one room so far</span></li>
+        <li data-x="-6.2" data-z="-6.6"><b>Agent websites</b><span>built with theme CSS</span></li>
+        <li data-x=".8" data-z="-8.9"><b>Home search</b><span>built with the web kit</span></li>
+        <li data-x="0" data-z="-1.6"><b>iOS app</b><span>built with the native kit</span></li>
+        <li data-x="6.2" data-z="-6.6"><b>Agent dashboard</b><span>built with the web kit</span></li>
+        <li class="base" data-x="0" data-z="1.2"><b>Foundation</b><span>tokens, words, formatters, specs · shared by every room</span></li>
+        <li class="det" data-x="9.4" data-z="-9.6"><a href="#approach"><i>1</i>Detail · AI work</a></li>
+        <li class="det" data-x="-9.4" data-z="-9.6"><a href="#recipes"><i>2</i>Detail · Brand recipes</a></li>
+        <li class="det" data-x="-9.4" data-z="2.4"><a href="#infra"><i>3</i>Detail · How it's built</a></li>
       </ol>
-      <div class="h3-cards h3-tb" aria-label="What I found">
-        <div class="tb-proj"><small>Project</small><b>Luxury Presence</b><span>Design system approach · Drawn by Darren Russell</span></div>
-        <div class="tb-stat"><small>Products</small><b>4</b><span>each built on its own stack</span></div>
-        <div class="tb-stat"><small>Tokens</small><b>~1,000</b><span>sent with every home-search page</span></div>
-        <div class="tb-stat"><small>Vocabulary</small><b>5</b><span>words for saving a home</span></div>
-        <div class="tb-stat"><small>Contrast</small><b>3</b><span>text colours that fail WCAG AA</span></div>
+      <div class="h3-cards h3-tb" aria-label="Title block">
+        <div class="tb-proj"><small>Project</small><b>Luxury Presence design system</b><span>Drawn by Darren Russell</span></div>
+        <div class="tb-stat"><small>Client</small><b>Agents and brokerages</b></div>
+        <div class="tb-stat"><small>Built by</small><b>Designers, engineers and AI agents</b></div>
+        <div class="tb-stat tb-wide"><small>Built from</small><b>One token set · a kit for each platform · one manifest</b></div>
         <div class="tb-meta"><span><small>Sheet</small>A-101</span><span><small>Scale</small>1:100</span><span><small>Date</small>Dec 2026</span><span><small>Rev</small>01</span></div>
       </div>
       <div class="h3-progress" aria-hidden="true"></div>
@@ -110,7 +112,7 @@
     <div class="sec-head">
       <div><p class="num">01 · What I found</p><h2>The same features, built a little differently each time</h2></div>
       <div>
-        <p class="intro">Without access to Figma or the code, I used what any agent's client can reach: home search on Jade Mills' site, the iOS app on my phone, and the agent dashboard through a public training video. The products share a look and an account, but most pieces are rebuilt on each side.</p>
+        <p class="intro">Without access to Figma or the code, I used what any agent's client can reach: home search on Jade Mills' site, the iOS app, and the agent dashboard through a public training video. The products share a look and an account, but most pieces are rebuilt on each side.</p>
       </div>
     </div>
 
@@ -133,7 +135,7 @@
     <div class="cmp">
       <figure><div class="frame"><img src="img/web-detail-actions.jpg" alt="Web listing page for 708 Hampton Dr with Contact agent and Request a tour as the actions"></div><figcaption><span class="lp-badge lp-badge--neutral">Web</span> "Request a tour"</figcaption></figure>
       <figure><div class="frame"><img src="img/ios-detail.jpg" alt="iOS listing page with Share as the main action"></div><figcaption><span class="lp-badge lp-badge--neutral">iOS</span> "Share"</figcaption></figure>
-      <div class="take"><h3>A different main action</h3><p class="small">The same home asks for different things. On the web the main button books a tour with the agent, while the app pushes sharing it. That may be deliberate, since app users are often already working with an agent, but nothing on either side says so.</p>
+      <div class="take"><h3>A different main action</h3><p class="small">The same home asks for different things: on the web the main button books a tour, while the app pushes sharing. That may be deliberate, since app users often already have an agent, but neither side says so.</p>
         <div class="align"><b>What I'd suggest</b>Agree what Luxury Presence wants someone to get done on a listing, in each product, and let the main action follow from that.</div></div>
     </div>
 
@@ -178,7 +180,7 @@
 
     <div class="caveat">
       <h3>What I'd ask first</h3>
-      <p>Some of what looks like drift was probably decided on purpose. Before changing anything I'd want to hear the reasons, and where the company is heading:</p>
+      <p>Some of this drift was probably decided on purpose. Before changing anything I'd want the reasons, and where the company is heading:</p>
       <ul>
         <li>Is <code>design-system-ui</code> one library for web and native, or shared specs with a kit for each?</li>
         <li>Is a like a bookmark or a signal for recommendations?</li>
@@ -195,7 +197,7 @@
     <div class="sec-head">
       <div><p class="num">02 · How I'd approach it</p><h2>Make each decision once, and let each platform build to it</h2></div>
       <div>
-        <p class="intro">A single codebase for web and native would slow teams down and lose the native feel. Sharing the decisions instead lets each platform build components its own way while agents and their clients see the same behaviour everywhere. The judgement is in knowing when a pattern should match the web and when it should follow iOS.</p>
+        <p class="intro">A single codebase for web and native would slow teams down and lose the native feel. Sharing decisions instead lets each platform build its own way, while agents and their clients get the same behaviour everywhere. The judgement is knowing when a pattern should match the web and when it should follow iOS.</p>
       </div>
     </div>
 
@@ -210,7 +212,7 @@
     <div class="spec">
       <div>
         <h3 style="color:#fff">Showing the work an AI did</h3>
-        <p style="color:rgba(255,255,255,.72);font-size:15px">Agents already have AI drafting posts, running ads and sorting contacts for them. I'd give that work a single pattern, spec'd once and built natively in the dashboard and the app, in the AI purple the tokens already define.</p>
+        <p style="color:rgba(255,255,255,.72);font-size:15px">Agents already have AI drafting posts, running ads and sorting contacts. I'd give that work one pattern, built natively in the dashboard and the app, in the AI purple your tokens already define.</p>
         <ol class="anat">
           <li><span>An AI colour role from the copilot tokens, replacing the gold button</span></li>
           <li><span>Progress while it works, with a way to stop it</span></li>
@@ -257,7 +259,7 @@
     <div class="sec-head">
       <div><p class="num">2.2 · The infrastructure</p><h2>Where the system lives</h2></div>
       <div>
-        <p class="intro">Your token package already turns JSON into CSS and JavaScript. I'd build on it until every product reads from it, agent sites included, with AI tools working from the same rules as the people around them.</p>
+        <p class="intro">Your token package already turns JSON into CSS and JavaScript. I'd grow it until every product reads from it, agent sites included, and AI tools work from the same rules as people.</p>
       </div>
     </div>
     <div class="infra">
@@ -312,8 +314,8 @@
       <summary>How each part works</summary>
       <div class="explain">
         <div class="lp-card"><h4>Tokens</h4><p class="small mute">Start from the existing <code>design-system-tokens</code> package. Keep the three tiers, remove the export leftovers, and add each agent's brand and dark mode as themes.</p></div>
-        <div class="lp-card"><h4>Agent sites</h4><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (--global-*, --fontColor_*). New sites start on the shared tokens, and the 40,000 already live can switch over without a template being rebuilt.<code>--global-*</code>, <code>--fontColor_*</code>), so all 40,000 sites draw from one source before any template is rebuilt.</p></div>
-        <div class="lp-card"><h4>AI tools</h4><p class="small mute">A manifest that tells AI tools which component to reach for, how pieces fit together (a listing card is photo, status, price, facts, address), and what's off limits, like raw colours. It's served over MCP and linked to Figma Code Connect, and what the tools build gets scored against the system.</p></div>
+        <div class="lp-card"><h4>Agent sites</h4><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (<code>--global-*</code>, <code>--fontColor_*</code>). New sites start on the shared tokens, and the 40,000 already live switch over without a template rebuild.</p></div>
+        <div class="lp-card"><h4>AI tools</h4><p class="small mute">Tells AI tools which component to use, how pieces fit together (a listing card is photo, status, price, facts, address) and what's off limits, like raw colours. Served over MCP, linked to Figma Code Connect, with output scored against the system.</p></div>
         <div class="lp-card"><h4>Component specs</h4><p class="small mute">Name, props, states, accessibility and behaviour are agreed up front, and web and native both build to them. A difference between platforms then has to be a choice someone made.</p></div>
         <div class="lp-card"><h4>Adoption</h4><p class="small mute">Count kit components against one-offs and raw values across the repos. That gives a starting number and a way to track progress.</p></div>
         <div class="lp-card"><h4>Checks</h4><p class="small mute">Lint and contrast checks run in review, which keeps teams on the system without a designer reading every pull request.</p></div>
@@ -327,7 +329,7 @@
     <div class="sec-head">
       <div><p class="num">2.3 · Brand recipes</p><h2>A stronger base lets agent sites go further</h2></div>
       <div>
-        <p class="intro">Each agent's site should look like that agent, and a refresh can't break sites that are already live. As with a Shopify theme, an agent's brand becomes a few inputs and the system works out the rest. Try it: switch the style, change the accent, try a different layout for a section, then rearrange or swap sections.</p>
+        <p class="intro">Each agent's site should look like that agent, and a refresh can't break sites already live. Like a Shopify theme, a brand becomes a few inputs and the system works out the rest. Try it: switch the style, change the accent, try a section layout, then rearrange or swap sections.</p>
       </div>
     </div>
     <div class="bld" id="builder">
@@ -374,16 +376,16 @@
     <div class="sec-head">
       <div><p class="num">03 · My first 90 days</p><h2>Where I'd start</h2></div>
       <div>
-        <p class="intro">By the end of the third month I'd hope to have a new look and feel that design and engineering have signed on to, the mobile foundation live in the app, and numbers that show how much of each product runs on the system.</p>
+        <p class="intro">By the end of month three: a new look and feel that design and engineering have signed on to, the mobile foundation live in the app, and numbers showing how much of each product runs on the system.</p>
       </div>
     </div>
     <div class="plan">
       <div class="ph"><div class="bar"></div><span class="days">Days 1–30</span><h3>Listen and learn</h3><ul><li>Go through every component and token from the inside, and ask why things were built as they were</li><li>Watch how agents use the AI features: what they check, and what they undo</li><li>Count how much of each product already runs on the system, and share that starting number</li><li>Pick the few changes worth making first</li></ul><span class="gate">◆ Goals agreed with design and engineering</span></div>
-      <div class="ph"><div class="bar"></div><span class="days">Days 31–60</span><h3>Prototype and test</h3><ul><li>Set the bar every product should meet, judged against the best software people use today, not just the real estate tools around it. Build two or three directions in code with real components, covering type, colour, density, motion and states, and put them in front of agents</li><li>Restructure the tokens around a brand layer, dark mode and rules AI tools can read</li><li>Pilot the AI manifest with one team and score what it builds</li></ul><span class="gate">◆ Direction and structure tested</span></div>
+      <div class="ph"><div class="bar"></div><span class="days">Days 31–60</span><h3>Prototype and test</h3><ul><li>Set a bar every product meets, measured against the best software people use today, not just other real estate tools. Build two or three directions in code with real components (type, colour, density, motion, states) and test them with agents</li><li>Restructure the tokens around a brand layer, dark mode and rules AI tools can read</li><li>Pilot the AI manifest with one team and score what it builds</li></ul><span class="gate">◆ Direction and structure tested</span></div>
       <div class="ph"><div class="bar"></div><span class="days">Days 61–90</span><h3>Ship</h3><ul><li>Bring the chosen direction to the teams and settle it together</li><li>Get the mobile foundation into a screen that ships</li><li>Switch on the checks, then report usage and quality against the starting numbers every month from here</li></ul><span class="gate">◆ First mobile screen live</span></div>
     </div>
     <div class="close" style="max-width:none">
-      <p>The tokens are already well built. What's harder is getting four products, their teams and the AI tools beside them to lean on the same decisions, and making that the easiest path. Done well, every agent gets a site that feels like theirs, backed by products that behave alike. That's the work I'd enjoy most. This page is a small example of how I'd go about it: the 3D opening, the site builder and every component on it were built in code with AI coding tools, straight from your tokens.</p>
+      <p>The tokens are already well built. The harder part is getting four products, their teams and their AI tools to lean on the same decisions, and making that the easiest path. Done well, every agent gets a site that feels like theirs, on products that behave alike. This page is a small example of how I'd work: the 3D opening, the site builder and every component were built in code with AI tools, straight from your tokens.</p>
     </div>
   </div>
 </section>
@@ -463,8 +465,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796333585"></script>
-<script src="house3d.js?v=1796333585"></script>
-<script src="builder.js?v=1796333585"></script>
+<script src="island.js?v=1796364339"></script>
+<script src="house3d.js?v=1796364339"></script>
+<script src="builder.js?v=1796364339"></script>
 </body>
 </html>
