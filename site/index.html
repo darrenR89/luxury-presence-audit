@@ -2,15 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luxury Presence, from the outside in · Darren Russell</title>
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796409209">
-<link rel="stylesheet" href="styles.css?v=1796409209">
-<link rel="stylesheet" href="builder.css?v=1796409209">
-<link rel="stylesheet" href="hero.css?v=1796409209">
+<link rel="stylesheet" href="tokens.css?v=1796422660">
+<link rel="stylesheet" href="styles.css?v=1796422660">
+<link rel="stylesheet" href="builder.css?v=1796422660">
+<link rel="stylesheet" href="hero.css?v=1796422660">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -494,8 +496,22 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796409209"></script>
-<script src="house3d.js?v=1796409209"></script>
-<script src="builder.js?v=1796409209"></script>
+<script src="island.js?v=1796422660"></script>
+<script src="house3d.js?v=1796422660"></script>
+<script src="builder.js?v=1796422660"></script>
+<script>
+  // Vercel Web Analytics: which links people actually use
+  (function () {
+    var T = [['.h3-more','Learn more'],['#h3-lite','View without 3D'],['.contact-btn','Full portfolio'],
+      ['a[href*="getpaddlesin"]','Paddles In'],['a[href*="#hackathons"]','Hackathons'],['a[href*="/commits/"]','Commit history'],
+      ['a[href$="luxury-presence-audit"]','Page source'],['a[href="https://github.com/darrenR89"]','GitHub'],
+      ['.h3-why a[href="https://www.darren-russell.com/"]','RCX case study'],['a[href*="linkedin.com"]','LinkedIn']];
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a'); if (!a || !window.va) return;
+      for (var i = 0; i < T.length; i++) if (a.matches(T[i][0])) { va('event', { name: T[i][1] }); return; }
+      if (a.target === '_blank') va('event', { name: 'Outbound link', data: { href: a.href.slice(0, 200) } });
+    }, true);
+  })();
+</script>
 </body>
 </html>

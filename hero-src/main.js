@@ -25,7 +25,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
 
   // Native scrolling: it stays responsive whatever the GPU is doing, and is never locked.
   const lite = reduce || /[?&]lite\b/.test(location.search);
-  const goStill = () => { sec.classList.add('still'); stage.style.setProperty('--p', 0); loader.done(); };
+  const goStill = why => { sec.classList.add('still'); stage.style.setProperty('--p', 0); loader.done(); window.va && va('event', { name: 'Still hero', data: { reason: why || 'unknown' } }); };
   // "Learn more" plays the rebuild on the way down instead of jumping past it.
   { const more = document.querySelector('.h3-more');
     const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, DUR = 3.6;
@@ -796,13 +796,13 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   window.__h3 = { set: v => { pTarget = p = v; render(true); } }; // for screenshots
   loader.set(75);
   const start = () => {
-    if (lite) { ready = true; p = 0; resize(); goStill(); return; }
+    if (lite) { ready = true; p = 0; resize(); goStill(reduce ? 'reduced motion' : 'lite link'); return; }
     addEventListener('scroll', readScroll, { passive: true });
     readScroll(); p = pTarget; resize();
     warmUp().then(slow => {
     if (abandoned) return;
     ready = true;
-    if (slow === 'still') { p = 0; render(true); goStill(); return; }
+    if (slow === 'still') { p = 0; render(true); goStill('slow device'); return; }
     if (document.fonts) document.fonts.ready.then(() => setTimeout(buildMask, 50));
     p = pTarget; render(true);
     requestAnimationFrame(() => { loader.set(100); loader.done(); });
@@ -837,5 +837,5 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   let started = false, ready = false, abandoned = false;
   Promise.all([photoReady, envReady]).then(() => { if (!started) { started = true; start(); } });
   // Too slow to be ready by 15s (assets or warm-up): show the still hero rather than hold the page.
-  setTimeout(() => { if (!ready) { started = true; abandoned = true; goStill(); } }, 15000);
+  setTimeout(() => { if (!ready) { started = true; abandoned = true; goStill('timeout'); } }, 15000);
 })();
