@@ -605,7 +605,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     band = { top, bottom: Math.max(top + 80, bottom) };
   }
   function planCentreY(H) {
-    if (planBox.isEmpty()) planBox.setFromObject(house).union(new T.Box3().setFromObject(yard));
+    if (planBox.isEmpty()) planBox.setFromObject(house);
     const c = planBox.getCenter(new T.Vector3());
     let lo = 1e9, hi = -1e9;
     for (const z of [planBox.min.z, planBox.max.z]) { pv.set(c.x, 0, z).project(camera); const y = (1 - pv.y) / 2 * H; lo = Math.min(lo, y); hi = Math.max(hi, y); }
