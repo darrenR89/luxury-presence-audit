@@ -22,7 +22,6 @@
       links.forEach((a, j) => a.classList.toggle('cur', j === i));
       const label = links[i].textContent.replace(/^\d+/, '');
       num.textContent = `${String(i).padStart(2, '0')} / ${String(links.length - 1).padStart(2, '0')}`;
-      btn.setAttribute('aria-label', `${label}. Open section menu`);
       if (first) nm.textContent = label;
       else { nm.classList.add('swap'); setTimeout(() => { nm.textContent = label; nm.classList.remove('swap'); size(); }, 180); }
     }

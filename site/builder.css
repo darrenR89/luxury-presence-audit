@@ -16,7 +16,7 @@
 .bld-h em{font-style:normal;letter-spacing:0;text-transform:none;font-weight:500}
 #bld-sections{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #bld-sections li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;grid-template-areas:"g n c" "g s s";gap:4px 8px;align-items:center;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--system-border-opacity-subtle-opacity);cursor:grab;transition:opacity .2s,box-shadow .2s}
-#bld-sections li.off{opacity:.5}
+#bld-sections li.off{background:var(--color-neutral-5,#f5f5f5);border-style:dashed}#bld-sections li.off .nm{color:var(--color-neutral-60)}
 #bld-sections li.dragging{opacity:.35}
 #bld-sections li.over{box-shadow:0 -3px 0 0 #000}
 #bld-sections .grip{grid-area:g;color:var(--color-neutral-40);font-size:12px;letter-spacing:-2px;align-self:center}
@@ -395,7 +395,7 @@
 .pv-nav.bg-dark:not(.over) .pv-btn.primary,.pv-nav.bg-dark .pv-chip.on{background:var(--brand-on-primary);color:var(--brand-primary)}
 #bld-sections li.fixed{cursor:default;background:var(--system-surface-container-surface-container-low, #fafafa)}
 #bld-sections li.fixed .grip{visibility:hidden}
-#bld-sections .pin{align-self:center;font:500 11px var(--font-body);color:var(--color-neutral-60);padding:0 4px;white-space:nowrap}
+#bld-sections .fixtag{align-self:center;font:500 11px var(--font-body);color:var(--color-neutral-60);padding:0 4px;white-space:nowrap}
 
 /* The side panel never sets the builder's height: the preview does. Opening the token list or a
    section's settings scrolls inside the panel instead of stretching the container. */

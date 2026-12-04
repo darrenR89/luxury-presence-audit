@@ -186,7 +186,7 @@
   function renderSite() {
     const hd = state.header;
     const overlay = heroFirst() && hd.over === 'transparent';
-    const nav = `<div class="pv-nav hd-${hd.variant} bg-${hd.bg}${overlay ? ' over' : ''}" data-sid="${hd.id}"><nav class="m"><span class="pv-burger" role="img" aria-label="Menu"><i></i><i></i><i></i></span><span class="pv-menu">Menu</span></nav><b class="pv-logo">Jane Doe<i>${state.style === 'estate' ? 'Estates' : 'Group'}</i></b><nav class="r"><span>310 555 0142</span>${btn('Contact', overlay ? 'light' : 'primary')}</nav></div>`;
+    const nav = `<div class="pv-nav hd-${hd.variant} bg-${hd.bg}${overlay ? ' over' : ''}" data-sid="${hd.id}"><nav class="m" role="presentation"><span class="pv-burger" role="img" aria-label="Menu"><i></i><i></i><i></i></span><span class="pv-menu">Menu</span></nav><b class="pv-logo">Jane Doe<i>${state.style === 'estate' ? 'Estates' : 'Group'}</i></b><nav class="r" role="presentation"><span>310 555 0142</span>${btn('Contact', overlay ? 'light' : 'primary')}</nav></div>`;
     const body = state.sections.filter(s => s.on).map((s, i) => {
       const heroPhoto = s.type === 'hero' && s.variant === 'full';
       const bg = heroPhoto ? 'photo-hero' : s.bg;
@@ -200,7 +200,7 @@
   function renderSearch() {
     const sub = state.style === 'estate' ? 'Estates' : 'Group';
     const hd = state.header, [fl, rs, mp] = state.search;
-    const header = `<div class="pv-nav pv-appnav hd-${hd.variant} bg-${hd.bg}" data-sid="${hd.id}"><nav><span>Buy</span><span>Sell</span><span>Neighbourhoods</span></nav><b class="pv-logo">Jane Doe<i>${sub}</i></b><nav class="r"><span>Saved</span><span class="pv-chip on">My Search</span></nav></div>`;
+    const header = `<div class="pv-nav pv-appnav hd-${hd.variant} bg-${hd.bg}" data-sid="${hd.id}"><nav role="presentation"><span>Buy</span><span>Sell</span><span>Neighbourhoods</span></nav><b class="pv-logo">Jane Doe<i>${sub}</i></b><nav class="r" role="presentation"><span>Saved</span><span class="pv-chip on">My Search</span></nav></div>`;
     const filters = !fl.on ? '' : fl.variant === 'full'
       ? `<div class="pv-search bg-${fl.bg}" data-sid="${fl.id}"><span class="pv-input wide">City, neighbourhood or ZIP</span><span class="pv-chip">For sale</span><span class="pv-chip">Any price</span><span class="pv-chip">All beds</span>${btn('Save search', 'primary')}</div>`
       : `<div class="pv-search compact bg-${fl.bg}" data-sid="${fl.id}"><span class="pv-input wide">City, neighbourhood or ZIP</span><span class="pv-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filters</span>${btn('Save', 'primary')}</div>`;
@@ -248,7 +248,7 @@
           <button type="button" class="gear" aria-expanded="${state.open === s.id}" aria-controls="opt-${s.id}" aria-label="Customise ${t.name}" ${s.on ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
           ${site && !fixed ? `<button type="button" class="up" aria-label="Move ${t.name} up" ${i <= 1 ? 'disabled' : ''}>↑</button>
           <button type="button" class="dn" aria-label="Move ${t.name} down" ${i === arr.length - 1 ? 'disabled' : ''}>↓</button>` : ''}
-          ${fixed ? '<span class="pin">Always on top</span>' : `<button type="button" class="eye" aria-pressed="${s.on}" aria-label="${s.on ? 'Hide' : 'Show'} ${t.name}" ${canHide(s) ? '' : 'disabled'}>${s.on ? '●' : '○'}</button>`}
+          ${fixed ? '<span class="fixtag">Always on top</span>' : `<button type="button" class="eye" aria-pressed="${s.on}" aria-label="${s.on ? 'Hide' : 'Show'} ${t.name}" ${canHide(s) ? '' : 'disabled'}>${s.on ? '●' : '○'}</button>`}
         </span>${state.open === s.id && s.on ? `<div class="opts" id="opt-${s.id}">${optionsFor(s).map(([k, label, vals, names]) => `<div class="opt" role="group" aria-label="${t.name} ${label}"><span>${label}</span><span class="bld-mini">${vals.map(v => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${String(s[k]) === v}">${names[v]}</button>`).join('')}</span></div>`).join('')}</div>` : ''}</li>`;
     }).join('');
   }

@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796365842">
-<link rel="stylesheet" href="styles.css?v=1796365842">
-<link rel="stylesheet" href="builder.css?v=1796365842">
-<link rel="stylesheet" href="hero.css?v=1796365842">
+<link rel="stylesheet" href="tokens.css?v=1796367303">
+<link rel="stylesheet" href="styles.css?v=1796367303">
+<link rel="stylesheet" href="builder.css?v=1796367303">
+<link rel="stylesheet" href="hero.css?v=1796367303">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -69,7 +69,7 @@
     <a class="contact-btn" href="mailto:darren@darren-russell.com">Reach out</a>
   </div>
 </header>
-<header class="hero h3" id="h3">
+<section class="hero h3" id="h3" aria-label="Introduction">
   <div class="h3-track">
     <div class="h3-stage">
       <div class="h3-sky" aria-hidden="true"></div>
@@ -91,7 +91,7 @@
         <li class="det" data-x="-9.4" data-z="-9.6"><a href="#recipes"><i>2</i>Detail · Brand recipes</a></li>
         <li class="det" data-x="-9.4" data-z="2.4"><a href="#infra"><i>3</i>Detail · How it's built</a></li>
       </ol>
-      <div class="h3-cards h3-tb" aria-label="Title block">
+      <div class="h3-cards h3-tb" role="group" aria-label="Title block">
         <div class="tb-proj"><small>Project</small><b>Luxury Presence design system</b><span>Drawn by Darren Russell</span></div>
         <div class="tb-stat"><small>Client</small><b>Agents and brokerages</b></div>
         <div class="tb-stat"><small>Built by</small><b>Designers, engineers and AI agents</b></div>
@@ -101,7 +101,7 @@
       <div class="h3-progress" aria-hidden="true"></div>
     </div>
   </div>
-</header>
+</section>
 
 
 <main>
@@ -262,7 +262,7 @@
         <p class="intro">Your token package already turns JSON into CSS and JavaScript. I'd grow it until every product reads from it, agent sites included, and AI tools work from the same rules as people.</p>
       </div>
     </div>
-    <div class="infra">
+    <div class="infra" role="region" tabindex="0" aria-label="Infrastructure diagram, scrolls sideways">
       <svg viewBox="0 0 1100 760" role="img" aria-labelledby="infra-t infra-d">
         <title id="infra-t">Proposed design system infrastructure</title>
         <desc id="infra-d">Figma variables, agent brand recipes and team decisions feed shared packages: tokens, words, formatters and component specs. A build step publishes a web kit, a native kit, theme CSS for older sites and an AI manifest. These power home search and the agent dashboard, the iOS and Android app, 40,000 agent sites, and designers and AI tools. Checks run on every pull request.</desc>
@@ -313,12 +313,12 @@
     <details class="acc">
       <summary>How each part works</summary>
       <div class="explain">
-        <div class="lp-card"><h4>Tokens</h4><p class="small mute">Start from the existing <code>design-system-tokens</code> package. Keep the three tiers, remove the export leftovers, and add each agent's brand and dark mode as themes.</p></div>
-        <div class="lp-card"><h4>Agent sites</h4><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (<code>--global-*</code>, <code>--fontColor_*</code>). New sites start on the shared tokens, and the 40,000 already live switch over without a template rebuild.</p></div>
-        <div class="lp-card"><h4>AI tools</h4><p class="small mute">Tells AI tools which component to use, how pieces fit together (a listing card is photo, status, price, facts, address) and what's off limits, like raw colours. Served over MCP, linked to Figma Code Connect, with output scored against the system.</p></div>
-        <div class="lp-card"><h4>Component specs</h4><p class="small mute">Name, props, states, accessibility and behaviour are agreed up front, and web and native both build to them. A difference between platforms then has to be a choice someone made.</p></div>
-        <div class="lp-card"><h4>Adoption</h4><p class="small mute">Count kit components against one-offs and raw values across the repos. That gives a starting number and a way to track progress.</p></div>
-        <div class="lp-card"><h4>Checks</h4><p class="small mute">Lint and contrast checks run in review, which keeps teams on the system without a designer reading every pull request.</p></div>
+        <div class="lp-card"><h3 class="h4">Tokens</h3><p class="small mute">Start from the existing <code>design-system-tokens</code> package. Keep the three tiers, remove the export leftovers, and add each agent's brand and dark mode as themes.</p></div>
+        <div class="lp-card"><h3 class="h4">Agent sites</h3><p class="small mute">Theme CSS maps tokens onto the variables those sites already use (<code>--global-*</code>, <code>--fontColor_*</code>). New sites start on the shared tokens, and the 40,000 already live switch over without a template rebuild.</p></div>
+        <div class="lp-card"><h3 class="h4">AI tools</h3><p class="small mute">Tells AI tools which component to use, how pieces fit together (a listing card is photo, status, price, facts, address) and what's off limits, like raw colours. Served over MCP, linked to Figma Code Connect, with output scored against the system.</p></div>
+        <div class="lp-card"><h3 class="h4">Component specs</h3><p class="small mute">Name, props, states, accessibility and behaviour are agreed up front, and web and native both build to them. A difference between platforms then has to be a choice someone made.</p></div>
+        <div class="lp-card"><h3 class="h4">Adoption</h3><p class="small mute">Count kit components against one-offs and raw values across the repos. That gives a starting number and a way to track progress.</p></div>
+        <div class="lp-card"><h3 class="h4">Checks</h3><p class="small mute">Lint and contrast checks run in review, which keeps teams on the system without a designer reading every pull request.</p></div>
       </div>
     </details>
   </div>
@@ -348,14 +348,14 @@
           </div>
           <div aria-live="polite">
             <p class="bld-h bld-h-rule">Contrast <em>checked live</em></p>
-            <div id="bld-guard" aria-label="Contrast checks"></div>
+            <div id="bld-guard" role="group" aria-label="Contrast checks"></div>
             <details class="bld-tok">
               <summary class="bld-h">Brand tokens <em id="bld-tok-count">generated</em></summary>
               <ul id="bld-tokens"></ul>
             </details>
           </div>
         </div>
-        <div class="bld-stage"><div class="pv" id="bld-canvas" aria-label="Live preview of the agent site"></div></div>
+        <div class="bld-stage"><div class="pv" id="bld-canvas" role="region" tabindex="0" aria-label="Live preview of the agent site"></div></div>
       </div>
     </div>
     <details class="acc">
@@ -465,8 +465,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796365842"></script>
-<script src="house3d.js?v=1796365842"></script>
-<script src="builder.js?v=1796365842"></script>
+<script src="island.js?v=1796367303"></script>
+<script src="house3d.js?v=1796367303"></script>
+<script src="builder.js?v=1796367303"></script>
 </body>
 </html>
