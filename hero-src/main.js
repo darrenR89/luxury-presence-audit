@@ -651,6 +651,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
 
   // ---------- frame ----------
   let pTarget = 0, p = -1, last = -2;
+  const copyEl = document.querySelector('.h3-copy');
   const tiles = () => tilesEl.children;
   function render(force) {
     if (!force && Math.abs(p - last) < .0003) return;
@@ -680,6 +681,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     // the scan, then the plan
     const b = smooth(.42, .6, p), n = p > .9, e = smooth(.6, .8, p);
     scanU.value = lerp(15, -4, b);
+    if (copyEl) copyEl.style.visibility = p > .08 ? 'hidden' : '';
     stage.style.setProperty('--p', p.toFixed(4)); stage.style.setProperty('--b', b.toFixed(3));
     bgU.uB.value = smooth(.45, .62, p);
     yard.visible = extras.visible = scanU.value > -3.6;
