@@ -329,8 +329,23 @@
     const b = (v, ok) => `<span class="lp-badge ${ok ? 'lp-badge--success' : 'lp-badge--alert'}">${v.toFixed(1)}:1</span>`;
     guard.innerHTML = `<div><span>Accent as text</span>${b(r1, r1 >= 4.5)}</div><div><span>Generated accent text</span>${b(r2, r2 >= 4.5)}</div><div><span>Button label</span>${b(r3, r3 >= 4.5)}</div>`;
     lastTokens = t;
-    renderControls(); renderList();
+    renderControls(); renderList(); foldSum();
   }
+
+  // phones: show only the mobile preview, and fold the editing panel behind a toggle (as on the portfolio)
+  const mq = matchMedia('(max-width: 760px)');
+  const side = root.querySelector('.bld-side');
+  side.id = 'bld-side';
+  const fold = document.createElement('button');
+  fold.type = 'button'; fold.className = 'bld-fold'; fold.setAttribute('aria-expanded', 'false'); fold.setAttribute('aria-controls', 'bld-side');
+  side.parentNode.insertBefore(fold, side);
+  fold.onclick = () => { const o = root.classList.toggle('fold-open'); fold.setAttribute('aria-expanded', o); };
+  function foldSum() {
+    const on = rows().filter(x => x.on !== false).length;
+    fold.innerHTML = `<span><b>Edit sections</b><small>${on} sections · layouts, contrast and tokens</small></span><i class="chev" aria-hidden="true"></i>`;
+  }
+  if (mq.matches) state.device = 'mobile';
+  mq.addEventListener && mq.addEventListener('change', () => { state.device = mq.matches ? 'mobile' : 'desktop'; update(false); });
 
   root.__bld = { state, update }; // used by the layout test script
   update(false);
