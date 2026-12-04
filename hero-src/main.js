@@ -35,12 +35,19 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   }
   // "Learn more" plays the rebuild on the way down instead of jumping past it.
   { const more = document.querySelector('.h3-more');
-    if (more && lenis) more.addEventListener('click', e => {
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, DUR = 4.2;
+    if (more && !reduce) more.addEventListener('click', e => {
       const dest = document.getElementById('intro'); if (!dest) return;
       e.preventDefault(); e.stopPropagation();
-      const y = dest.getBoundingClientRect().top + scrollY - 24;
-      lenis.start();
-      lenis.scrollTo(y, { duration: 4.2, easing: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 });
+      const y0 = scrollY, y = dest.getBoundingClientRect().top + scrollY - 24;
+      if (lenis && !matchMedia('(pointer: coarse)').matches) { lenis.start(); lenis.scrollTo(y, { duration: DUR, easing: ease }); return; }
+      // touch screens: drive the scroll ourselves; any touch stops it
+      const html = document.documentElement, prev = html.style.scrollBehavior; html.style.scrollBehavior = 'auto';
+      let t0 = null, live = true; const stop = () => { live = false; html.style.scrollBehavior = prev; };
+      addEventListener('touchstart', stop, { once: true, passive: true });
+      const step = ts => { if (!live) return; if (t0 === null) t0 = ts; const k = Math.min(1, (ts - t0) / (DUR * 1000));
+        window.scrollTo(0, y0 + (y - y0) * ease(k)); if (k < 1) requestAnimationFrame(step); else stop(); };
+      requestAnimationFrame(step);
     }, true); }
 
   // ---------- the photo ----------
