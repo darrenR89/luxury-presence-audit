@@ -219,7 +219,6 @@ h4,h3.h4{font-size:15px;margin:0 0 6px;font-weight:600;line-height:inherit;lette
   .hero nav a{display:none}
   .stack-shot{display:none}
   .sec{padding:72px 0}
-  .drift{display:block;overflow-x:auto}
   .ramp i{height:30px}
 }
 .dark code{background:rgba(255,255,255,.1);color:#fff}
@@ -351,3 +350,15 @@ details.acc .a11y{margin-top:4px}
 .intro90 p{max-width:880px;margin:0 auto;font:500 clamp(22px,2.3vw,30px)/1.45 var(--font-body);letter-spacing:-.01em;text-wrap:balance;color:var(--system-on-surface-on-surface)}
 .intro90+.sec{border-top:0}
 @media(max-width:700px){.intro90{padding-top:72px}.intro90 p{font-size:20px}}
+
+@media(max-width:700px){
+  .drift,.drift tbody,.drift tr,.drift td{display:block;width:auto}
+  .drift{border:0;background:none;border-radius:0;overflow:visible}
+  .drift thead{display:none}
+  .drift tr{background:#fff;border:1px solid var(--system-border-opacity-subtle-opacity);border-radius:14px;overflow:hidden;margin-bottom:10px}
+  .drift td{border:0;padding:0 16px 12px;font-size:15px;line-height:1.5}
+  .drift td:first-child{padding:14px 16px 6px;font-size:16px;white-space:normal}
+  .drift td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--color-neutral-60);margin-bottom:2px}
+  .drift td:last-child{padding:12px 16px 14px;border-top:1px solid var(--system-border-solid-subtle)}
+  details.acc .drift{border-radius:0}
+}
