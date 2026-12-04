@@ -595,6 +595,22 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     });
     posCurve.arcLengthDivisions = 400; posCurve.updateArcLengths(); tgtCurve.updateArcLengths();
   }
+  // The finished plan sits centred in the free band between the header and the title block.
+  let band = null; const planBox = new T.Box3(), pv = new T.Vector3();
+  function measureBand() {
+    const H = stage.clientHeight, isl = document.querySelector('.isl-wrap'), tb = document.querySelector('.h3-tb');
+    const top = (isl ? isl.getBoundingClientRect().bottom : 60) + 12;
+    const tbOn = tb && getComputedStyle(tb).display !== 'none';
+    const bottom = tbOn ? H - (H - tb.offsetTop) - 12 : H - 20;
+    band = { top, bottom: Math.max(top + 80, bottom) };
+  }
+  function planCentreY(H) {
+    if (planBox.isEmpty()) planBox.setFromObject(house).union(new T.Box3().setFromObject(yard));
+    const c = planBox.getCenter(new T.Vector3());
+    let lo = 1e9, hi = -1e9;
+    for (const z of [planBox.min.z, planBox.max.z]) { pv.set(c.x, 0, z).project(camera); const y = (1 - pv.y) / 2 * H; lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    return (lo + hi) / 2;
+  }
   function cameraAt(p) {
     const W = stage.clientWidth, H = stage.clientHeight;
     buildPath();
@@ -610,7 +626,13 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     const fov = lerp(fv(i), fv(i + 1), smooth(0, 1, f));
     if (Math.abs(camera.fov - fov) > .001) camera.fov = fov;
     const m = smooth(0, .3, u); // the photo's off-centre crop fades out early in the move
-    camera.setViewOffset(W, H, offX * (1 - m), offY * (1 - m), W, H);
+    let shift = 0; const e = smooth(.7, 1, u);
+    if (e > 0) {
+      if (!band) measureBand();
+      camera.clearViewOffset(); camera.updateProjectionMatrix();
+      shift = ((band.top + band.bottom) / 2 - planCentreY(H)) * e;
+    }
+    camera.setViewOffset(W, H, offX * (1 - m), offY * (1 - m) - shift, W, H);
     camera.updateProjectionMatrix();
   }
   // Before the plinth rises the extras are hidden below and shrunk.
@@ -748,6 +770,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   let maskT = 0;
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight, pr = renderer.getPixelRatio();
+    measureBand();
     layoutPhoto(w, h);
     renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); camera.aspect = w / h;
     bgU.uRes.value.set(w * pr, h * pr); grain.uniforms.uRes.value.set(w * pr, h * pr);
