@@ -6,7 +6,6 @@
 // Photo: Alejandra Cifre González on Unsplash (Unsplash License).
 // Source for site/house3d.js. Build with: npm install && npm run build
 import * as T from 'three';
-import Lenis from 'lenis';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -24,27 +23,20 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   loader.set(10);
 
-  // Smooth page scrolling, so the camera glides instead of stepping with the wheel.
-  // Panels that scroll on their own (the builder) keep their native scrolling.
-  let lenis = null;
-  if (!reduce) {
-    document.querySelectorAll('.bld-side, .pv, #bld-canvas, .leaflet-container').forEach(el => el.setAttribute('data-lenis-prevent', ''));
-    lenis = new Lenis({ autoRaf: true, anchors: true, lerp: .11 });
-    lenis.stop();                                   // until the loader has gone
-    window.__lenis = lenis;
-  }
+  // Native scrolling: it stays responsive whatever the GPU is doing, and is never locked.
+  const lite = reduce || /[?&]lite\b/.test(location.search);
+  const goStill = () => { sec.classList.add('still'); stage.style.setProperty('--p', 0); loader.done(); };
   // "Learn more" plays the rebuild on the way down instead of jumping past it.
   { const more = document.querySelector('.h3-more');
-    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, DUR = 4.2;
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, DUR = 3.6;
     if (more && !reduce) more.addEventListener('click', e => {
       const dest = document.getElementById('intro'); if (!dest) return;
       e.preventDefault(); e.stopPropagation();
+      if (sec.classList.contains('still')) { dest.scrollIntoView({ behavior: 'smooth' }); return; }
       const y0 = scrollY, y = dest.getBoundingClientRect().top + scrollY - 24;
-      if (lenis && !matchMedia('(pointer: coarse)').matches) { lenis.start(); lenis.scrollTo(y, { duration: DUR, easing: ease }); return; }
-      // touch screens: drive the scroll ourselves; any touch stops it
       const html = document.documentElement, prev = html.style.scrollBehavior; html.style.scrollBehavior = 'auto';
-      let t0 = null, live = true; const stop = () => { live = false; html.style.scrollBehavior = prev; };
-      addEventListener('touchstart', stop, { once: true, passive: true });
+      let t0 = null, live = true; const stop = () => { live = false; html.style.scrollBehavior = prev; removeEventListener('wheel', stop); removeEventListener('touchstart', stop); };
+      addEventListener('wheel', stop, { passive: true }); addEventListener('touchstart', stop, { passive: true });
       const step = ts => { if (!live) return; if (t0 === null) t0 = ts; const k = Math.min(1, (ts - t0) / (DUR * 1000));
         window.scrollTo(0, y0 + (y - y0) * ease(k)); if (k < 1) requestAnimationFrame(step); else stop(); };
       requestAnimationFrame(step);
@@ -692,6 +684,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   let pTarget = 0, p = -1, last = -2;
   const copyEl = document.querySelector('.h3-copy');
   const tiles = () => tilesEl.children;
+  let lowQ = false;
   function render(force) {
     if (!force && Math.abs(p - last) < .0003) return;
     last = p;
@@ -732,7 +725,7 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
     renderer.shadowMap.enabled = b < .95;
     cameraAt(p);
     // the solid model gets ambient occlusion; the blueprint is drawn plain
-    const solid = scanU.value > -1.2; renderPass.enabled = !solid; ao.enabled = solid; grain.uniforms.uPaper.value = smooth(.45, .7, p);
+    const solid = scanU.value > -1.2; renderPass.enabled = !(solid && !lowQ); ao.enabled = solid && !lowQ; grain.uniforms.uPaper.value = smooth(.45, .7, p);
     composer.render();
     cards.classList.toggle('on', n);
     // scroll pill: name the stage, light the dots
@@ -803,17 +796,25 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   window.__h3 = { set: v => { pTarget = p = v; render(true); } }; // for screenshots
   loader.set(75);
   const start = () => {
-    if (reduce) { sec.classList.add('still'); p = 0; resize(); loader.done(); return; }
+    if (lite) { ready = true; p = 0; resize(); goStill(); return; }
     addEventListener('scroll', readScroll, { passive: true });
     readScroll(); p = pTarget; resize();
-    warmUp().then(() => {
+    warmUp().then(slow => {
+    if (abandoned) return;
+    ready = true;
+    if (slow === 'still') { p = 0; render(true); goStill(); return; }
     if (document.fonts) document.fonts.ready.then(() => setTimeout(buildMask, 50));
     p = pTarget; render(true);
-    requestAnimationFrame(() => { loader.set(100); loader.done(); lenis && lenis.start(); });
-    (function loop() {
+    requestAnimationFrame(() => { loader.set(100); loader.done(); });
+    let last = 0, slowN = 0;
+    (function loop(ts) {
       requestAnimationFrame(loop);
       const d = pTarget - p;
-      if (Math.abs(d) > .0003) { p += d * .14; render(); }
+      if (Math.abs(d) > .0003) {
+        // while animating, frames over ~45ms twenty times running mean a slow GPU: drop to lighter rendering
+        if (!lowQ && last && ts - last > 45) { if (++slowN > 20) { lowQ = true; renderer.setPixelRatio(1); resize(); } } else slowN = 0;
+        last = ts; p += d * .14; render();
+      } else last = 0;
     })();
     });
   };
@@ -822,8 +823,19 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   async function warmUp() {
     const frame = () => new Promise(r => requestAnimationFrame(r));
     try { if (renderer.compileAsync) await renderer.compileAsync(scene, camera); else renderer.compile(scene, camera); } catch (e) {}
-    const stops = [0, .04, .07, .1, .13, .17, .22, .3, .4, .48, .56, .64, .74, .86, .95, 1];
-    for (let i = 0; i < stops.length; i++) { p = stops[i]; render(true); loader.set(76 + (i + 1) / stops.length * 22); await frame(); }
+    const stops = [0, .04, .07, .1, .13, .17, .22, .3, .4, .48, .56, .64, .74, .86, .95, 1], dt = [];
+    let t = performance.now();
+    for (let i = 0; i < stops.length; i++) {
+      if (abandoned) return 'still';
+      p = stops[i]; render(true); loader.set(76 + (i + 1) / stops.length * 22); await frame(); const n = performance.now(); dt.push(n - t); t = n;
+      if (i === 3 && [...dt].sort((a, b) => a - b)[2] > 150) return 'still';   // clearly too slow: stop early
+    }
+    dt.sort((a, b) => a - b); const med = dt[dt.length >> 1];
+    if (med > 150) return 'still';                       // too slow to animate well: show the still hero
+    if (med > 40) { lowQ = true; renderer.setPixelRatio(1); resize(); }
   }
-  Promise.all([photoReady, envReady]).then(start);
+  let started = false, ready = false, abandoned = false;
+  Promise.all([photoReady, envReady]).then(() => { if (!started) { started = true; start(); } });
+  // Too slow to be ready by 15s (assets or warm-up): show the still hero rather than hold the page.
+  setTimeout(() => { if (!ready) { started = true; abandoned = true; goStill(); } }, 15000);
 })();
