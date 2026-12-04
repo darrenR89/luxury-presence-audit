@@ -211,3 +211,4 @@ html.is-loading,html.is-loading body{overflow:hidden}
 @media(max-height:560px){.h3-rooms span{display:none}}
 .h3-lite{pointer-events:auto;display:block !important;width:max-content;margin:10px auto 0 !important;font:500 12px var(--font-body,Inter,sans-serif);color:rgba(255,255,255,.7);text-decoration:underline;text-underline-offset:3px;text-shadow:0 1px 8px rgba(0,0,0,.6)}.h3-lite:hover{color:#fff}.h3-lite:focus-visible{outline:2px solid #e5b86c;outline-offset:3px}
 .h3.still .h3-lite{display:none !important}
+@media(max-height:600px){.h3-lite{display:none !important}}
