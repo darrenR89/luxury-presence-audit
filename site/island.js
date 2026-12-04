@@ -37,3 +37,18 @@
   addEventListener('load', size);
   size();
 })();
+
+// keep the last two words of a text block together so no line ends with one orphan word
+(() => {
+  document.querySelectorAll('h1,h2,h3,h4,p,li,td,dd,summary,figcaption,b').forEach(el => {
+    if (el.closest('.pv,svg,#builder,code,pre,.num,.cap,.eyebrow')) return;
+    const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let last = null, n;
+    while ((n = tw.nextNode())) if (n.textContent.trim()) last = n;
+    if (!last || last.parentElement.closest('code')) return;
+    const m = last.textContent.match(/^([\s\S]*\S)[ ]+(\S+\s*)$/); if (!m) return;
+    const tail = m[1].split(/\s/).pop() + ' ' + m[2].trim(); if (tail.length > 22) return;
+    const before = last.textContent; last.textContent = m[1] + '\u00A0' + m[2];
+    const rg = document.createRange(); rg.selectNodeContents(last); const box = el.getBoundingClientRect();
+    if ([...rg.getClientRects()].some(r => r.right > box.right + 1 || r.right > document.documentElement.clientWidth)) last.textContent = before;
+  });
+})();

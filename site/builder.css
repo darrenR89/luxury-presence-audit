@@ -441,3 +441,4 @@
   #bld-sections li{grid-template-columns:0 minmax(0,1fr) auto;padding:8px 10px;gap:3px 6px}
   #bld-sections .grip{display:none}
 }
+@media(max-width:400px){.bld-rail{grid-template-columns:1fr}}

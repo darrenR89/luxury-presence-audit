@@ -105,7 +105,7 @@ h4,h3.h4{font-size:15px;margin:0 0 6px;font-weight:600;line-height:inherit;lette
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:40px}
 .tier{border-radius:18px;padding:22px;background:var(--system-surface-surface);border:1px solid var(--system-border-opacity-subtle-opacity)}
 .tier .lbl{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--color-neutral-60);margin-bottom:12px}
-.tier code{display:block;background:none;padding:2px 0;font-size:12.5px;color:var(--color-neutral-60);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tier code{display:block;background:none;padding:2px 0;font-size:12.5px;color:var(--color-neutral-60);overflow-wrap:anywhere}
 .ramp{display:grid;grid-template-columns:120px repeat(11,minmax(0,1fr));gap:4px;align-items:center;margin-bottom:6px}
 .ramp span{font-size:13px;font-weight:500}
 .ramp i{height:44px;border-radius:6px;display:block}
@@ -373,7 +373,7 @@ details.acc .a11y{margin-top:4px}
   .infra-m .ly.d{border-style:dashed}
   .infra-m .cap{margin:0;font:600 11px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#595959}
   .infra-m .cap span,.infra-m .cap b{letter-spacing:0;text-transform:none;font-size:12.5px;margin-left:6px}
-  .infra-m .cap span{font-weight:400;color:#7a7a7a}.infra-m .cap b{color:#000}
+  .infra-m .cap span{font-weight:400;color:#636363}.infra-m .cap b{color:#000}
   .infra-m .sub{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:#595959}
   .infra-m .row{display:grid;gap:6px;margin-top:8px}.infra-m .r3{grid-template-columns:repeat(3,1fr)}.infra-m .r2{grid-template-columns:1fr 1fr}
   .infra-m .ch{display:flex;flex-direction:column;justify-content:center;text-align:center;font:600 13.5px/1.25 var(--font-body);padding:9px 4px;border-radius:10px;border:1px solid rgba(0,0,0,.14);background:#fff}
@@ -384,3 +384,8 @@ details.acc .a11y{margin-top:4px}
   .infra-m .ar::before{content:"";position:absolute;left:50%;top:3px;bottom:7px;width:1.5px;background:#9c9c9c}
   .infra-m .ar::after{content:"";position:absolute;left:calc(50% - 5px);bottom:2px;border:5px solid transparent;border-top:7px solid #9c9c9c;border-bottom:0}
 }
+
+/* no orphan words: balanced headings, pretty paragraphs */
+h1,h2,h3,h4,summary,.cap{text-wrap:balance}
+p,li,td,th,dd,figcaption,blockquote{text-wrap:pretty}
+.num{text-wrap:balance}.fmt code{white-space:nowrap}
