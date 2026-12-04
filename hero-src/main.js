@@ -754,7 +754,8 @@ import skyHDR from '@pmndrs/assets/hdri/sky.exr.js'; // Poly Haven, CC0
   }
   function readScroll() {
     const r = track.getBoundingClientRect(), run = track.offsetHeight - innerHeight;
-    pTarget = Math.min(1, Math.max(0, -r.top / Math.max(1, run)));
+    const HOLD = .1; // hold the photo at the start and the plan at the end
+    pTarget = Math.min(1, Math.max(0, (-r.top / Math.max(1, run) - HOLD) / (1 - 2 * HOLD)));
   }
   addEventListener('resize', resize);
   window.__h3 = { set: v => { pTarget = p = v; render(true); } }; // for screenshots
