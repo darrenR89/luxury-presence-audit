@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796399386">
-<link rel="stylesheet" href="styles.css?v=1796399386">
-<link rel="stylesheet" href="builder.css?v=1796399386">
-<link rel="stylesheet" href="hero.css?v=1796399386">
+<link rel="stylesheet" href="tokens.css?v=1796399463">
+<link rel="stylesheet" href="styles.css?v=1796399463">
+<link rel="stylesheet" href="builder.css?v=1796399463">
+<link rel="stylesheet" href="hero.css?v=1796399463">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -267,7 +267,7 @@
         <p class="intro">Your token package already turns JSON into CSS and JavaScript. I'd grow it until every product reads from it, agent sites included, and AI tools work from the same rules as people.</p>
       </div>
     </div>
-    <div class="infra" role="region" tabindex="0" aria-label="Infrastructure diagram, scrolls sideways">
+    <div class="infra" role="region" tabindex="0" aria-label="Infrastructure diagram">
       <svg viewBox="0 0 1100 810" role="img" aria-labelledby="infra-t infra-d">
         <title id="infra-t">Proposed design system infrastructure</title>
         <desc id="infra-d">Figma variables, agent brand recipes and team decisions feed shared packages: tokens, words, formatters and component specs. A build step publishes a web kit, a native kit and theme CSS for agent sites, which power home search and the agent dashboard, the iOS and Android app, and 40,000 agent sites. An AI manifest, published from the same build, sits across all three kits and tells designers, engineers and AI tools how to build with each one. Checks run on every pull request.</desc>
@@ -321,6 +321,21 @@
           <path d="M615 674V722" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ah)"/>
         </g>
       </svg>
+    </div>
+    <div class="infra-m" role="group" aria-label="Proposed design system infrastructure">
+      <div class="ly"><p class="cap">Source <span>where decisions start</span></p><div class="row r3"><span class="ch">Figma variables</span><span class="ch">Brand recipes</span><span class="ch">Team decisions</span></div></div>
+      <i class="ar" aria-hidden="true"></i>
+      <div class="ly g"><p class="cap">Shared once <span>used by every product</span></p><div class="row r2"><span class="ch">Tokens</span><span class="ch">Words</span><span class="ch">Formatters</span><span class="ch">Component specs</span></div></div>
+      <i class="ar" aria-hidden="true"></i>
+      <div class="ly g"><p class="cap">Build and publish</p><p class="sub">Style Dictionary · npm packages · changelog</p></div>
+      <i class="ar" aria-hidden="true"></i>
+      <div class="ly"><p class="cap">Per platform <span>built for each one</span></p><div class="row r3"><span class="ch k">Web kit</span><span class="ch k">Native kit</span><span class="ch k">Theme CSS</span></div></div>
+      <i class="ar" aria-hidden="true"></i>
+      <div class="ly p"><p class="cap">AI manifest</p><p class="sub">Docs · MCP server · Code Connect. Designers, engineers and AI tools build with every kit from the same rules.</p></div>
+      <i class="ar" aria-hidden="true"></i>
+      <div class="ly"><p class="cap">Products <b>what ships to people</b></p><div class="row r3"><span class="ch pr">Home search<small>+ agent dashboard</small></span><span class="ch pr">iOS + Android<small>client and agent app</small></span><span class="ch pr">40,000+ sites<small>new and existing</small></span></div></div>
+      <i class="ar" aria-hidden="true"></i>
+      <div class="ly d"><p class="cap">Checks on every pull request</p><p class="sub">No raw hex or one-off sizes · contrast · axe · visual diff · adoption</p></div>
     </div>
     <details class="acc">
       <summary>How each part works</summary>
@@ -478,8 +493,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796399386"></script>
-<script src="house3d.js?v=1796399386"></script>
-<script src="builder.js?v=1796399386"></script>
+<script src="island.js?v=1796399463"></script>
+<script src="house3d.js?v=1796399463"></script>
+<script src="builder.js?v=1796399463"></script>
 </body>
 </html>
