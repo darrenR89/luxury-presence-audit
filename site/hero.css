@@ -141,3 +141,5 @@ html.is-loading,html.is-loading body{overflow:hidden}
 @media(max-width:1100px){.h3-notes{display:none}}
 @media(max-width:900px){.h3-tb{grid-template-columns:repeat(3,1fr) !important}.h3-tb .tb-wide{grid-column:1/-1;border-left:0;border-top:1px solid rgba(207,230,255,.45)}.h3-rooms li.det{display:none}}
 @media(max-width:560px){.h3-tb{grid-template-columns:1fr 1fr !important}.h3-tb .tb-stat:nth-child(2){border-left:0}}
+/* the general notes arrive last, after the rooms and title block */
+.h3-notes{opacity:clamp(0,calc((var(--p) - .94) * 25),1);transform:translateY(calc((1 - clamp(0,calc((var(--p) - .94) * 25),1)) * 8px))}
