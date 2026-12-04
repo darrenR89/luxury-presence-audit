@@ -7,10 +7,10 @@
 <meta name="description" content="How Darren Russell would build a design system from the ground up for Luxury Presence that people and AI can both use on any product or stack, and how he'd spend his first three months.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Italiana&family=Cormorant+Garamond:wght@500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css?v=1796365365">
-<link rel="stylesheet" href="styles.css?v=1796365365">
-<link rel="stylesheet" href="builder.css?v=1796365365">
-<link rel="stylesheet" href="hero.css?v=1796365365">
+<link rel="stylesheet" href="tokens.css?v=1796365842">
+<link rel="stylesheet" href="styles.css?v=1796365842">
+<link rel="stylesheet" href="builder.css?v=1796365842">
+<link rel="stylesheet" href="hero.css?v=1796365842">
 </head>
 <body>
 <div class="loader" id="loader" role="status" aria-live="polite">
@@ -62,7 +62,7 @@
     <svg class="isl-trace" aria-hidden="true"><defs><linearGradient id="islg" x1="0" x2="1"><stop offset="0" stop-color="#e5b86c"/><stop offset="1" stop-color="#9fd0ff"/></linearGradient></defs><rect class="b" x=".5" y=".5" rx="18.5"/><rect class="t" id="isl-t" x=".5" y=".5" rx="18.5"/></svg>
     <a class="who" href="#h3">Darren Russell</a><i class="isl-div" aria-hidden="true"></i>
     <button class="isl" id="isl" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="isl-menu"><span class="isl-nm" id="isl-nm">Overview</span><small id="isl-n">00 / 06</small><svg class="isl-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <nav class="isl-menu" id="isl-menu" aria-label="Sections" hidden><a href="#h3"><b>00</b>Overview</a><a href="#found"><b>01</b>What I found</a><a href="#approach"><b>02</b>How I'd approach it</a><a href="#infra"><b>03</b>The infrastructure</a><a href="#recipes"><b>04</b>Brand recipes</a><a href="#plan"><b>05</b>My first 90 days</a><a href="#reference"><b>06</b>Reference</a></nav>
+    <nav class="isl-menu" id="isl-menu" aria-label="Sections" hidden><a href="#h3"><b>00</b>Overview</a><a href="#found"><b>01</b>A first look</a><a href="#approach"><b>02</b>The approach</a><a href="#infra"><b>03</b>Infrastructure</a><a href="#recipes"><b>04</b>Brand recipes</a><a href="#plan"><b>05</b>My first 90 days</a><a href="#reference"><b>06</b>Reference</a></nav>
     <i class="isl-div" aria-hidden="true"></i>
     <a class="isl-ico" href="https://www.linkedin.com/in/darren-russell-design" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-4.9c0-1.17-.02-2.68-1.63-2.68-1.64 0-1.89 1.28-1.89 2.6V21h-4V9.75Z"/></svg></a>
     <a class="isl-ico" href="https://github.com/darrenR89" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a>
@@ -110,7 +110,7 @@
 <section class="sec" id="found">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="num">01 · What I found</p><h2>The same features, built a little differently each time</h2></div>
+      <div><p class="num">01 · A first look</p><h2>The same features, built a little differently each time</h2></div>
       <div>
         <p class="intro">I didn't have access to Figma or the code, so I used what any agent's client can reach. That meant home search on Jade Mills' site, the iOS app, and the agent dashboard through a public training video. The products share a look and an account, but most pieces are rebuilt on each side.</p>
       </div>
@@ -195,13 +195,13 @@
 <section class="sec dark" id="approach">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="num">02 · How I'd approach it</p><h2>Make each decision once, and let each platform build to it</h2></div>
+      <div><p class="num">02 · The approach</p><h2>Make each decision once, and let each platform build to it</h2></div>
       <div>
         <p class="intro">A single codebase for web and native would slow teams down and lose the native feel. I'd share the decisions and let each platform build its own way, so agents and their clients get the same behaviour everywhere. Some patterns should match the web and some should follow iOS, and deciding which is most of the work.</p>
       </div>
     </div>
 
-    <h3 class="subhead">2.1 · What's shared, and what isn't</h3>
+    <h3 class="subhead">What's shared, and what isn't</h3>
     <div class="layers">
       <div class="layer"><span class="k">Shared</span><h3>Tokens</h3><p>Values, with a layer for each agent's brand.</p></div>
       <div class="layer"><span class="k">Shared</span><h3>Words</h3><p>Interface text and component names.</p></div>
@@ -257,7 +257,7 @@
 <section class="sec" id="infra">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="num">2.2 · The infrastructure</p><h2>Where the system lives</h2></div>
+      <div><p class="num">03 · Design system infrastructure</p><h2>Where the system lives</h2></div>
       <div>
         <p class="intro">Your token package already turns JSON into CSS and JavaScript. I'd grow it until every product reads from it, agent sites included, and AI tools work from the same rules as people.</p>
       </div>
@@ -327,7 +327,7 @@
 <section class="sec alt" id="recipes">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="num">2.3 · Brand recipes</p><h2>A stronger base lets agent sites go further</h2></div>
+      <div><p class="num">04 · Brand recipes</p><h2>A stronger base lets agent sites go further</h2></div>
       <div>
         <p class="intro">Each agent's site should look like that agent, and a refresh can't break sites already live. It works much like a Shopify theme. A brand is a few inputs and the system works out the rest. Below you can switch the style, change the accent, try a section layout, and rearrange or swap sections.</p>
       </div>
@@ -374,7 +374,7 @@
 <section class="sec" id="plan">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="num">03 · My first 90 days</p><h2>Where I'd start</h2></div>
+      <div><p class="num">05 · My first 90 days</p><h2>Where I'd start</h2></div>
       <div>
         <p class="intro">By the end of month three I'd want a new look and feel that design and engineering have signed on to, the mobile foundation live in the app, and a clear count of how much of each product runs on the system.</p>
       </div>
@@ -465,8 +465,8 @@
   </div>
 </footer>
 
-<script src="island.js?v=1796365365"></script>
-<script src="house3d.js?v=1796365365"></script>
-<script src="builder.js?v=1796365365"></script>
+<script src="island.js?v=1796365842"></script>
+<script src="house3d.js?v=1796365842"></script>
+<script src="builder.js?v=1796365842"></script>
 </body>
 </html>
