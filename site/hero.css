@@ -145,7 +145,7 @@ html.is-loading,html.is-loading body{overflow:hidden}
 .h3-notes{opacity:clamp(0,calc((var(--p) - .94) * 25),1);transform:translateY(calc((1 - clamp(0,calc((var(--p) - .94) * 25),1)) * 8px))}
 
 /* why me: three callouts in the hero */
-.h3-copy .h3-why{max-width:1080px;display:grid;grid-template-columns:repeat(3,1fr);margin-top:30px !important;text-align:left;pointer-events:auto;background:rgba(12,12,12,.42);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);border:1px solid rgba(255,255,255,.16);border-radius:20px;overflow:hidden}
+.h3-copy .h3-why{max-width:1080px;display:grid;grid-template-columns:repeat(3,1fr);margin-top:30px !important;text-align:left;pointer-events:auto;background:rgba(14,14,14,.66);border:1px solid rgba(255,255,255,.16);border-radius:20px;overflow:hidden}
 .h3-why>div{padding:22px 24px 20px;display:flex;flex-direction:column}
 .h3-why>div+div{border-left:1px solid rgba(255,255,255,.14)}
 .h3-why svg{width:22px;height:22px;flex:none;margin-bottom:12px;fill:none;stroke:#e5b86c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
